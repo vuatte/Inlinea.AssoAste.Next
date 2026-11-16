@@ -1,0 +1,156 @@
+# AssoAste Next: come avviare Backend e Client in locale
+
+Back-office AssoAste fuori dal CRM: **Backend** ASP.NET Core .NET 10 (`Inlinea.AssoAste.Backend`) e **Client** Vue 3 + Element Plus (`Inlinea.AssoAste.Client`).
+
+| Cosa | Indirizzo locale |
+|---|---|
+| Backend HTTPS | https://localhost:7064 |
+| Backend HTTP | http://localhost:5187 |
+| Client (Vite) | http://localhost:5173 |
+| Controllo vita | https://localhost:7064/health → `{"status":"ok"}` |
+| OpenAPI (solo Development) | https://localhost:7064/openapi/v1.json |
+
+---
+
+## 1. Prerequisiti (una volta per PC)
+
+| Strumento | Versione | Verifica |
+|---|---|---|
+| .NET SDK | 10.x | `dotnet --version` |
+| Node.js | 24.x | `node --version` |
+| pnpm | 12.x | `pnpm --version` (se manca: `corepack enable`) |
+| dotnet-ef (solo per le migration) | consigliato 10.x | `dotnet ef --version` → aggiornare con `dotnet tool update -g dotnet-ef` |
+
+Serve anche:
+- un PC **nel dominio** (il login usa l'account Windows tramite Negotiate/Kerberos);
+- accesso al SQL Server di sviluppo `DBSERVERAG-DEV`, database `ASSOASTE`.
+
+Certificato HTTPS di sviluppo (una volta sola):
+
+```powershell
+dotnet dev-certs https --trust
+```
+
+---
+
+## 2. Configurazione (una volta per PC)
+
+### 2.1 Segreti del Backend (user-secrets)
+
+I valori reali **non stanno mai nel repo**: stanno nei user-secrets del tuo profilo Windows. Per vedere cosa è già impostato:
+
+```powershell
+dotnet user-secrets list --project Inlinea.AssoAste.Backend
+```
+
+Chiavi necessarie:
+
+| Chiave | A cosa serve | Come impostarla |
+|---|---|---|
+| `ConnectionStrings:AssoAste` | DB di sviluppo (quella in `appsettings.json` punta a `Server=.`, che non risponde) | `dotnet user-secrets set "ConnectionStrings:AssoAste" "Server=DBSERVERAG-DEV;Database=ASSOASTE;Integrated Security=true;TrustServerCertificate=true" --project Inlinea.AssoAste.Backend` |
+| `Jwt:SigningKey` | firma dei token del Client; **diversa** da quella della vecchia WebAPI, almeno 32 caratteri casuali | `dotnet user-secrets set "Jwt:SigningKey" "<chiave casuale>" --project Inlinea.AssoAste.Backend` |
+| `Auth:BootstrapAdmins:0` | il tuo account diventa Admin al primo accesso | `dotnet user-secrets set "Auth:BootstrapAdmins:0" "DOMINIO\utente" --project Inlinea.AssoAste.Backend` |
+| `OpenCluster:BaseUrl`, `OpenCluster:User`, `OpenCluster:Password` | simulazione delle ricerche salvate | `.\Inlinea.AssoAste.Backend\scripts\imposta-segreti-opencluster.ps1` (li copia dal `Web.config` del repo legacy accanto, senza stamparli) |
+
+Facoltative: `Allegati:Root` (cartella allegati, predefinita `App_Data/allegati` dentro il Backend) e `Auth:ServiceTokenAdmins:0` (chi può emettere i token di servizio del sito).
+
+> Una chiave casuale si genera così in PowerShell: `[Convert]::ToBase64String((1..48 | % { Get-Random -Max 256 }) -as [byte[]])`
+
+### 2.2 Database: migration
+
+Il Backend usa gli schemi `crm` e `accessi` nello stesso DB `ASSOASTE`. Le migration vanno applicate **da un account con diritti di creazione** (non quello dell'applicazione):
+
+```powershell
+.\Inlinea.AssoAste.Backend\scripts\aggiorna-db.ps1                 # applica a DBSERVERAG-DEV / ASSOASTE
+.\Inlinea.AssoAste.Backend\scripts\aggiorna-db.ps1 -SoloScript     # oppure: genera solo lo script SQL idempotente per un DBA
+```
+
+Lo script è idempotente: si può rilanciare dopo ogni nuova migration.
+
+### 2.3 Client: indirizzo del Backend
+
+Il Client legge `VITE_API_URL` da `Inlinea.AssoAste.Client\.env.local` (file ignorato da git). Deve contenere:
+
+```
+VITE_API_URL=https://localhost:7064
+```
+
+Poi installa le dipendenze:
+
+```powershell
+cd Inlinea.AssoAste.Client
+pnpm install
+```
+
+---
+
+## 3. Avvio
+
+### Opzione A: VS Code (consigliata)
+
+1. Apri la cartella `Inlinea.AssoAste.Next` in VS Code.
+2. Pannello **Esegui e debug** (Ctrl+Shift+D) → scegli **"Backend + Client"** → F5.
+
+Succede questo:
+- compila il Backend (task `build-backend`) e lo avvia su https://localhost:7064 con debugger;
+- avvia `pnpm dev` (task `client-dev`) e apre Chrome su http://localhost:5173 con debugger.
+
+Fermando la sessione si fermano entrambi. Si possono avviare anche separatamente: "Backend (.NET)" o "Client (Chrome)".
+
+### Opzione B: due terminali
+
+Terminale 1, Backend:
+
+```powershell
+cd Inlinea.AssoAste.Backend
+dotnet run --launch-profile https
+```
+
+Terminale 2, Client:
+
+```powershell
+cd Inlinea.AssoAste.Client
+pnpm dev
+```
+
+Poi apri http://localhost:5173.
+
+### Opzione C: Visual Studio
+
+Apri `Inlinea.AssoAste.Next.slnx`, imposta come progetti di avvio multipli `Inlinea.AssoAste.Backend` (profilo `https`) e `Inlinea.AssoAste.Client`, poi F5.
+
+---
+
+## 4. Verifica che funzioni
+
+1. https://localhost:7064/health risponde `{"status":"ok"}`.
+2. Nel log del Backend **non** compare "Controllo Admin all'avvio non riuscito" (se compare: DB non raggiungibile o migration non applicate).
+3. Su http://localhost:5173 il Client chiede un token a `POST /auth/token` con le tue credenziali Windows e ti porta alla prima pagina consentita.
+4. Pagine da aprire (il router usa l'hash): elenco e scheda richieste, http://localhost:5173/#/clienti/utenti-ricerche, `#/accessi/utenti`, `#/accessi/ruoli`.
+
+I log sono nella console e in `Inlinea.AssoAste.Backend\logs\assoaste-AAAAMMGG.log`.
+
+---
+
+## 5. Test e build
+
+```powershell
+dotnet test Inlinea.AssoAste.Backend.Tests -c Release   # usa Release se il Backend è avviato: Debug ha le DLL bloccate
+cd Inlinea.AssoAste.Client; pnpm build                  # vue-tsc + vite; riscrive dist/ (tracciata da git)
+```
+
+---
+
+## 6. Problemi comuni
+
+| Sintomo | Causa probabile | Rimedio |
+|---|---|---|
+| Il browser segnala certificato non valido su 7064 | certificato di sviluppo non fidato | `dotnet dev-certs https --trust`, poi riavvia il browser |
+| Errore CORS nella console del browser | Client aperto su un indirizzo diverso da `http://localhost:5173`, oppure Backend non in `Development` | apri esattamente `http://localhost:5173`; non cambiare porta a Vite |
+| `/auth/token` risponde 401 o il browser chiede utente e password | Negotiate non riesce (PC fuori dominio, o il browser non invia le credenziali Windows) | usa un PC nel dominio; se non basta prova il Backend sotto IIS Express/IIS |
+| Il Client chiama `/auth/token` sul proprio indirizzo (5173) e riceve 404 | manca `VITE_API_URL` in `.env.local` | aggiungilo e riavvia `pnpm dev` |
+| "Controllo Admin all'avvio non riuscito" nel log | DB non raggiungibile o migration mancanti | controlla `ConnectionStrings:AssoAste` e lancia `aggiorna-db.ps1` |
+| "Nessun utente Admin e Auth:BootstrapAdmins vuoto" | nessun amministratore configurato | imposta `Auth:BootstrapAdmins:0` (vedi 2.1) |
+| Ogni pagina dà 403 | il tuo account ha solo il ruolo `User` | aggiungilo a `Auth:BootstrapAdmins` prima del primo accesso, oppure fatti dare Admin da un altro Admin |
+| `dotnet test` fallisce per file bloccati | Backend avviato in Debug | usa `-c Release` o ferma il Backend |
+| La simulazione delle ricerche fallisce | segreti `OpenCluster:*` mancanti | lancia `imposta-segreti-opencluster.ps1` e riavvia il Backend |

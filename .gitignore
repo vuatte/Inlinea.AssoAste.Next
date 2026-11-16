@@ -2,3 +2,13 @@
 /docs/superpowers/
 /.superpowers/
 /.claude/settings.local.json
+
+# Output di build .NET (ricostruibili)
+bin/
+obj/
+
+# Log del Backend (contengono account ed e-mail: mai nel repo)
+logs/
+# Visual Studio
+.vs/
+*.user

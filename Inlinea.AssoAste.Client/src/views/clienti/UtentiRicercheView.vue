@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { Search, VideoPlay } from '@element-plus/icons-vue'
+import { List, Search, User, VideoPlay } from '@element-plus/icons-vue'
 import {
   api, ApiError, type Annuncio, type ElencoUtentiRicerche, type RicercaSalvata, type SchedaUtente, type Simulazione, type UtenteRicerche,
 } from '../../api'
@@ -96,11 +96,11 @@ const caricaScheda = ref(false)
 const erroreScheda = ref('')
 let seqScheda = 0
 
-async function apri(u: UtenteRicerche) {
+async function apri(u: UtenteRicerche, scheda_ = 'anagrafica') {
   const mio = ++seqScheda
   utenteSel.value = u
   scheda.value = null
-  tab.value = 'anagrafica'
+  tab.value = scheda_
   erroreScheda.value = ''
   aperto.value = true
   caricaScheda.value = true
@@ -179,9 +179,9 @@ const lottoDi = (a: Annuncio) => a.lotto || ([a.tribunale, a.numeroProcedura && 
     <template #header><strong>{{ totale }} utenti</strong></template>
     <el-table
       v-loading="caricamento" :data="righe" row-key="idAnagrafica" empty-text="Nessun utente corrisponde ai filtri."
-      :default-sort="{ prop: 'ultimaVisualizzazione', order: 'descending' }" @sort-change="ordina" @row-click="apri"
+      :default-sort="{ prop: 'ultimaVisualizzazione', order: 'descending' }" @sort-change="ordina" @row-click="(r: UtenteRicerche) => apri(r)"
     >
-      <el-table-column prop="cognome" label="Cognome" sortable="custom" />
+      <el-table-column prop="cognome" label="Cognome" sortable="custom" min-width="130" />
       <el-table-column label="Nome"><template #default="{ row }">{{ val(row.nome) }}</template></el-table-column>
       <el-table-column label="Email" min-width="190">
         <template #default="{ row }"><a :href="`mailto:${encodeURIComponent(row.email)}`" @click.stop>{{ row.email }}</a></template>
@@ -196,7 +196,16 @@ const lottoDi = (a: Annuncio) => a.lotto || ([a.tribunale, a.numeroProcedura && 
       <el-table-column prop="ultimaVisualizzazione" label="Ultima visualizzazione" sortable="custom" width="200">
         <template #default="{ row }">{{ data(row.ultimaVisualizzazione) }}</template>
       </el-table-column>
-      <el-table-column width="110" align="right"><template #default="{ row }"><el-button size="small" @click.stop="apri(row)">Scheda</el-button></template></el-table-column>
+      <el-table-column width="100" align="right" fixed="right">
+        <template #default="{ row }">
+          <el-tooltip content="Scheda cliente" placement="top">
+            <el-button size="small" circle :icon="User" aria-label="Scheda cliente" @click.stop="apri(row, 'anagrafica')" />
+          </el-tooltip>
+          <el-tooltip content="Ricerche salvate" placement="top">
+            <el-button size="small" circle :icon="List" aria-label="Ricerche salvate" @click.stop="apri(row, 'ricerche')" />
+          </el-tooltip>
+        </template>
+      </el-table-column>
     </el-table>
     <el-pagination
       v-model:current-page="pagina" v-model:page-size="perPagina" class="paginazione" background

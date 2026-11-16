@@ -52,10 +52,14 @@ public class TraduttoreParametriTests
     public void NomiCampoCorrispondonoA_PreferenzeParameters()
     {
         // Legge il vecchio modello: se non e' raggiungibile (checkout parziale) il test non puo' verificare.
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "Inlinea.AssoAste.BL", "PreferenzeParameters.cs"))) dir = dir.Parent;
-        Assert.NotNull(dir);
-        var src = File.ReadAllText(Path.Combine(dir!.FullName, "Inlinea.AssoAste.BL", "PreferenzeParameters.cs"));
+        // Il vecchio modello sta nel repo legacy, cartella sorella di Inlinea.AssoAste.Next (..\Inlinea.AssoAste).
+        string? file = null;
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null && file == null; dir = dir.Parent)
+            file = new[] { Path.Combine(dir.FullName, "Inlinea.AssoAste.BL", "PreferenzeParameters.cs"),
+                           Path.Combine(dir.FullName, "Inlinea.AssoAste", "Inlinea.AssoAste.BL", "PreferenzeParameters.cs") }
+                .FirstOrDefault(File.Exists);
+        Assert.NotNull(file);
+        var src = File.ReadAllText(file!);
         var proprieta = Regex.Matches(src, @"public\s+[\w<>?]+\s+(\w+)\s*\{\s*get").Select(m => m.Groups[1].Value).ToHashSet();
         Assert.NotEmpty(TraduttoreParametri.NomiCampoLetti);
         Assert.All(TraduttoreParametri.NomiCampoLetti, n => Assert.Contains(n, proprieta));
