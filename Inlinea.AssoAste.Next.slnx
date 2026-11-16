@@ -2,4 +2,5 @@
   <Project Path="Inlinea.AssoAste.Backend.Tests/Inlinea.AssoAste.Backend.Tests.csproj" />
   <Project Path="Inlinea.AssoAste.Backend/Inlinea.AssoAste.Backend.csproj" />
   <Project Path="Inlinea.AssoAste.Client/Inlinea.AssoAste.Client.esproj" />
+  <Project Path="Inlinea.AssoAste.Import/Inlinea.AssoAste.Import.csproj" />
 </Solution>

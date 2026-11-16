@@ -5,6 +5,9 @@ public interface IAllegatoStorage
     /// <returns>Percorso relativo alla radice, da salvare in AttivitaAllegato.Percorso.</returns>
     Task<string> Salva(string ticketNumber, string nomeFile, Stream contenuto, CancellationToken ct = default);
     Stream Apri(string percorsoRelativo);
+    /// <summary>Scrive (o riscrive) il file al percorso dato: usato dall'import dal CRM, che ai rilanci riscrive gli stessi file.</summary>
+    Task Sovrascrivi(string percorsoRelativo, Stream contenuto, CancellationToken ct = default);
+    bool Esiste(string percorsoRelativo, long dimensione);
 }
 
 /// <summary>
@@ -20,10 +23,8 @@ public class FileSystemAllegatoStorage(string radice) : IAllegatoStorage
 
     public async Task<string> Salva(string ticketNumber, string nomeFile, Stream contenuto, CancellationToken ct = default)
     {
-        // Il nome arriva dal client: si tiene solo l'ultimo segmento e si scartano i caratteri non validi.
-        var nome = string.Concat(Path.GetFileName(nomeFile).Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
-        if (string.IsNullOrWhiteSpace(nome)) nome = "allegato";
-        var cartellaTicket = string.Concat(ticketNumber.Select(c => char.IsLetterOrDigit(c) || c == '-' ? c : '_'));
+        var nome = NomePulito(nomeFile);
+        var cartellaTicket = CartellaTicket(ticketNumber);
         var rel = Path.Combine(Gruppo(ticketNumber), cartellaTicket, nome);
         // Mai sovrascrivere un file esistente: si aggiunge un suffisso.
         for (var i = 1; File.Exists(Completo(rel)); i++)
@@ -36,6 +37,34 @@ public class FileSystemAllegatoStorage(string radice) : IAllegatoStorage
     }
 
     public Stream Apri(string percorsoRelativo) => File.OpenRead(Completo(percorsoRelativo));
+
+    /// <summary>Note importate dal CRM: {gruppo}\{ticket}\crm\{annotationid}_{file}, separate dai caricamenti del cliente.</summary>
+    public static string PercorsoNotaCrm(string ticketNumber, Guid annotationId, string nomeFile) =>
+        Path.Combine(Gruppo(ticketNumber), CartellaTicket(ticketNumber), "crm", $"{annotationId:N}_{NomePulito(nomeFile)}");
+
+    public async Task Sovrascrivi(string percorsoRelativo, Stream contenuto, CancellationToken ct = default)
+    {
+        var completo = Completo(percorsoRelativo);
+        Directory.CreateDirectory(Path.GetDirectoryName(completo)!);
+        await using var fs = new FileStream(completo, FileMode.Create, FileAccess.Write);
+        await contenuto.CopyToAsync(fs, ct);
+    }
+
+    public bool Esiste(string percorsoRelativo, long dimensione)
+    {
+        var f = new FileInfo(Completo(percorsoRelativo));
+        return f.Exists && f.Length == dimensione;
+    }
+
+    // Il nome arriva dall'esterno: si tiene solo l'ultimo segmento e si scartano i caratteri non validi.
+    static string NomePulito(string nomeFile)
+    {
+        var nome = string.Concat(Path.GetFileName(nomeFile).Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
+        return string.IsNullOrWhiteSpace(nome) ? "allegato" : nome;
+    }
+
+    static string CartellaTicket(string ticketNumber) =>
+        string.Concat(ticketNumber.Select(c => char.IsLetterOrDigit(c) || c == '-' ? c : '_'));
 
     string Completo(string rel)
     {

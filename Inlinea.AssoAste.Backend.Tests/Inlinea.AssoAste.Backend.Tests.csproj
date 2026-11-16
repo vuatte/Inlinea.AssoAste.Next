@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Inlinea.AssoAste.Backend\Inlinea.AssoAste.Backend.csproj" />
+    <ProjectReference Include="..\Inlinea.AssoAste.Import\Inlinea.AssoAste.Import.csproj" />
   </ItemGroup>
 
 </Project>

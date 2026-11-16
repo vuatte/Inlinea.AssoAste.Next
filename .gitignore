@@ -12,3 +12,5 @@ logs/
 # Visual Studio
 .vs/
 *.user
+# Metadati scaricati da Inlinea.AssoAste.Import --scopri
+scopri-*.txt
