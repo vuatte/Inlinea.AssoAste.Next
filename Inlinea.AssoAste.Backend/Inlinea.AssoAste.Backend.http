@@ -1,0 +1,6 @@
+@Inlinea.AssoAste.Backend_HostAddress = http://localhost:5187
+
+GET {{Inlinea.AssoAste.Backend_HostAddress}}/health
+Accept: application/json
+
+###

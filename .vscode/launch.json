@@ -1,0 +1,32 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Backend (.NET)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build-backend",
+      "program": "${workspaceFolder}/Inlinea.AssoAste.Backend/bin/Debug/net10.0/Inlinea.AssoAste.Backend.dll",
+      "cwd": "${workspaceFolder}/Inlinea.AssoAste.Backend",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "https://localhost:7064;http://localhost:5187"
+      }
+    },
+    {
+      "name": "Client (Chrome)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:5173",
+      "webRoot": "${workspaceFolder}/Inlinea.AssoAste.Client/src",
+      "preLaunchTask": "client-dev"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Backend + Client",
+      "configurations": ["Backend (.NET)", "Client (Chrome)"],
+      "stopAll": true
+    }
+  ]
+}

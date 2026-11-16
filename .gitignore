@@ -1,0 +1,4 @@
+# Ignorati: documenti generati e scratch di sessione (non committare)
+/docs/superpowers/
+/.superpowers/
+/.claude/settings.local.json

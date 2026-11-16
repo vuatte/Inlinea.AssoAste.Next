@@ -1,0 +1,36 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build-backend",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "${workspaceFolder}/Inlinea.AssoAste.Backend/Inlinea.AssoAste.Backend.csproj"],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "test-backend",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["test", "${workspaceFolder}/Inlinea.AssoAste.Backend.Tests"],
+      "group": "test",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "client-dev",
+      "type": "shell",
+      "command": "pnpm dev",
+      "options": { "cwd": "${workspaceFolder}/Inlinea.AssoAste.Client" },
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "vite",
+        "pattern": { "regexp": "^$" },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "VITE v",
+          "endsPattern": "Local:"
+        }
+      }
+    }
+  ]
+}
