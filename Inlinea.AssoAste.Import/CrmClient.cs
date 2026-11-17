@@ -20,7 +20,7 @@ public class CrmClient(HttpClient http, Func<CancellationToken, Task<string>> to
         {
             using var req = new HttpRequestMessage(HttpMethod.Get, url);
             req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", await token(ct));
-            req.Headers.Add("Prefer", "odata.maxpagesize=500, odata.include-annotations=\"OData.Community.Display.V1.FormattedValue\"");
+            req.Headers.Add("Prefer", "odata.maxpagesize=500, odata.include-annotations=\"OData.Community.Display.V1.FormattedValue,Microsoft.Dynamics.CRM.lookuplogicalname\"");
             req.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
             using var resp = await http.SendAsync(req, ct);
             if (!resp.IsSuccessStatusCode)

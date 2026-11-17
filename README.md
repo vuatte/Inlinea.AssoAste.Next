@@ -141,7 +141,32 @@ cd Inlinea.AssoAste.Client; pnpm build                  # vue-tsc + vite; riscri
 
 ---
 
-## 6. Problemi comuni
+## 6. Import dal CRM Dynamics
+
+Il progetto `Inlinea.AssoAste.Import` copia **tutto** il CRM (prodotti, contatti e aziende, richieste, righe, preistruttorie, offerenti, note con documenti) nello schema `crm`. Legge il CRM **solo in lettura** e si può rilanciare quante volte serve: aggiorna ciò che c'è già (il CRM ha sempre ragione) e non crea duplicati.
+
+**Una volta per PC** — credenziali dell'app Entra (le stesse della vecchia WebAPI) negli user-secrets, più l'host della sandbox:
+
+```powershell
+.\Inlinea.AssoAste.Backend\scripts\imposta-segreti-crm.ps1 -SandboxHost inlinea-sandbox.crm4.dynamics.com
+```
+
+**Uso** (sempre `-c Release` se il Backend è avviato):
+
+```powershell
+$all = "$PWD\Inlinea.AssoAste.Backend\App_Data\allegati"   # in sviluppo; in esercizio la stessa cartella allegati del sito
+dotnet run --project Inlinea.AssoAste.Import -c Release -- --crm https://inlinea-sandbox.crm4.dynamics.com --prova --allegati $all   # controlla, non scrive
+dotnet run --project Inlinea.AssoAste.Import -c Release -- --crm https://inlinea-sandbox.crm4.dynamics.com --allegati $all           # importa
+```
+
+- `--crm` è obbligatorio. Un host diverso dalla sandbox configurata va **riscritto a mano** per conferma: è la protezione contro la produzione. Si importa dalla produzione solo su decisione esplicita e verso un DB che non ha mai ricevuto dati della sandbox (l'import rifiuta di mescolare due organizzazioni).
+- `--scopri` scarica solo i metadati dei campi in `scopri-<host>.txt` (ignorato da git).
+- Il riepilogo finale elenca per entità letti / creati / aggiornati / scartati. Esce con codice 1 se ci sono scarti o avvisi. Nella sandbox gli scarti attesi sono record **orfani nel CRM** (righe, preistruttorie e offerenti senza richiesta) e le **seconde preistruttorie** di una stessa richiesta (si tiene quella indicata dalla richiesta).
+- **Numerazione**: dopo l'import le nuove richieste devono ripartire dopo l'ultimo ticket CRM. Il login dell'applicazione di norma non può modificare la sequence: in quel caso il riepilogo stampa un `AVVISO` con il comando `ALTER SEQUENCE … RESTART WITH n` da far eseguire a un account con diritti (come per le migration).
+
+---
+
+## 7. Problemi comuni
 
 | Sintomo | Causa probabile | Rimedio |
 |---|---|---|

@@ -1,4 +1,7 @@
 using System.Text;
+using Inlinea.AssoAste.Backend.Data;
+using Inlinea.AssoAste.Backend.Storage;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 
 namespace Inlinea.AssoAste.Import;
@@ -7,7 +10,7 @@ public static class Program
 {
     // Entità del CRM coinvolte nell'import (logical name).
     static readonly string[] EntitaScopri =
-        ["product", "productpricelevel", "contact", "incident", "var_case_product", "var_preistruttoria", "var_offerente", "annotation"];
+        ["product", "productpricelevel", "contact", "account", "incident", "var_case_product", "var_preistruttoria", "var_offerente", "annotation"];
 
     public static async Task<int> Main(string[] args)
     {
@@ -39,8 +42,29 @@ public static class Program
 
         if (opz.Scopri) return await Scopri(crm, opz.Crm.Host);
 
-        Console.Error.WriteLine("Import non ancora disponibile: per ora solo --scopri.");
-        return 1;
+        // Radice allegati: --allegati <cartella> oppure Allegati:Root; obbligatoria (deve essere la stessa cartella del sito).
+        var iAll = Array.IndexOf(args, "--allegati");
+        var radice = iAll >= 0 && iAll + 1 < args.Length ? args[iAll + 1] : cfg["Allegati:Root"];
+        if (string.IsNullOrWhiteSpace(radice) || !Path.IsPathRooted(radice))
+        {
+            Console.Error.WriteLine("Serve la radice assoluta degli allegati: --allegati <cartella> oppure Allegati:Root negli user-secrets.");
+            return 2;
+        }
+
+        var opzDb = new DbContextOptionsBuilder<AssoAsteDbContext>().UseSqlServer(Segreto("ConnectionStrings:AssoAste")).Options;
+        await using var db = new AssoAsteDbContext(opzDb);
+        Console.WriteLine($"Import da {opz.Crm.Host} verso {db.Database.GetDbConnection().DataSource}/{db.Database.GetDbConnection().Database}, allegati in {radice}{(opz.Prova ? " — MODALITÀ PROVA: nessuna scrittura" : "")}");
+        try
+        {
+            var r = await new Importatore(db, crm, new FileSystemAllegatoStorage(radice), opz.Crm, opz.Prova).Esegui(default);
+            Console.WriteLine(r);
+            return r.HaErrori ? 1 : 0;
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine(ex); // messaggio e stack: lo strumento è per sviluppatori
+            return 1;
+        }
     }
 
     /// <summary>Scrive SOLO nomi e tipi dei campi (metadati), i ticketnumber di esempio e il catalogo prodotti: nessun dato personale.</summary>
@@ -57,9 +81,28 @@ public static class Program
         var n = 0;
         await foreach (var i in crm.Leggi("incidents", "$select=ticketnumber&$top=5", default))
             if (n++ < 5) sb.AppendLine(i.GetProperty("ticketnumber").GetString());
-        sb.AppendLine("\n## products (productid, name)");
-        await foreach (var p in crm.Leggi("products", "$select=productid,name", default))
-            sb.AppendLine($"{p.GetProperty("productid").GetString()}\t{p.GetProperty("name").GetString()}");
+        sb.AppendLine("\n## products (productid, name, famiglia, productstructure, price)");
+        await foreach (var p in crm.Leggi("products", "$select=productid,name,_parentproductid_value,productstructure,price", default))
+            sb.AppendLine($"{p.GetProperty("productid").GetString()}\t{p.GetProperty("name").GetString()}\t{Testo(p, "_parentproductid_value")}\t{Testo(p, "productstructure")}\t{Testo(p, "price")}");
+        sb.AppendLine("\n## incident var_tipopacchetto (valore = etichetta, conteggio)");
+        var tipi = new Dictionary<string, int>();
+        await foreach (var i in crm.Leggi("incidents", "$select=var_tipopacchetto", default))
+        {
+            var k = $"{Testo(i, "var_tipopacchetto")} = {Testo(i, "var_tipopacchetto@OData.Community.Display.V1.FormattedValue")}";
+            tipi[k] = tipi.GetValueOrDefault(k) + 1;
+        }
+        foreach (var (k, v) in tipi) sb.AppendLine($"{k}\t{v}");
+        sb.AppendLine("\n## incident: tipo del cliente (_customerid_value), conteggio");
+        var clienti = new Dictionary<string, int>();
+        await foreach (var i in crm.Leggi("incidents", "$select=_customerid_value", default))
+        {
+            var k = Testo(i, "_customerid_value@Microsoft.Dynamics.CRM.lookuplogicalname");
+            clienti[k] = clienti.GetValueOrDefault(k) + 1;
+        }
+        foreach (var (k, v) in clienti) sb.AppendLine($"{k}\t{v}");
+
+        static string Testo(System.Text.Json.JsonElement e, string p) =>
+            e.TryGetProperty(p, out var v) && v.ValueKind != System.Text.Json.JsonValueKind.Null ? v.ToString() : "-";
 
         var file = Path.GetFullPath($"scopri-{host}.txt");
         await File.WriteAllTextAsync(file, sb.ToString());
