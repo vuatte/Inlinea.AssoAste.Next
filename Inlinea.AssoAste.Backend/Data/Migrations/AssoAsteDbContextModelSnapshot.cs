@@ -772,6 +772,9 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                     b.Property<bool>("Attivo")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("BolloDigitale")
+                        .HasColumnType("bit");
+
                     b.Property<Guid?>("LegacyCrmId")
                         .HasColumnType("uniqueidentifier");
 
@@ -783,6 +786,9 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                     b.Property<decimal>("Prezzo")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool>("RichiedeBollo")
+                        .HasColumnType("bit");
 
                     b.Property<int?>("TipoPacchetto")
                         .HasColumnType("int");
@@ -1313,7 +1319,55 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.OwnsOne("Inlinea.AssoAste.Backend.Data.DatiFatturazione", "Fatturazione", b1 =>
+                        {
+                            b1.Property<Guid>("IncidentId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<string>("Cap")
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<string>("CodiceFiscale")
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<string>("CodiceSdi")
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<string>("Cognome")
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<string>("Comune")
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<string>("Indirizzo")
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<string>("Nome")
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<string>("PartitaIva")
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<string>("Pec")
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<string>("Provincia")
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<string>("RagioneSociale")
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.HasKey("IncidentId");
+
+                            b1.ToTable("Incidenti", "crm");
+
+                            b1.WithOwner()
+                                .HasForeignKey("IncidentId");
+                        });
+
                     b.Navigation("Contatto");
+
+                    b.Navigation("Fatturazione");
 
                     b.Navigation("Stato");
                 });

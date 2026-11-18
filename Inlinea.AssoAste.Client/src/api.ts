@@ -144,7 +144,8 @@ export interface RuoloInput { nome: string; descrizione: string | null; permessi
 // Catalogo prodotti (Backend: Features/Prodotti, permesso prodotti.gestisci).
 // Bundle = prodotto con componenti; il suo prezzo è Prezzo, non la somma dei componenti.
 export interface ComponenteProdotto { prodottoId: string; quantita: number }
-export interface ProdottoInput { nome: string; tipoPacchetto: number | null; prezzo: number; aliquotaIva: number; attivo: boolean; componenti: ComponenteProdotto[] }
+export interface ProdottoInput { nome: string; tipoPacchetto: number | null; prezzo: number; aliquotaIva: number; attivo: boolean; componenti: ComponenteProdotto[]
+  richiedeBollo: boolean; bolloDigitale: boolean }
 export interface Prodotto extends ProdottoInput { id: string; daCrm: boolean }
 
 // Scheda cliente (Backend: Features/Clienti, permessi clienti.visualizza / clienti.modifica). Si modifica solo il Contatto.

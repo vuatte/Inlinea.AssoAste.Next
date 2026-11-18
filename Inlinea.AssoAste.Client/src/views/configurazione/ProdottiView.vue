@@ -40,7 +40,7 @@ const componentiUsati = computed(() => new Set(prodotti.value.flatMap(p => p.com
 const dlg = ref(false)
 const idSel = ref<string | null>(null) // null = nuovo prodotto
 const daCrm = ref(false)
-const vuoto = (): ProdottoInput => ({ nome: '', tipoPacchetto: null, prezzo: 0, aliquotaIva: 22, attivo: true, componenti: [] })
+const vuoto = (): ProdottoInput => ({ nome: '', tipoPacchetto: null, prezzo: 0, aliquotaIva: 22, attivo: true, componenti: [], richiedeBollo: false, bolloDigitale: false })
 const form = ref<ProdottoInput>(vuoto())
 const erroreDlg = ref('')
 const salvando = ref(false)
@@ -55,7 +55,7 @@ function apri(p: Prodotto | null) {
   idSel.value = p?.id ?? null
   daCrm.value = !!p?.daCrm
   form.value = p
-    ? { nome: p.nome, tipoPacchetto: p.tipoPacchetto, prezzo: p.prezzo, aliquotaIva: p.aliquotaIva, attivo: p.attivo, componenti: p.componenti.map(c => ({ ...c })) }
+    ? { nome: p.nome, tipoPacchetto: p.tipoPacchetto, prezzo: p.prezzo, aliquotaIva: p.aliquotaIva, attivo: p.attivo, componenti: p.componenti.map(c => ({ ...c })), richiedeBollo: p.richiedeBollo, bolloDigitale: p.bolloDigitale }
     : vuoto()
   erroreDlg.value = ''
   dlg.value = true
@@ -137,6 +137,10 @@ async function salva() {
         </el-form-item>
       </div>
       <el-form-item><el-switch v-model="form.attivo" active-text="Attivo" inactive-text="Disattivo" /></el-form-item>
+      <el-form-item>
+        <el-checkbox v-model="form.richiedeBollo">Aggiunge il Bollo Digitale</el-checkbox>
+        <el-checkbox v-model="form.bolloDigitale">È il Bollo Digitale</el-checkbox>
+      </el-form-item>
 
       <el-form-item label="Componenti del bundle">
         <div class="pieno">

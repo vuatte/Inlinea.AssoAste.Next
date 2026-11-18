@@ -76,4 +76,17 @@ public class ProdottiTests
         Assert.NotNull(await ProdottiEndpoints.ApplicaComponenti(db, D, L((C, 1)), default));                  // bundle dentro bundle
         Assert.NotNull(await ProdottiEndpoints.ApplicaComponenti(db, A, L((D, 1)), default));                  // componente che diventa bundle
     }
+
+    [Fact]
+    public async Task Salva_DueProdottiBolloAttivi_Rifiutato()
+    {
+        using var db = Catalogo();
+        var bollo = await db.Prodotti.FindAsync(D);
+        bollo!.BolloDigitale = true;
+        await db.SaveChangesAsync();
+        var nuovo = R("Bollo 2", null, 16m, 0m) with { BolloDigitale = true };
+        Assert.Equal("Esiste già un prodotto Bollo Digitale attivo.", await ProdottiEndpoints.ValidaBollo(db, Guid.NewGuid(), nuovo, default));
+        Assert.Null(await ProdottiEndpoints.ValidaBollo(db, D, nuovo, default));                                  // modifica dello stesso
+        Assert.Null(await ProdottiEndpoints.ValidaBollo(db, Guid.NewGuid(), nuovo with { Attivo = false }, default)); // disattivo
+    }
 }

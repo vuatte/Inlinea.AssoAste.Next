@@ -48,6 +48,26 @@ public class Prodotto
     public decimal Prezzo { get; set; }
     public decimal AliquotaIva { get; set; } = 22m;
     public bool Attivo { get; set; } = true;
+    /// <summary>Acquistarlo aggiunge alla richiesta il prodotto Bollo Digitale.</summary>
+    public bool RichiedeBollo { get; set; }
+    /// <summary>È il prodotto Bollo Digitale (al massimo uno attivo).</summary>
+    public bool BolloDigitale { get; set; }
+}
+
+/// <summary>Dati di fatturazione inseriti all'acquisto: copia sulla richiesta, il contatto esistente non viene sovrascritto.</summary>
+public class DatiFatturazione
+{
+    public string? Nome { get; set; }
+    public string? Cognome { get; set; }
+    public string? RagioneSociale { get; set; }
+    public string? PartitaIva { get; set; }
+    public string? CodiceFiscale { get; set; }
+    public string? CodiceSdi { get; set; }
+    public string? Pec { get; set; }
+    public string? Indirizzo { get; set; }
+    public string? Comune { get; set; }
+    public string? Cap { get; set; }
+    public string? Provincia { get; set; }
 }
 
 /// <summary>
@@ -114,6 +134,7 @@ public class Incident
     /// <summary>Metodo deciso dallo staff all'invio del contratto.</summary>
     public MetodoPagamento? MetodoPagamento { get; set; }
     public StatoPagamento StatoPagamento { get; set; } = StatoPagamento.DaPagare;
+    public DatiFatturazione? Fatturazione { get; set; }
     public string? DocuSignEnvelopeId { get; set; }
     public StatoNotifica? NotificaPostFirma { get; set; }
     public StatoNotifica? NotificaConsulente { get; set; }

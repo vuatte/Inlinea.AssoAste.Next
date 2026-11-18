@@ -109,6 +109,7 @@ public class AssoAsteDbContext(DbContextOptions<AssoAsteDbContext> options) : Db
             e.HasMany(x => x.Offerenti).WithOne().HasForeignKey(x => x.IncidentId);
             e.HasMany(x => x.Attivita).WithOne().HasForeignKey(x => x.IncidentId);
             e.HasOne(x => x.Preistruttoria).WithOne().HasForeignKey<Preistruttoria>(x => x.IncidentId);
+            e.OwnsOne(x => x.Fatturazione);
         });
 
         b.Entity<IncidentRiga>(e =>

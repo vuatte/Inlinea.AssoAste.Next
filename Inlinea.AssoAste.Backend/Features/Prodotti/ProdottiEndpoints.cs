@@ -7,7 +7,8 @@ namespace Inlinea.AssoAste.Backend.Features.Prodotti;
 
 public record ComponenteRequest(Guid ProdottoId, int Quantita);
 /// <summary>Componenti null = lasciati come sono; lista vuota = il prodotto non è (più) un bundle.</summary>
-public record ProdottoRequest(string? Nome, int? TipoPacchetto, decimal Prezzo, decimal AliquotaIva, bool Attivo, List<ComponenteRequest>? Componenti = null);
+public record ProdottoRequest(string? Nome, int? TipoPacchetto, decimal Prezzo, decimal AliquotaIva, bool Attivo, List<ComponenteRequest>? Componenti = null,
+    bool RichiedeBollo = false, bool BolloDigitale = false);
 
 /// <summary>Catalogo prodotti per lo staff. Niente eliminazione: le righe delle richieste puntano al prodotto (FK Restrict), si disattiva.</summary>
 public static class ProdottiEndpoints
@@ -30,7 +31,14 @@ public static class ProdottiEndpoints
         p.Prezzo = r.Prezzo;
         p.AliquotaIva = r.AliquotaIva;
         p.Attivo = r.Attivo;
+        p.RichiedeBollo = r.RichiedeBollo;
+        p.BolloDigitale = r.BolloDigitale;
     }
+
+    /// <summary>L'acquisto aggiunge "il" Bollo Digitale: ne può esistere uno solo attivo.</summary>
+    public static async Task<string?> ValidaBollo(AssoAsteDbContext db, Guid id, ProdottoRequest r, CancellationToken ct) =>
+        r.BolloDigitale && r.Attivo && await db.Prodotti.AnyAsync(p => p.BolloDigitale && p.Attivo && p.Id != id, ct)
+            ? "Esiste già un prodotto Bollo Digitale attivo." : null;
 
     /// <summary>Allinea i componenti del bundle alla lista richiesta (senza salvare). Restituisce l'errore, o null.</summary>
     public static async Task<string?> ApplicaComponenti(AssoAsteDbContext db, Guid bundleId, List<ComponenteRequest>? richiesti, CancellationToken ct)
@@ -68,7 +76,7 @@ public static class ProdottiEndpoints
             var prodotti = await db.Prodotti.AsNoTracking().OrderByDescending(p => p.Attivo).ThenBy(p => p.Nome).ToListAsync(ct);
             return Results.Ok(prodotti.Select(p => new
             {
-                p.Id, p.Nome, p.TipoPacchetto, p.Prezzo, p.AliquotaIva, p.Attivo, daCrm = p.LegacyCrmId != null,
+                p.Id, p.Nome, p.TipoPacchetto, p.Prezzo, p.AliquotaIva, p.Attivo, p.RichiedeBollo, p.BolloDigitale, daCrm = p.LegacyCrmId != null,
                 componenti = componenti[p.Id].Select(c => new { prodottoId = c.ComponenteId, quantita = c.Quantita }),
             }));
         });
@@ -77,6 +85,7 @@ public static class ProdottiEndpoints
         {
             if (Valida(r) is { } errore) return Results.BadRequest(new { message = errore });
             var p = new Prodotto { Nome = "" };
+            if (await ValidaBollo(db, p.Id, r, ct) is { } erroreBollo) return Results.BadRequest(new { message = erroreBollo });
             Applica(p, r);
             if (await ApplicaComponenti(db, p.Id, r.Componenti, ct) is { } erroreComp) return Results.BadRequest(new { message = erroreComp });
             db.Prodotti.Add(p);
@@ -89,6 +98,7 @@ public static class ProdottiEndpoints
         {
             if (Valida(r) is { } errore) return Results.BadRequest(new { message = errore });
             if (await db.Prodotti.FindAsync([id], ct) is not { } p) return Results.NotFound(new { message = "Prodotto non trovato." });
+            if (await ValidaBollo(db, id, r, ct) is { } erroreBollo) return Results.BadRequest(new { message = erroreBollo });
             Applica(p, r);
             if (await ApplicaComponenti(db, id, r.Componenti, ct) is { } erroreComp) return Results.BadRequest(new { message = erroreComp });
             await db.SaveChangesAsync(ct);
