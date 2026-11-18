@@ -185,6 +185,13 @@ Senza `CartellaPickup` né `Host` il Backend non parte. In sviluppo imposta l'in
 
 **Per il sito** (quando verrà adeguato): `POST /api/email/invia` con token di servizio sulla risorsa `email`, corpo `{ codice, valori: { "Cliente.Email": "…" }, elenchi: { "Elenco.Pacchetti": [{ testo }] }, incidentId? }`. Il sito manda dati, mai HTML: elenchi e tabelle li impagina il Backend.
 
+**Acquisto dal sito** (quando verrà adeguato): `POST /api/acquisto` con token di servizio sulla risorsa `acquisto` (da aggiungere ad `allowedControllers` del token del sito). Crea contatto (se l'email non esiste già: un contatto esistente non viene modificato), richiesta e righe in un solo salvataggio, aggiunge da sé il Bollo Digitale (prodotti con "Aggiunge il Bollo Digitale"), poi invia "Conferma richiesta" al cliente e "Nuova richiesta" allo staff. Risponde 201 `{ incidentId, ticket, contattoId }`, 400 `{ message }` per dati non validi. Configurazione:
+
+| Chiave | Valore |
+|---|---|
+| `Acquisto:DestinatariStaff` | indirizzi della notifica interna, separati da `;` (vuoto = notifica non inviata, con avviso nel log) |
+| `Acquisto:UrlBackOffice` | indirizzo del back-office, per il link alla scheda richiesta nella notifica (es. `https://backoffice.assoaste.it`) |
+
 ---
 
 ## 8. Problemi comuni
