@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { verificaRotta } from './router'
 import { staImpersonando } from './api'
-import { Expand, Fold, Lock, Message, Moon, Setting, Sunny, SwitchButton, Tickets, User, UserFilled } from '@element-plus/icons-vue'
+import { Expand, Fold, Goods, Lock, Message, Moon, Setting, Sunny, SwitchButton, Tickets, User, UserFilled } from '@element-plus/icons-vue'
 
 import { useAuth } from './stores/auth'
 import { scuro } from './tema'
@@ -64,9 +64,10 @@ const iniziale = computed(() => nomeUtente.value.charAt(0).toUpperCase() || '?')
           <el-menu-item index="/accessi/utenti">Utenti</el-menu-item>
           <el-menu-item index="/accessi/ruoli">Ruoli</el-menu-item>
         </el-sub-menu>
-        <el-sub-menu v-if="auth.can('email.modelli.gestisci')" index="configurazione">
+        <el-sub-menu v-if="auth.can('email.modelli.gestisci') || auth.can('prodotti.gestisci')" index="configurazione">
           <template #title><el-icon><Setting /></el-icon><span>Configurazione</span></template>
-          <el-menu-item index="/configurazione/modelli-email"><el-icon><Message /></el-icon>Modelli email</el-menu-item>
+          <el-menu-item v-if="auth.can('email.modelli.gestisci')" index="/configurazione/modelli-email"><el-icon><Message /></el-icon>Modelli email</el-menu-item>
+          <el-menu-item v-if="auth.can('prodotti.gestisci')" index="/configurazione/prodotti"><el-icon><Goods /></el-icon>Prodotti</el-menu-item>
         </el-sub-menu>
       </el-menu>
 

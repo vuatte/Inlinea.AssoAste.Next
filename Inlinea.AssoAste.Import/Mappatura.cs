@@ -42,6 +42,21 @@ public static class Mappatura
         };
     }
 
+    /// <summary>Componente di bundle (productassociation). Null per le associazioni disattivate.</summary>
+    public static ProdottoComponente? ComponenteDa(JsonElement e)
+    {
+        if (Int(e, "statecode") is > 0) return null;
+        var id = Id(e, "productassociationid");
+        return new ProdottoComponente
+        {
+            Id = id, LegacyCrmId = id,
+            BundleId = Gid(e, "_productid_value") ?? throw new InvalidOperationException("bundle mancante"),
+            ComponenteId = Gid(e, "_associatedproduct_value") ?? throw new InvalidOperationException("componente mancante"),
+            // Nel CRM la quantità è decimale; nel catalogo è un numero di pezzi (almeno 1).
+            Quantita = Math.Max(1, (int)Math.Round(Dec(e, "quantity") ?? 1m)),
+        };
+    }
+
     public static Contatto ContattoDa(JsonElement e)
     {
         var id = Id(e, "contactid");

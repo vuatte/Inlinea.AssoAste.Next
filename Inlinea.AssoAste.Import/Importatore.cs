@@ -8,7 +8,7 @@ namespace Inlinea.AssoAste.Import;
 
 /// <summary>
 /// Importa tutto il CRM nel DB: upsert per Id (= ID CRM), sovrascrittura totale dei campi, nessuna cancellazione.
-/// Ordine: prodotti, contatti, richieste, righe, preistruttorie, offerenti, note. Con prova = true non scrive né DB né file.
+/// Ordine: prodotti, componenti dei bundle, contatti, richieste, righe, preistruttorie, offerenti, note. Con prova = true non scrive né DB né file.
 /// </summary>
 public class Importatore(AssoAsteDbContext db, IFonteCrm crm, IAllegatoStorage storage, Uri origine, bool prova)
 {
@@ -24,6 +24,12 @@ public class Importatore(AssoAsteDbContext db, IFonteCrm crm, IAllegatoStorage s
 
         await Importa("products", "$select=productid,name,_parentproductid_value,productstructure,price,statecode", db.Prodotti,
             Mappatura.ProdottoDa, (p, _) => Task.FromResult<string?>(null), ct);
+        await Importa("productassociations", "$select=productassociationid,_productid_value,_associatedproduct_value,quantity,statecode", db.ProdottiComponenti,
+            Mappatura.ComponenteDa, async (c, _) =>
+                await db.Prodotti.FindAsync([c.BundleId], ct) is null ? $"bundle {c.BundleId} non presente"
+                : await db.Prodotti.FindAsync([c.ComponenteId], ct) is null ? $"componente {c.ComponenteId} non presente"
+                : await db.ProdottiComponenti.AnyAsync(x => x.BundleId == c.BundleId && x.ComponenteId == c.ComponenteId && x.Id != c.Id, ct)
+                    ? "componente già presente nel bundle (inserito nel nuovo sistema)" : null, ct);
         // Contatti e aziende finiscono entrambi in crm.Contatto: "solo nel nuovo DB" si valuta sull'unione, dopo le aziende.
         var vistiContatti = new HashSet<Guid>();
         await Importa("contacts", "", db.Contatti, Mappatura.ContattoDa, (c, _) => Task.FromResult<string?>(null), ct, visti: vistiContatti, segnala: false);

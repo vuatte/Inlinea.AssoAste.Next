@@ -42,6 +42,18 @@ public class MappaturaTests
         Assert.Null(p.TipoPacchetto);
     }
 
+    [Fact]
+    public void Componente_QuantitaArrotondata_DisattivatoEscluso()
+    {
+        const string json = """{"productassociationid":"c0000000-0000-0000-0000-000000000001","_productid_value":"3a8b4104-921c-f111-8342-000d3ab84aaa","_associatedproduct_value":"d472ff77-861c-f111-8342-000d3ab84aaa","quantity":2.0,"statecode":STATO}""";
+        var c = Mappatura.ComponenteDa(J(json.Replace("STATO", "0")))!;
+        Assert.Equal(c.Id, c.LegacyCrmId);
+        Assert.Equal(Guid.Parse("3a8b4104-921c-f111-8342-000d3ab84aaa"), c.BundleId);
+        Assert.Equal(Guid.Parse("d472ff77-861c-f111-8342-000d3ab84aaa"), c.ComponenteId);
+        Assert.Equal(2, c.Quantita);
+        Assert.Null(Mappatura.ComponenteDa(J(json.Replace("STATO", "1"))));
+    }
+
     [Theory]
     [InlineData("""{"productid":"f7f875a0-f841-f011-877a-7c1e5277c7eb","name":"Soluzioni per acquirenti","productstructure":2,"price":null,"statecode":0}""")]
     [InlineData("""{"productid":"0126d4f5-aa43-ec11-8c60-000d3ab875e1","name":"Office 365 Service (sample)","productstructure":1,"price":10.0,"statecode":0}""")]

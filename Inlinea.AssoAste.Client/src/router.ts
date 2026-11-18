@@ -16,6 +16,7 @@ const router = createRouter({
     { path: '/accessi/ruoli', name: 'accessi-ruoli', component: () => import('./views/accessi/RuoliView.vue'), meta: { permesso: 'accessi.gestisci' } },
     { path: '/configurazione/modelli-email', name: 'modelli-email', component: () => import('./views/configurazione/ModelliEmailView.vue'), meta: { permesso: 'email.modelli.gestisci' } },
     { path: '/configurazione/modelli-email/:codice', name: 'modello-email', component: () => import('./views/configurazione/ModelloEmailView.vue'), props: true, meta: { permesso: 'email.modelli.gestisci' } },
+    { path: '/configurazione/prodotti', name: 'prodotti', component: () => import('./views/configurazione/ProdottiView.vue'), meta: { permesso: 'prodotti.gestisci' } },
     { path: '/accesso-negato', name: 'accesso-negato', component: () => import('./views/AccessoNegatoView.vue') },
   ],
 })

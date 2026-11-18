@@ -62,6 +62,24 @@ public class ImportatoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Bundle_ImportaIComponenti_ScartaQuelliSenzaProdotto()
+    {
+        const string bundle = "3a8b4104-921c-f111-8342-000d3ab84aaa";
+        var crm = Crm();
+        crm.Dati["products"].Add($$"""{"productid":"{{bundle}}","name":"Pacchetto","productstructure":3,"price":200.0,"statecode":0}""");
+        crm.Dati["productassociations"] =
+        [
+            $$"""{"productassociationid":"c0000000-0000-0000-0000-000000000001","_productid_value":"{{bundle}}","_associatedproduct_value":"{{Prodotto}}","quantity":2.0,"statecode":0}""",
+            $$"""{"productassociationid":"c0000000-0000-0000-0000-000000000002","_productid_value":"{{bundle}}","_associatedproduct_value":"99999999-0000-0000-0000-000000000000","quantity":1.0,"statecode":0}""",
+        ];
+        var r = await Importa(crm);
+        using var db = Db();
+        var c = await db.ProdottiComponenti.SingleAsync();
+        Assert.Equal((Guid.Parse(bundle), Guid.Parse(Prodotto), 2), (c.BundleId, c.ComponenteId, c.Quantita));
+        Assert.Contains(r["productassociations"].Scartati, s => s.Motivo.Contains("componente"));
+    }
+
+    [Fact]
     public async Task PrimoLancio_ImportaTutto()
     {
         var r = await Importa(Crm());

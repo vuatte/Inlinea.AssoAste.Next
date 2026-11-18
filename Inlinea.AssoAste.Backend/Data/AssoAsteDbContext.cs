@@ -10,6 +10,7 @@ public class AssoAsteDbContext(DbContextOptions<AssoAsteDbContext> options) : Db
 
     public DbSet<Contatto> Contatti => Set<Contatto>();
     public DbSet<Prodotto> Prodotti => Set<Prodotto>();
+    public DbSet<ProdottoComponente> ProdottiComponenti => Set<ProdottoComponente>();
     public DbSet<StatoIncident> Stati => Set<StatoIncident>();
     public DbSet<TransizioneStato> Transizioni => Set<TransizioneStato>();
     public DbSet<Incident> Incidenti => Set<Incident>();
@@ -36,7 +37,7 @@ public class AssoAsteDbContext(DbContextOptions<AssoAsteDbContext> options) : Db
         b.HasSequence<long>("NumeroIncident").StartsAt(1);
 
         // Unique filtrato: LegacyCrmId e' valorizzato solo per i dati importati.
-        foreach (var t in new[] { typeof(Contatto), typeof(Prodotto), typeof(Incident), typeof(IncidentRiga), typeof(Preistruttoria), typeof(Offerente), typeof(Attivita) })
+        foreach (var t in new[] { typeof(Contatto), typeof(Prodotto), typeof(ProdottoComponente), typeof(Incident), typeof(IncidentRiga), typeof(Preistruttoria), typeof(Offerente), typeof(Attivita) })
             b.Entity(t).HasIndex("LegacyCrmId").IsUnique().HasFilter("[LegacyCrmId] IS NOT NULL");
 
         b.Entity<Contatto>(e =>
@@ -50,6 +51,13 @@ public class AssoAsteDbContext(DbContextOptions<AssoAsteDbContext> options) : Db
             e.Property(x => x.Nome).HasMaxLength(200);
             e.Property(x => x.Prezzo).HasPrecision(18, 2);
             e.Property(x => x.AliquotaIva).HasPrecision(5, 2);
+        });
+
+        b.Entity<ProdottoComponente>(e =>
+        {
+            e.HasIndex(x => new { x.BundleId, x.ComponenteId }).IsUnique();
+            e.HasOne<Prodotto>().WithMany().HasForeignKey(x => x.BundleId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Prodotto>().WithMany().HasForeignKey(x => x.ComponenteId).OnDelete(DeleteBehavior.Restrict);
         });
 
         b.Entity<StatoIncident>(e =>

@@ -790,6 +790,38 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                     b.ToTable("Prodotti", "crm");
                 });
 
+            modelBuilder.Entity("Inlinea.AssoAste.Backend.Data.ProdottoComponente", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("BundleId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ComponenteId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("LegacyCrmId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Quantita")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ComponenteId");
+
+                    b.HasIndex("LegacyCrmId")
+                        .IsUnique()
+                        .HasFilter("[LegacyCrmId] IS NOT NULL");
+
+                    b.HasIndex("BundleId", "ComponenteId")
+                        .IsUnique();
+
+                    b.ToTable("ProdottiComponenti", "crm");
+                });
+
             modelBuilder.Entity("Inlinea.AssoAste.Backend.Data.StatoIncident", b =>
                 {
                     b.Property<int>("Id")
@@ -1073,6 +1105,11 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                         },
                         new
                         {
+                            RuoloId = new Guid("a0000000-0000-0000-0000-000000000001"),
+                            Permesso = "prodotti.gestisci"
+                        },
+                        new
+                        {
                             RuoloId = new Guid("a0000000-0000-0000-0000-000000000002"),
                             Permesso = "ricerche.visualizza"
                         },
@@ -1293,6 +1330,21 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                         .WithOne("Preistruttoria")
                         .HasForeignKey("Inlinea.AssoAste.Backend.Data.Preistruttoria", "IncidentId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Inlinea.AssoAste.Backend.Data.ProdottoComponente", b =>
+                {
+                    b.HasOne("Inlinea.AssoAste.Backend.Data.Prodotto", null)
+                        .WithMany()
+                        .HasForeignKey("BundleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Inlinea.AssoAste.Backend.Data.Prodotto", null)
+                        .WithMany()
+                        .HasForeignKey("ComponenteId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 

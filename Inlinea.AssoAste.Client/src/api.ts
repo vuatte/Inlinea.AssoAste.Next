@@ -139,3 +139,9 @@ export interface UtenteAccesso {
 export interface RuoloAccesso { id: string; nome: string; descrizione: string | null; sistema: boolean; permessi: string[] }
 export interface PermessoCatalogo { codice: string; gruppo: string; etichetta: string }
 export interface RuoloInput { nome: string; descrizione: string | null; permessi: string[] }
+
+// Catalogo prodotti (Backend: Features/Prodotti, permesso prodotti.gestisci).
+// Bundle = prodotto con componenti; il suo prezzo è Prezzo, non la somma dei componenti.
+export interface ComponenteProdotto { prodottoId: string; quantita: number }
+export interface ProdottoInput { nome: string; tipoPacchetto: number | null; prezzo: number; aliquotaIva: number; attivo: boolean; componenti: ComponenteProdotto[] }
+export interface Prodotto extends ProdottoInput { id: string; daCrm: boolean }

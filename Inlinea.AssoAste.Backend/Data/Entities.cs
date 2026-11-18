@@ -48,6 +48,19 @@ public class Prodotto
     public bool Attivo { get; set; } = true;
 }
 
+/// <summary>
+/// Componente di un bundle (CRM: productassociation). Un prodotto è un bundle se ha componenti; il prezzo del bundle
+/// è il suo Prezzo (non la somma dei componenti). Un livello solo: un bundle non può essere componente di un altro.
+/// </summary>
+public class ProdottoComponente
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid? LegacyCrmId { get; set; }
+    public Guid BundleId { get; set; }
+    public Guid ComponenteId { get; set; }
+    public int Quantita { get; set; } = 1;
+}
+
 public class StatoIncident
 {
     public int Id { get; set; }

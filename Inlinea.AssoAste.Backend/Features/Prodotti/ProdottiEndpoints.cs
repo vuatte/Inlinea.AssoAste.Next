@@ -5,7 +5,9 @@ using Serilog;
 
 namespace Inlinea.AssoAste.Backend.Features.Prodotti;
 
-public record ProdottoRequest(string? Nome, int? TipoPacchetto, decimal Prezzo, decimal AliquotaIva, bool Attivo);
+public record ComponenteRequest(Guid ProdottoId, int Quantita);
+/// <summary>Componenti null = lasciati come sono; lista vuota = il prodotto non è (più) un bundle.</summary>
+public record ProdottoRequest(string? Nome, int? TipoPacchetto, decimal Prezzo, decimal AliquotaIva, bool Attivo, List<ComponenteRequest>? Componenti = null);
 
 /// <summary>Catalogo prodotti per lo staff. Niente eliminazione: le righe delle richieste puntano al prodotto (FK Restrict), si disattiva.</summary>
 public static class ProdottiEndpoints
@@ -30,23 +32,56 @@ public static class ProdottiEndpoints
         p.Attivo = r.Attivo;
     }
 
+    /// <summary>Allinea i componenti del bundle alla lista richiesta (senza salvare). Restituisce l'errore, o null.</summary>
+    public static async Task<string?> ApplicaComponenti(AssoAsteDbContext db, Guid bundleId, List<ComponenteRequest>? richiesti, CancellationToken ct)
+    {
+        if (richiesti is null) return null;
+        if (richiesti.Any(c => c.Quantita < 1)) return "La quantità di ogni componente deve essere almeno 1.";
+        if (richiesti.Any(c => c.ProdottoId == bundleId)) return "Un bundle non può contenere sé stesso.";
+        if (richiesti.Select(c => c.ProdottoId).Distinct().Count() != richiesti.Count) return "Lo stesso prodotto è indicato più volte tra i componenti.";
+
+        var ids = richiesti.Select(c => c.ProdottoId).ToList();
+        if (await db.Prodotti.CountAsync(p => ids.Contains(p.Id), ct) != ids.Count) return "Uno dei componenti non esiste.";
+        // Un solo livello: i componenti non possono essere bundle, e un bundle non può essere componente di altri.
+        if (await db.ProdottiComponenti.AnyAsync(c => ids.Contains(c.BundleId), ct)) return "Un bundle non può essere componente di un altro bundle.";
+        if (richiesti.Count > 0 && await db.ProdottiComponenti.AnyAsync(c => c.ComponenteId == bundleId, ct))
+            return "Questo prodotto è componente di un altro bundle: non può diventare a sua volta un bundle.";
+
+        var attuali = await db.ProdottiComponenti.Where(c => c.BundleId == bundleId).ToListAsync(ct);
+        db.ProdottiComponenti.RemoveRange(attuali.Where(a => !ids.Contains(a.ComponenteId)));
+        foreach (var r in richiesti)
+        {
+            // Aggiorna sul posto quelli già presenti: così i componenti importati conservano il LegacyCrmId.
+            if (attuali.FirstOrDefault(a => a.ComponenteId == r.ProdottoId) is { } a) a.Quantita = r.Quantita;
+            else db.ProdottiComponenti.Add(new ProdottoComponente { BundleId = bundleId, ComponenteId = r.ProdottoId, Quantita = r.Quantita });
+        }
+        return null;
+    }
+
     public static void Map(WebApplication app)
     {
         var g = app.MapGroup("/api/prodotti").RequireAuthorization(Permessi.ProdottiGestisci);
 
         g.MapGet("/", async (AssoAsteDbContext db, CancellationToken ct) =>
-            Results.Ok(await db.Prodotti.AsNoTracking().OrderByDescending(p => p.Attivo).ThenBy(p => p.Nome)
-                .Select(p => new { p.Id, p.Nome, p.TipoPacchetto, p.Prezzo, p.AliquotaIva, p.Attivo, daCrm = p.LegacyCrmId != null })
-                .ToListAsync(ct)));
+        {
+            var componenti = (await db.ProdottiComponenti.AsNoTracking().ToListAsync(ct)).ToLookup(c => c.BundleId);
+            var prodotti = await db.Prodotti.AsNoTracking().OrderByDescending(p => p.Attivo).ThenBy(p => p.Nome).ToListAsync(ct);
+            return Results.Ok(prodotti.Select(p => new
+            {
+                p.Id, p.Nome, p.TipoPacchetto, p.Prezzo, p.AliquotaIva, p.Attivo, daCrm = p.LegacyCrmId != null,
+                componenti = componenti[p.Id].Select(c => new { prodottoId = c.ComponenteId, quantita = c.Quantita }),
+            }));
+        });
 
         g.MapPost("/", async (ProdottoRequest r, AssoAsteDbContext db, HttpContext http, CancellationToken ct) =>
         {
             if (Valida(r) is { } errore) return Results.BadRequest(new { message = errore });
             var p = new Prodotto { Nome = "" };
             Applica(p, r);
+            if (await ApplicaComponenti(db, p.Id, r.Componenti, ct) is { } erroreComp) return Results.BadRequest(new { message = erroreComp });
             db.Prodotti.Add(p);
             await db.SaveChangesAsync(ct);
-            Log.Information("Prodotti: {Chi} crea {Id} {Nome}", http.User.NomeAttore(), p.Id, p.Nome);
+            Log.Information("Prodotti: {Chi} crea {Id} {Nome} componenti {N}", http.User.NomeAttore(), p.Id, p.Nome, r.Componenti?.Count ?? 0);
             return Results.Ok(new { id = p.Id });
         });
 
@@ -55,8 +90,10 @@ public static class ProdottiEndpoints
             if (Valida(r) is { } errore) return Results.BadRequest(new { message = errore });
             if (await db.Prodotti.FindAsync([id], ct) is not { } p) return Results.NotFound(new { message = "Prodotto non trovato." });
             Applica(p, r);
+            if (await ApplicaComponenti(db, id, r.Componenti, ct) is { } erroreComp) return Results.BadRequest(new { message = erroreComp });
             await db.SaveChangesAsync(ct);
-            Log.Information("Prodotti: {Chi} modifica {Id} {Nome} prezzo {Prezzo} attivo {Attivo}", http.User.NomeAttore(), p.Id, p.Nome, p.Prezzo, p.Attivo);
+            Log.Information("Prodotti: {Chi} modifica {Id} {Nome} prezzo {Prezzo} attivo {Attivo} componenti {N}",
+                http.User.NomeAttore(), p.Id, p.Nome, p.Prezzo, p.Attivo, r.Componenti?.Count);
             return Results.Ok(new { id = p.Id });
         });
     }
