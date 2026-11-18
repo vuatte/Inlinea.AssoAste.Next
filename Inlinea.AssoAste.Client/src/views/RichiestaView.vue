@@ -3,9 +3,11 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ArrowLeft } from '@element-plus/icons-vue'
 import { api, type Attivita, type Dettaglio, type Stato } from '../api'
+import { useAuth } from '../stores/auth'
 
 const props = defineProps<{ id: string }>()
 const router = useRouter()
+const auth = useAuth()
 const caricamento = ref(true)
 const d = ref<Dettaglio | null>(null)
 const timeline = ref<Attivita[]>([])
@@ -114,7 +116,10 @@ onMounted(carica)
           <el-card shadow="never">
             <template #header>Cliente</template>
             <el-descriptions :column="1" border>
-              <el-descriptions-item label="Nominativo">{{ val(cliente) }}</el-descriptions-item>
+              <el-descriptions-item label="Nominativo">
+                <router-link v-if="auth.can('clienti.visualizza')" :to="{ name: 'cliente', params: { id: d.contatto.id } }">{{ val(cliente) }}</router-link>
+                <template v-else>{{ val(cliente) }}</template>
+              </el-descriptions-item>
               <el-descriptions-item label="Email"><a v-if="d.contatto.email" :href="`mailto:${d.contatto.email}`">{{ d.contatto.email }}</a><template v-else>—</template></el-descriptions-item>
               <el-descriptions-item label="PEC"><a v-if="d.contatto.pec" :href="`mailto:${d.contatto.pec}`">{{ d.contatto.pec }}</a><template v-else>—</template></el-descriptions-item>
               <el-descriptions-item label="Cellulare"><a v-if="d.contatto.cellulare" :href="`tel:${d.contatto.cellulare}`">{{ d.contatto.cellulare }}</a><template v-else>—</template></el-descriptions-item>

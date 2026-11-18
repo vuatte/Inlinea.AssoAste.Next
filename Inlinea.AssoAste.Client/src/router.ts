@@ -12,6 +12,7 @@ const router = createRouter({
     { path: '/', name: 'richieste', component: () => import('./views/RichiesteView.vue'), meta: { permesso: 'richieste.visualizza' } },
     { path: '/clienti/utenti-ricerche', name: 'utenti-ricerche', component: () => import('./views/clienti/UtentiRicercheView.vue'), meta: { permesso: 'ricerche.visualizza' } },
     { path: '/richieste/:id', name: 'richiesta', component: () => import('./views/RichiestaView.vue'), props: true, meta: { permesso: 'richieste.visualizza' } },
+    { path: '/clienti/:id', name: 'cliente', component: () => import('./views/clienti/ClienteView.vue'), props: true, meta: { permesso: 'clienti.visualizza' } },
     { path: '/accessi/utenti', name: 'accessi-utenti', component: () => import('./views/accessi/UtentiAccessiView.vue'), meta: { permesso: 'accessi.gestisci' } },
     { path: '/accessi/ruoli', name: 'accessi-ruoli', component: () => import('./views/accessi/RuoliView.vue'), meta: { permesso: 'accessi.gestisci' } },
     { path: '/configurazione/modelli-email', name: 'modelli-email', component: () => import('./views/configurazione/ModelliEmailView.vue'), meta: { permesso: 'email.modelli.gestisci' } },

@@ -145,3 +145,15 @@ export interface RuoloInput { nome: string; descrizione: string | null; permessi
 export interface ComponenteProdotto { prodottoId: string; quantita: number }
 export interface ProdottoInput { nome: string; tipoPacchetto: number | null; prezzo: number; aliquotaIva: number; attivo: boolean; componenti: ComponenteProdotto[] }
 export interface Prodotto extends ProdottoInput { id: string; daCrm: boolean }
+
+// Scheda cliente (Backend: Features/Clienti, permessi clienti.visualizza / clienti.modifica). Si modifica solo il Contatto.
+export interface ClienteInput {
+  nome: string | null; cognome: string | null; ragioneSociale: string | null; partitaIva: string | null; codiceFiscale: string | null
+  codiceSdi: string | null; email: string | null; pec: string | null; cellulare: string | null; telefono: string | null
+  indirizzo: string | null; comune: string | null; cap: string | null; provincia: string | null; tipoCliente: number | null; attivo: boolean
+}
+export interface SchedaCliente {
+  contatto: ClienteInput & { id: string; daCrm: boolean }
+  richieste: { id: string; ticket: string; titolo: string | null; stato: string; creatoIl: string; pagamento: string | null; contratto: string | null }[]
+  areaPersonale: { disponibile: boolean; presente: boolean; username: string | null; attivo: boolean | null; dataCreazione: string | null }
+}

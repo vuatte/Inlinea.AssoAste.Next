@@ -2,8 +2,10 @@
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api, type Elenco, type RichiestaRiga, type Stato } from '../api'
+import { useAuth } from '../stores/auth'
 
 const router = useRouter()
+const auth = useAuth()
 const righe = ref<RichiestaRiga[]>([])
 const totale = ref(0)
 const caricamento = ref(false)
@@ -60,7 +62,12 @@ const data = (s: string) => new Date(s).toLocaleDateString('it-IT')
     @row-click="(r: RichiestaRiga) => router.push({ name: 'richiesta', params: { id: r.id } })"
   >
     <el-table-column prop="ticket" label="Numero" />
-    <el-table-column prop="contatto" label="Cliente" />
+    <el-table-column label="Cliente">
+      <template #default="{ row }">
+        <el-link v-if="auth.can('clienti.visualizza')" type="primary" @click.stop="router.push({ name: 'cliente', params: { id: row.contattoId } })">{{ row.contatto }}</el-link>
+        <template v-else>{{ row.contatto }}</template>
+      </template>
+    </el-table-column>
     <el-table-column prop="titolo" label="Titolo" />
     <el-table-column prop="stato" label="Stato" />
     <el-table-column label="Contratto"><template #default="{ row }">{{ row.contratto ?? '—' }}</template></el-table-column>
