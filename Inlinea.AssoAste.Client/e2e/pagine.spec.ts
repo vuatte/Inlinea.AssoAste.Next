@@ -41,6 +41,17 @@ test("dall'elenco richieste si aprono dettaglio e scheda cliente", async ({ page
   expect(errori).toEqual([])
 })
 
+test("il tema scuro si attiva dall'interruttore e resta dopo il ricaricamento", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('/')
+  const html = page.locator('html')
+  await expect(html).not.toHaveClass(/dark/)
+  await page.getByRole('switch', { name: 'Tema scuro' }).click()
+  await expect(html).toHaveClass(/dark/)
+  await page.reload()
+  await expect(html).toHaveClass(/dark/)
+})
+
 test("un modello email si apre con l'editor", async ({ page }) => {
   const errori = raccogliErrori(page)
   await page.goto('/#/configurazione/modelli-email')
