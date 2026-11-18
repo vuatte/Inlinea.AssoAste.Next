@@ -14,6 +14,8 @@ public record ServiceResource(string Name);
 public class ServiceTokenFilter(ILogger<ServiceTokenFilter> log) : IEndpointFilter
 {
     public const string AllowedControllersClaim = "allowedControllers";
+    /// <summary>Policy per gli endpoint riservati ai token di servizio (es. invio email del sito): i JWT dello staff non hanno il claim.</summary>
+    public const string PolicySoloServizio = "token-servizio";
     public const string AllowedNetworksClaim = "allowedNetworks";
 
     public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext ctx, EndpointFilterDelegate next)

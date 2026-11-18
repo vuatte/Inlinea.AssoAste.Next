@@ -48,6 +48,12 @@ builder.Services.AddScoped<GestioneAccessi>();
 builder.Services.Configure<Inlinea.AssoAste.Backend.Features.RicercheSalvate.OpenCluster.OpenClusterOptions>(builder.Configuration.GetSection("OpenCluster"));
 builder.Services.AddHttpClient<Inlinea.AssoAste.Backend.Features.RicercheSalvate.OpenCluster.IOpenClusterClient,
     Inlinea.AssoAste.Backend.Features.RicercheSalvate.OpenCluster.OpenClusterClient>(c => c.Timeout = TimeSpan.FromSeconds(15));
+// Email: cartella pickup in sviluppo, SMTP in produzione (Email:Smtp:*); credenziali e Email:Test:A da user-secrets.
+builder.Services.Configure<Inlinea.AssoAste.Backend.Features.Email.EmailOptions>(builder.Configuration.GetSection("Email"));
+builder.Services.AddSingleton(sp => Inlinea.AssoAste.Backend.Features.Email.EmailTrasporto.Crea(
+    sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<Inlinea.AssoAste.Backend.Features.Email.EmailOptions>>().Value.Smtp));
+builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.Email.EmailService>();
+builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.Email.GestioneModelliEmail>();
 // Gli enum dell'API staff (es. tipo di attivita') escono come stringhe; i DTO di compatibilita' col CRM usano int e non cambiano.
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
 // CORS solo in sviluppo (Vite su :5173); in produzione Client e backend stanno sullo stesso dominio.
@@ -55,6 +61,8 @@ if (builder.Environment.IsDevelopment())
     builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins("http://localhost:5173").AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
 
 var app = builder.Build();
+// Configurazione email mancante: meglio fermarsi all'avvio che al primo invio.
+app.Services.GetRequiredService<Inlinea.AssoAste.Backend.Features.Email.IEmailTrasporto>();
 
 app.UseSerilogRequestLogging();
 if (app.Environment.IsDevelopment()) app.MapOpenApi();
@@ -73,6 +81,8 @@ Inlinea.AssoAste.Backend.Features.Accessi.MeEndpoint.MapMe(app);
 Inlinea.AssoAste.Backend.Features.Accessi.AccessiEndpoints.MapAccessi(app);
 Inlinea.AssoAste.Backend.Features.RicercheSalvate.UtentiRicerche.MapUtentiRicerche(app);
 Inlinea.AssoAste.Backend.Features.RicercheSalvate.SimulaEndpoint.MapSimula(app);
+Inlinea.AssoAste.Backend.Features.Email.ModelliEmailEndpoints.Map(app);
+Inlinea.AssoAste.Backend.Features.Prodotti.ProdottiEndpoints.Map(app);
 app.MapGet("/health",() => Results.Ok(new { status = "ok" })).AllowAnonymous();
 
 // Avviso se nessuno puo' amministrare gli accessi (ne' Admin in DB ne' Auth:BootstrapAdmins).
@@ -85,6 +95,15 @@ try
         Log.Warning("Nessun utente Admin e Auth:BootstrapAdmins vuoto: nessuno potra' gestire gli accessi.");
 }
 catch (Exception ex) { Log.Warning(ex, "Controllo Admin all'avvio non riuscito (database o migrazioni non disponibili?)."); }
+
+// Modelli email del catalogo mancanti nel DB: creati con il testo originale (mai sovrascritti).
+try
+{
+    using var scope = app.Services.CreateScope();
+    var creati = await Inlinea.AssoAste.Backend.Features.Email.SeedModelliEmail.Esegui(scope.ServiceProvider.GetRequiredService<AssoAsteDbContext>());
+    if (creati > 0) Log.Information("Creati {Creati} modelli email con il testo originale.", creati);
+}
+catch (Exception ex) { Log.Warning(ex, "Seed dei modelli email non riuscito (migration ModelliEmail applicata?)."); }
 
 // Login AD (Windows/Kerberos) -> JWT per la SPA. shortcut: nessun ruolo/claim nel JWT: ruoli e permessi vengono dal DB (vedi Features/Accessi).
 app.MapPost("/auth/token", (ClaimsPrincipal user) =>

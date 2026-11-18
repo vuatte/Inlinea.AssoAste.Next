@@ -18,6 +18,8 @@ public class AssoAsteDbContext(DbContextOptions<AssoAsteDbContext> options) : Db
     public DbSet<Offerente> Offerenti => Set<Offerente>();
     public DbSet<Attivita> Attivita => Set<Attivita>();
     public DbSet<AttivitaAllegato> AttivitaAllegati => Set<AttivitaAllegato>();
+    public DbSet<ModelloEmail> ModelliEmail => Set<ModelloEmail>();
+    public DbSet<ModelloEmailAllegato> ModelliEmailAllegati => Set<ModelloEmailAllegato>();
 
     public DbSet<Ruolo> Ruoli => Set<Ruolo>();
     public DbSet<RuoloPermesso> RuoliPermessi => Set<RuoloPermesso>();
@@ -139,6 +141,32 @@ public class AssoAsteDbContext(DbContextOptions<AssoAsteDbContext> options) : Db
         {
             e.Property(x => x.NomeFile).HasMaxLength(260);
             e.Property(x => x.Percorso).HasMaxLength(500);
+        });
+
+        b.Entity<ModelloEmail>(e =>
+        {
+            e.ToTable("ModelloEmail");
+            e.HasKey(x => x.Codice);
+            e.Property(x => x.Codice).HasMaxLength(64);
+            e.Property(x => x.MittenteIndirizzo).HasMaxLength(300);
+            e.Property(x => x.MittenteNome).HasMaxLength(300);
+            e.Property(x => x.RispondiA).HasMaxLength(300);
+            e.Property(x => x.A).HasMaxLength(1000);
+            e.Property(x => x.Cc).HasMaxLength(1000);
+            e.Property(x => x.Ccn).HasMaxLength(1000);
+            e.Property(x => x.Oggetto).HasMaxLength(500);
+            e.Property(x => x.ModificatoDa).HasMaxLength(256);
+            e.HasMany(x => x.Allegati).WithOne().HasForeignKey(x => x.ModelloCodice).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        b.Entity<ModelloEmailAllegato>(e =>
+        {
+            e.ToTable("ModelloEmailAllegato");
+            e.Property(x => x.ModelloCodice).HasMaxLength(64);
+            e.Property(x => x.NomeFile).HasMaxLength(260);
+            e.Property(x => x.Mime).HasMaxLength(200);
+            e.Property(x => x.Percorso).HasMaxLength(500);
+            e.Property(x => x.CaricatoDa).HasMaxLength(256);
         });
 
         // Schema separato `accessi`: utenti, ruoli e permessi del back-office.

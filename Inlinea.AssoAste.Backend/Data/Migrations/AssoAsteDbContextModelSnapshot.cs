@@ -339,6 +339,110 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                     b.ToTable("IncidentRighe", "crm");
                 });
 
+            modelBuilder.Entity("Inlinea.AssoAste.Backend.Data.ModelloEmail", b =>
+                {
+                    b.Property<string>("Codice")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("A")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<bool>("Attivo")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Cc")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Ccn")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<bool>("CcnGenerale")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Corpo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MittenteIndirizzo")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("MittenteNome")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("ModificatoDa")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime?>("ModificatoIl")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Oggetto")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("RispondiA")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<bool>("UnaPerDestinatario")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Codice");
+
+                    b.ToTable("ModelloEmail", "crm");
+                });
+
+            modelBuilder.Entity("Inlinea.AssoAste.Backend.Data.ModelloEmailAllegato", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CaricatoDa")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime>("CaricatoIl")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("Dimensione")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Mime")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ModelloCodice")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("NomeFile")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
+
+                    b.Property<string>("Percorso")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ModelloCodice");
+
+                    b.ToTable("ModelloEmailAllegato", "crm");
+                });
+
             modelBuilder.Entity("Inlinea.AssoAste.Backend.Data.Offerente", b =>
                 {
                     b.Property<Guid>("Id")
@@ -964,6 +1068,11 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                         },
                         new
                         {
+                            RuoloId = new Guid("a0000000-0000-0000-0000-000000000001"),
+                            Permesso = "email.modelli.gestisci"
+                        },
+                        new
+                        {
                             RuoloId = new Guid("a0000000-0000-0000-0000-000000000002"),
                             Permesso = "ricerche.visualizza"
                         },
@@ -1160,6 +1269,15 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 
+            modelBuilder.Entity("Inlinea.AssoAste.Backend.Data.ModelloEmailAllegato", b =>
+                {
+                    b.HasOne("Inlinea.AssoAste.Backend.Data.ModelloEmail", null)
+                        .WithMany("Allegati")
+                        .HasForeignKey("ModelloCodice")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Inlinea.AssoAste.Backend.Data.Offerente", b =>
                 {
                     b.HasOne("Inlinea.AssoAste.Backend.Data.Incident", null)
@@ -1231,6 +1349,11 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                     b.Navigation("Preistruttoria");
 
                     b.Navigation("Righe");
+                });
+
+            modelBuilder.Entity("Inlinea.AssoAste.Backend.Data.ModelloEmail", b =>
+                {
+                    b.Navigation("Allegati");
                 });
 
             modelBuilder.Entity("Inlinea.AssoAste.Backend.Features.Accessi.Ruolo", b =>

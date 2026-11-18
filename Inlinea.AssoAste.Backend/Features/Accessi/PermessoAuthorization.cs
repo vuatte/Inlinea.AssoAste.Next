@@ -31,6 +31,7 @@ public static class PermessoAuthorization
         {
             foreach (var p in Permessi.Tutti)
                 o.AddPolicy(p, b => b.AddRequirements(new PermessoRequirement(p)));
+            o.AddPolicy(Security.ServiceTokenFilter.PolicySoloServizio, b => b.RequireClaim(Security.ServiceTokenFilter.AllowedControllersClaim));
         });
         return s;
     }

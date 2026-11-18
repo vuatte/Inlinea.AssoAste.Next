@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { verificaRotta } from './router'
 import { staImpersonando } from './api'
-import { Expand, Fold, Lock, Moon, Sunny, SwitchButton, Tickets, User, UserFilled } from '@element-plus/icons-vue'
+import { Expand, Fold, Lock, Message, Moon, Setting, Sunny, SwitchButton, Tickets, User, UserFilled } from '@element-plus/icons-vue'
 
 import { useAuth } from './stores/auth'
 import { scuro } from './tema'
@@ -63,6 +63,10 @@ const iniziale = computed(() => nomeUtente.value.charAt(0).toUpperCase() || '?')
           <template #title><el-icon><Lock /></el-icon><span>Accessi</span></template>
           <el-menu-item index="/accessi/utenti">Utenti</el-menu-item>
           <el-menu-item index="/accessi/ruoli">Ruoli</el-menu-item>
+        </el-sub-menu>
+        <el-sub-menu v-if="auth.can('email.modelli.gestisci')" index="configurazione">
+          <template #title><el-icon><Setting /></el-icon><span>Configurazione</span></template>
+          <el-menu-item index="/configurazione/modelli-email"><el-icon><Message /></el-icon>Modelli email</el-menu-item>
         </el-sub-menu>
       </el-menu>
 

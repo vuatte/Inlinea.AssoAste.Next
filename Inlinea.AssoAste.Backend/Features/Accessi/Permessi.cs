@@ -10,10 +10,13 @@ public static class Permessi
     public const string AccessiGestisci = "accessi.gestisci";
 
     public const string AccessiImpersona = "accessi.impersona";
+    public const string ModelliEmailGestisci = "email.modelli.gestisci";
+    public const string ProdottiGestisci = "prodotti.gestisci";
 
     public static IReadOnlyList<string> Tutti { get; } =
-        [RicercheVisualizza, RicercheSimula, RichiesteVisualizza, RichiesteGestisci, AccessiGestisci, AccessiImpersona];
+        [RicercheVisualizza, RicercheSimula, RichiesteVisualizza, RichiesteGestisci, AccessiGestisci, AccessiImpersona, ModelliEmailGestisci, ProdottiGestisci];
 
-    /// <summary>Permessi del ruolo User: tutti tranne gestione accessi e "Visualizza come".</summary>
-    public static IReadOnlyList<string> PerUtente { get; } = Tutti.Where(p => p is not (AccessiGestisci or AccessiImpersona)).ToArray();
+    /// <summary>Permessi del ruolo User: tutti tranne gestione accessi, "Visualizza come", modelli email e catalogo prodotti.</summary>
+    public static IReadOnlyList<string> PerUtente { get; } =
+        Tutti.Where(p => p is not (AccessiGestisci or AccessiImpersona or ModelliEmailGestisci or ProdottiGestisci)).ToArray();
 }

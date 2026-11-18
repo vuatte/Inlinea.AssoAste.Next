@@ -52,10 +52,25 @@ export function terminaImpersonificazione(): void {
 }
 
 export async function api<T>(path: string, init: RequestInit = {}, retry = true): Promise<T> {
+  const r = await chiama(path, { ...init, headers: { 'Content-Type': 'application/json', ...init.headers } }, retry)
+  return (r.status === 204 ? undefined : await r.json()) as T
+}
+
+/** POST multipart (caricamento file): niente Content-Type, lo imposta il browser con il boundary. */
+export async function apiForm<T>(path: string, form: FormData): Promise<T> {
+  return (await (await chiama(path, { method: 'POST', body: form }, true)).json()) as T
+}
+
+/** GET di un file con il token (per scaricarlo o mostrarlo). */
+export async function apiBlob(path: string): Promise<Blob> {
+  return (await chiama(path, {}, true)).blob()
+}
+
+async function chiama(path: string, init: RequestInit, retry: boolean): Promise<Response> {
   if (!token) await login()
   const r = await fetch(`${base}${path}`, {
     ...init,
-    headers: { 'Content-Type': 'application/json', ...init.headers, Authorization: `Bearer ${token}` },
+    headers: { ...init.headers, Authorization: `Bearer ${token}` },
   })
   if (r.status === 401 && retry) {
     if (staImpersonando()) {
@@ -66,13 +81,13 @@ export async function api<T>(path: string, init: RequestInit = {}, retry = true)
     }
     token = null
     sessionStorage.removeItem('token')
-    return api<T>(path, init, false)
+    return chiama(path, init, false)
   }
   if (!r.ok) {
     const body = await r.json().catch(() => null)
     throw new ApiError(r.status, body?.detail ?? body?.message ?? `Errore ${r.status}`)
   }
-  return (r.status === 204 ? undefined : await r.json()) as T
+  return r
 }
 
 export interface Me { account: string; nome: string | null; ruoli: string[]; permessi: string[]; impersonatoDa: string | null }

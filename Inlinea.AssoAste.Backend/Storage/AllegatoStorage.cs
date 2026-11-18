@@ -8,6 +8,8 @@ public interface IAllegatoStorage
     /// <summary>Scrive (o riscrive) il file al percorso dato: usato dall'import dal CRM, che ai rilanci riscrive gli stessi file.</summary>
     Task Sovrascrivi(string percorsoRelativo, Stream contenuto, CancellationToken ct = default);
     bool Esiste(string percorsoRelativo, long dimensione);
+    /// <summary>Cancella il file; nessun errore se non esiste.</summary>
+    void Elimina(string percorsoRelativo);
 }
 
 /// <summary>
@@ -48,6 +50,12 @@ public class FileSystemAllegatoStorage(string radice) : IAllegatoStorage
         Directory.CreateDirectory(Path.GetDirectoryName(completo)!);
         await using var fs = new FileStream(completo, FileMode.Create, FileAccess.Write);
         await contenuto.CopyToAsync(fs, ct);
+    }
+
+    public void Elimina(string percorsoRelativo)
+    {
+        var completo = Completo(percorsoRelativo);
+        if (File.Exists(completo)) File.Delete(completo);
     }
 
     public bool Esiste(string percorsoRelativo, long dimensione)

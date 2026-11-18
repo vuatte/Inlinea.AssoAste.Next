@@ -166,7 +166,28 @@ dotnet run --project Inlinea.AssoAste.Import -c Release -- --crm https://inlinea
 
 ---
 
-## 7. Problemi comuni
+## 7. Email e modelli email
+
+Le email partono da un unico servizio del Backend (`Features/Email`). I testi stanno nel DB (`crm.ModelloEmail`) e lo staff li modifica da **Configurazione → Modelli email** (http://localhost:5173/#/configurazione/modelli-email, permesso `email.modelli.gestisci`, di default solo Admin). Serve la migration `ModelliEmail` (`aggiorna-db.ps1`); all'avvio il Backend crea i modelli mancanti con il testo originale del legacy, senza mai sovrascrivere quelli esistenti.
+
+**Invio** (sezione `Email` della configurazione):
+
+| Chiave | Uso |
+|---|---|
+| `Email:Smtp:CartellaPickup` | sviluppo: le email diventano file `.eml` in questa cartella (in `appsettings.Development.json`: `C:\Temp\assoaste-next`). Se impostata vince sull'SMTP |
+| `Email:Smtp:Host`, `Porta` (25), `Utente`, `Password`, `Sicurezza` (`Auto`/`Nessuna`/`StartTls`/`SslOnConnect`) | produzione: server SMTP. Credenziali solo in user-secrets / config del server |
+| `Email:Test:Attivo`, `Email:Test:A`, `Email:Test:IncludiReali` | dirottamento di test: tutte le email vanno a `Test:A` (Cc e Ccn tolti, salvo `IncludiReali`). **Se `Attivo` non è indicato è acceso fuori da Production**; acceso e `Test:A` vuoto = errore |
+| `Email:CcnGenerale` | copia nascosta aggiunta ai modelli che la prevedono (quelli del sito, come il legacy). Solo in user-secrets / config |
+
+Senza `CartellaPickup` né `Host` il Backend non parte. In sviluppo imposta l'indirizzo di test: `dotnet user-secrets set "Email:Test:A" "tuo.nome@inlinea.net" --project Inlinea.AssoAste.Backend`.
+
+**Da fare una volta dopo il primo avvio:** caricare le condizioni generali di servizio (`AA-condizioni-generali-di-servizio.pdf`, nel repo legacy `Inlinea.AssoAste\Helpers\Templates`) come allegato del modello "Conferma richiesta e firma contratto".
+
+**Per il sito** (quando verrà adeguato): `POST /api/email/invia` con token di servizio sulla risorsa `email`, corpo `{ codice, valori: { "Cliente.Email": "…" }, elenchi: { "Elenco.Pacchetti": [{ testo }] }, incidentId? }`. Il sito manda dati, mai HTML: elenchi e tabelle li impagina il Backend.
+
+---
+
+## 8. Problemi comuni
 
 | Sintomo | Causa probabile | Rimedio |
 |---|---|---|
@@ -179,3 +200,6 @@ dotnet run --project Inlinea.AssoAste.Import -c Release -- --crm https://inlinea
 | Ogni pagina dà 403 | il tuo account ha solo il ruolo `User` | aggiungilo a `Auth:BootstrapAdmins` prima del primo accesso, oppure fatti dare Admin da un altro Admin |
 | `dotnet test` fallisce per file bloccati | Backend avviato in Debug | usa `-c Release` o ferma il Backend |
 | La simulazione delle ricerche fallisce | segreti `OpenCluster:*` mancanti | lancia `imposta-segreti-opencluster.ps1` e riavvia il Backend |
+| Il Backend non parte: "Configurare Email:Smtp:CartellaPickup…" | manca la configurazione email | in sviluppo c'è in `appsettings.Development.json`; in produzione imposta `Email:Smtp:Host` |
+| Invio email: "Dirottamento di test attivo ma Email:Test:A vuoto" | ambiente non Production senza indirizzo di test | imposta `Email:Test:A` negli user-secrets (vedi sezione 7) |
+| "Seed dei modelli email non riuscito" nel log | migration `ModelliEmail` non applicata | lancia `aggiorna-db.ps1` |

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Asso Aste - Comunicazione</title>
+    <style>
+        @font-face {
+            font-family: 'Open Sans';
+            font-style: normal;
+            font-weight: 400;
+            src: local('Open Sans'), url('https://fonts.gstatic.com/s/opensans/v34/mem8YaGs126MiZpBA-UFVZ0e.ttf') format('truetype');
+        }
+
+        body {
+            margin: 0 !important;
+            padding: 0 !important;
+            background: transparent !important;
+            font-family: 'Open Sans', Arial, sans-serif !important;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        table {
+            border-collapse: collapse !important;
+            mso-table-lspace: 0pt !important;
+            mso-table-rspace: 0pt !important;
+        }
+
+        img {
+            border: 0 !important;
+            outline: none !important;
+            text-decoration: none !important;
+            -ms-interpolation-mode: bicubic;
+        }
+
+        .email-container {
+            width: 100% !important;
+            background: transparent !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+
+        .main-table {
+            max-width: 600px !important;
+            width: 100% !important;
+            margin: 0 auto !important;
+            background: #ffffff !important;
+            border: 1px solid #e0e0e0 !important;
+        }
+
+        .header {
+            color: #fff !important;
+            padding: 32px 24px 24px 24px !important;
+            text-align: center !important;
+        }
+
+            .header h1 {
+                margin: 0 !important;
+                font-size: 28px !important;
+                font-weight: bold !important;
+            }
+
+        .content {
+            padding: 32px 24px !important;
+            color: #222 !important;
+            background: #ffffff !important;
+        }
+
+            .content h2 {
+                color: #0a7b9d !important;
+                font-size: 20px !important;
+                margin-top: 0 !important;
+                margin-bottom: 16px !important;
+            }
+
+            .content p {
+                margin: 0 0 16px 0 !important;
+                font-size: 16px !important;
+                line-height: 1.5 !important;
+                color: #222 !important;
+            }
+
+        .footer {
+            color: #888 !important;
+            font-size: 14px !important;
+            text-align: center !important;
+            padding: 24px 12px !important;
+            background: transparent !important;
+            border-top: 1px solid #e0e0e0 !important;
+        }
+
+        a {
+            color: #0a7b9d !important;
+            text-decoration: underline !important;
+            font-weight: bold !important;
+        }
+
+        @media only screen and (max-width: 600px) {
+            .main-table {
+                width: 100% !important;
+            }
+            .content, .header, .footer {
+                padding-left: 16px !important;
+                padding-right: 16px !important;
+            }
+        }
+    </style>
+</head>
+<body style="margin:0; padding:0; background:transparent;">
+    <div class="email-container" style="width:100%; background:transparent; padding:0; margin:0;">
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; width:100%; margin:0 auto; background:#ffffff; border:1px solid #e0e0e0;">
+            <!-- Accent bar -->
+            <tr>
+                <td height="5" style="height:5px; font-size:5px; line-height:5px; background:#0a7b9d; mso-line-height-rule:exactly;">&nbsp;</td>
+            </tr>
+            <!-- Logo row -->
+            <tr>
+                <td align="center" valign="middle" height="136" style="height:136px; padding:40px 24px 40px 24px; background:#ffffff; text-align:center;">
+                    <!--[if mso]><table width="347" cellpadding="0" cellspacing="0" border="0"><tr><td width="347" height="56" style="height:56px;"><![endif]-->
+                    <img src="{logo}" alt="Asso Aste" width="347" height="56"
+                         style="display:block; margin:0 auto; border:0; width:347px; height:56px; max-width:347px; -ms-interpolation-mode:bicubic;" />
+                    <!--[if mso]></td></tr></table><![endif]-->
+                </td>
+            </tr>
+            <tr>
+                <td class="content" style="padding:32px 24px; color:#222; background:#ffffff;">
+                    <div style="margin:0 0 16px 0; font-size:16px; line-height:1.5; color:#222;">
+                        {body}
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td class="footer" style="color:#888; font-size:14px; text-align:center; padding:24px 12px; background:transparent; border-top:1px solid #e0e0e0;">
+                    <strong>Asso Aste S.r.l.</strong><br>
+                    Via delle Grazie, 5 - 57125 Livorno (LI)<br>
+                    P.Iva 01788280492 - Tel. <a href="tel:+390586095333" style="color:#0a7b9d; text-decoration:underline; font-weight:bold;">+39 0586 095333</a>
+                </td>
+            </tr>
+        </table>
+    </div>
+</body>
+</html>

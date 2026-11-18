@@ -48,4 +48,20 @@ public sealed class AllegatoStorageTests : IDisposable
     [Fact]
     public void Apri_ConPercorsoFuoriRadice_Rifiutato() =>
         Assert.Throws<InvalidOperationException>(() => Storage.Apri(@"..\..\Windows\win.ini"));
+
+    [Fact]
+    public async Task Elimina_CancellaIlFile()
+    {
+        var rel = Path.Combine("modelli-email", "x", "a.txt");
+        await Storage.Sovrascrivi(rel, Bytes("ciao"));
+        Storage.Elimina(rel);
+        Assert.False(Storage.Esiste(rel, 4));
+    }
+
+    [Fact]
+    public void Elimina_FileAssente_NonLancia() => Storage.Elimina(Path.Combine("modelli-email", "x", "nessuno.txt"));
+
+    [Fact]
+    public void Elimina_ConPercorsoFuoriRadice_Rifiutato() =>
+        Assert.Throws<InvalidOperationException>(() => Storage.Elimina(@"..\..\x.txt"));
 }

@@ -253,6 +253,39 @@ public class Attivita
     public List<AttivitaAllegato> Allegati { get; set; } = [];
 }
 
+/// <summary>Testo corrente di un modello email; codici, campi e testo originale stanno nel catalogo (Features/Email).</summary>
+public class ModelloEmail
+{
+    public required string Codice { get; set; }
+    public required string MittenteIndirizzo { get; set; }
+    public string? MittenteNome { get; set; }
+    public string? RispondiA { get; set; }
+    public required string A { get; set; }
+    public string? Cc { get; set; }
+    public string? Ccn { get; set; }
+    public bool CcnGenerale { get; set; }
+    public bool UnaPerDestinatario { get; set; }
+    public required string Oggetto { get; set; }
+    public required string Corpo { get; set; }
+    public bool Attivo { get; set; } = true;
+    public string? ModificatoDa { get; set; }
+    public DateTime? ModificatoIl { get; set; }
+    public List<ModelloEmailAllegato> Allegati { get; set; } = [];
+}
+
+public class ModelloEmailAllegato
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public required string ModelloCodice { get; set; }
+    public required string NomeFile { get; set; }
+    public string? Mime { get; set; }
+    public long Dimensione { get; set; }
+    /// <summary>Relativo alla radice dello storage: modelli-email\{codice}\{id}_{nome}.</summary>
+    public required string Percorso { get; set; }
+    public DateTime CaricatoIl { get; set; } = DateTime.UtcNow;
+    public string? CaricatoDa { get; set; }
+}
+
 public class AttivitaAllegato
 {
     public Guid Id { get; set; } = Guid.NewGuid();
