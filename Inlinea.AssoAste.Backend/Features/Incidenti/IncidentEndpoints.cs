@@ -35,10 +35,10 @@ public static class IncidentEndpoints
             var rows = await query.OrderByDescending(i => i.CreatoIl).Skip(((page ?? 1) - 1) * size).Take(size)
                 .Select(i => new
                 {
-                    i.Id, i.Numero, i.TicketNumberCrm, i.Titolo, i.StatoId, Stato = i.Stato!.Nome, i.CreatoIl, i.Pagamento, i.Contratto, i.ContattoId,
+                    i.Id, i.Numero, i.TicketNumberCrm, i.Titolo, i.StatoId, Stato = i.Stato!.Nome, i.CreatoIl, i.StatoPagamento, i.Contratto, i.ContattoId,
                     Contatto = ((i.Contatto!.Cognome ?? "") + " " + (i.Contatto.Nome ?? "")).Trim() + (i.Contatto.RagioneSociale != null ? " " + i.Contatto.RagioneSociale : ""),
                 }).ToListAsync(ct);
-            return Results.Ok(new { total, items = rows.Select(r => new { r.Id, Ticket = r.TicketNumberCrm ?? $"CAS-{r.Numero:D5}", r.Titolo, r.StatoId, r.Stato, r.CreatoIl, Pagamento = r.Pagamento?.ToString(), Contratto = r.Contratto?.ToString(), r.Contatto, r.ContattoId }) });
+            return Results.Ok(new { total, items = rows.Select(r => new { r.Id, Ticket = r.TicketNumberCrm ?? $"CAS-{r.Numero:D5}", r.Titolo, r.StatoId, r.Stato, r.CreatoIl, Pagamento = r.StatoPagamento.ToString(), Contratto = r.Contratto?.ToString(), r.Contatto, r.ContattoId }) });
         });
 
         // Dettaglio con le azioni staff disponibili dallo stato attuale.
@@ -50,7 +50,7 @@ public static class IncidentEndpoints
             return Results.Ok(new
             {
                 i.Id, Ticket = Richieste.RichiesteContract.TicketNumber(i), i.Titolo, i.Descrizione, i.StatoId, Stato = i.Stato!.Nome, i.CreatoIl,
-                Pagamento = i.Pagamento?.ToString(), Contratto = i.Contratto?.ToString(), NotificaPostFirma = i.NotificaPostFirma?.ToString(),
+                Pagamento = i.StatoPagamento.ToString(), Contratto = i.Contratto?.ToString(), NotificaPostFirma = i.NotificaPostFirma?.ToString(),
                 i.NumeroProcedura, i.AnnoProcedura, i.Lotto, i.IdAsta, i.TerminePresentazioneOfferte,
                 Contatto = new { i.Contatto!.Id, i.Contatto.Nome, i.Contatto.Cognome, i.Contatto.RagioneSociale, i.Contatto.Email, i.Contatto.Cellulare, i.Contatto.Pec },
                 Righe = i.Righe.Select(r => new { r.Nome, r.Prezzo, r.AliquotaIva, r.Sconto, r.Quantita }),

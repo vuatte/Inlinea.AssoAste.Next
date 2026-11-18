@@ -49,7 +49,7 @@ public static class ClientiEndpoints
         var incidenti = await db.Incidenti.AsNoTracking().Include(i => i.Stato).Where(i => i.ContattoId == id)
             .OrderByDescending(i => i.CreatoIl).ToListAsync(ct);
         var richieste = incidenti.Select(i => new RichiestaCliente(i.Id, Richieste.RichiesteContract.TicketNumber(i), i.Titolo, i.Stato?.Nome ?? "",
-            i.CreatoIl, i.Pagamento?.ToString(), i.Contratto?.ToString())).ToList();
+            i.CreatoIl, i.StatoPagamento.ToString(), i.Contratto?.ToString())).ToList();
 
         return new SchedaCliente(
             new ContattoScheda(c.Id, c.Nome, c.Cognome, c.RagioneSociale, c.PartitaIva, c.CodiceFiscale, c.CodiceSdi, c.Email, c.Pec, c.Cellulare,

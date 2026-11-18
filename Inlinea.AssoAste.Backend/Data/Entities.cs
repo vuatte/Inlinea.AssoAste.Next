@@ -2,10 +2,12 @@ namespace Inlinea.AssoAste.Backend.Data;
 
 // Codici numerici = valori originali dell'option set del CRM, cosi' l'import non richiede mappature.
 // shortcut: enum nel codice per i valori del CRM (non tabelle di lookup), da trasformare in tabelle se lo staff deve modificarli.
-public enum StatoPagamento { Stripe = 806350000, Manuale = 806350001, Pagato = 806350002, Rifiutato = 806350003 }
-public enum StatoContratto { Generato = 806350000, Inviato = 806350001, Firmato = 806350002 }
+public enum StatoContratto { Generato = 806350000, Inviato = 806350001, Firmato = 806350002, Rifiutato = 806350003 }
 public enum StatoNotifica { InvioInCorso = 806350000, Inviata = 806350001, Errore = 806350002 }
 public enum TipoFirmaNamirial { TriennaleVideoCall = 806350000, TriennaleSpidCie = 806350001, DisposableSpidCie = 806350002 }
+// Pagamento: modello del nuovo sistema (spec 2026-11-18-contratto-pagamenti, par. 5); i valori CRM si convertono in PagamentoCrm.
+public enum MetodoPagamento { Carta = 0, Bonifico = 1 }
+public enum StatoPagamento { DaPagare = 0, ContabileDaVerificare = 1, Pagato = 2, ContabileRespinta = 3 }
 public enum TipoOffertente { PersonaFisica = 806350000, PersonaGiuridica = 806350001, AltriEntiCollettivi = 806350002 }
 public enum TitoloOfferente { Personale = 806350000, RappresentanteLegale = 806350001, PersonaDaNominare = 806350002, Procuratore = 806350003, TutoreLegale = 806350004, Altro = 806350005 }
 public enum DirittoOfferente { Proprieta = 806350000, NudaProprieta = 806350001, UsufruttoSuperiore = 806350002, Usufrutto = 806350003, Superficie = 806350004 }
@@ -105,9 +107,13 @@ public class Incident
     public int StatoId { get; set; }
     public StatoIncident? Stato { get; set; }
 
-    // Contratto e pagamento: due percorsi indipendenti (cfr. sezione 4b del design).
+    // Contratto e pagamento (spec 2026-11-18-contratto-pagamenti, par. 5): il pagamento segue la firma.
     public StatoContratto? Contratto { get; set; }
-    public StatoPagamento? Pagamento { get; set; }
+    /// <summary>Scelta del cliente al checkout: solo una preferenza.</summary>
+    public MetodoPagamento? PreferenzaPagamento { get; set; }
+    /// <summary>Metodo deciso dallo staff all'invio del contratto.</summary>
+    public MetodoPagamento? MetodoPagamento { get; set; }
+    public StatoPagamento StatoPagamento { get; set; } = StatoPagamento.DaPagare;
     public string? DocuSignEnvelopeId { get; set; }
     public StatoNotifica? NotificaPostFirma { get; set; }
     public StatoNotifica? NotificaConsulente { get; set; }

@@ -6,7 +6,7 @@ namespace Inlinea.AssoAste.Backend.Tests.Import;
 public class StatoDaCrmTests
 {
     const StatoContratto Firmato = StatoContratto.Firmato, Inviato = StatoContratto.Inviato;
-    const StatoPagamento Pagato = StatoPagamento.Pagato, Stripe = StatoPagamento.Stripe;
+    const StatoPagamento Pagato = StatoPagamento.Pagato, Stripe = StatoPagamento.DaPagare;
 
     [Fact] public void Annullata_PrevaleSuTutto() => Assert.Equal(7, StatoDaCrm.Calcola(2, true, Firmato, Pagato, true));
     [Fact] public void Risolta_Completata() => Assert.Equal(6, StatoDaCrm.Calcola(1, true, Firmato, Pagato, true));

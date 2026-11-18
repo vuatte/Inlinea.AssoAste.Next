@@ -225,6 +225,9 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                     b.Property<string>("Lotto")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("MetodoPagamento")
+                        .HasColumnType("int");
+
                     b.Property<int?>("NotificaConsulente")
                         .HasColumnType("int");
 
@@ -239,7 +242,7 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                     b.Property<string>("NumeroProcedura")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("Pagamento")
+                    b.Property<int?>("PreferenzaPagamento")
                         .HasColumnType("int");
 
                     b.Property<string>("Ruolo")
@@ -249,6 +252,9 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<int>("StatoId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StatoPagamento")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("TerminePresentazioneOfferte")

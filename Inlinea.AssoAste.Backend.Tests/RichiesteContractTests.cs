@@ -30,14 +30,21 @@ public class RichiesteContractTests
         Assert.Equal((state, status), RichiesteContract.CodiciCrm(statoId));
 
     [Fact]
-    public void Patch_PagamentoPagato_NonTocca_GliAltriCampi_EIgnoraValoriSconosciuti()
+    public void Patch_PagamentoEContratto_Ignorati()
     {
-        var i = new Incident { Titolo = "T", Pagamento = StatoPagamento.Manuale };
-        RichiesteContract.Applica(i, JsonSerializer.Deserialize<IncidentDto>("""{"var_pagamento":806350002}""")!);
-        Assert.Equal(StatoPagamento.Pagato, i.Pagamento);
-        Assert.Equal("T", i.Titolo);
-        RichiesteContract.Applica(i, JsonSerializer.Deserialize<IncidentDto>("""{"var_pagamento":1}""")!);
-        Assert.Equal(StatoPagamento.Pagato, i.Pagamento);
+        var i = new Incident { Titolo = "T", StatoPagamento = StatoPagamento.DaPagare, Contratto = StatoContratto.Inviato };
+        RichiesteContract.Applica(i, JsonSerializer.Deserialize<IncidentDto>("""{"var_pagamento":806350002,"var_contratto":806350002,"title":"N"}""")!);
+        Assert.Equal(StatoPagamento.DaPagare, i.StatoPagamento);
+        Assert.Equal(StatoContratto.Inviato, i.Contratto);
+        Assert.Equal("N", i.Titolo);
+    }
+
+    [Fact]
+    public void Dto_PagamentoEContrattoInFormatoCrm()
+    {
+        var d = RichiesteContract.ToDto(new Incident { StatoId = 2, StatoPagamento = StatoPagamento.Pagato, Contratto = StatoContratto.Rifiutato }, null);
+        Assert.Equal(806350002, d.Pagamento);
+        Assert.Equal(806350001, d.Contratto);
     }
 
     [Fact]

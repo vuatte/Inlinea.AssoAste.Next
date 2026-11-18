@@ -83,7 +83,7 @@ public static partial class RichiesteContract
             Id = i.Id, TicketNumber = TicketNumber(i), Title = i.Titolo, Description = i.Descrizione, StateCode = state, StatusCode = status,
             CaseOriginCode = 3, CaseTypeCode = 100001, CustomerIdValue = i.ContattoId, CreatedOn = i.CreatoIl,
             TipologiaOfferente = i.TipologiaOfferente, TipoPacchetto = i.TipoPacchetto,
-            Pagamento = (int?)i.Pagamento, Contratto = (int?)i.Contratto, PreistruttoriaIdValue = preistruttoriaId?.ToString(),
+            Pagamento = PagamentoCrm.VersoCrm(i), Contratto = PagamentoCrm.ContrattoVersoCrm(i.Contratto), PreistruttoriaIdValue = preistruttoriaId?.ToString(),
             Ruolo = i.Ruolo, NumeroProcedura = i.NumeroProcedura, AnnoProcedura = i.AnnoProcedura,
             CourtIdValue = i.TribunaleId, ProcedureTypeIdValue = i.TipoProceduraId, Lotto = i.Lotto, AuctionId = i.IdAsta,
             TerminePresentazioneOfferte = i.TerminePresentazioneOfferte, NotificaPostFirma = (int?)i.NotificaPostFirma,
@@ -100,8 +100,7 @@ public static partial class RichiesteContract
         i.Descrizione = d.Description ?? i.Descrizione;
         i.TipologiaOfferente = d.TipologiaOfferente ?? i.TipologiaOfferente;
         i.TipoPacchetto = d.TipoPacchetto ?? i.TipoPacchetto;
-        if (d.Pagamento is { } p && Enum.IsDefined((StatoPagamento)p)) i.Pagamento = (StatoPagamento)p;
-        if (d.Contratto is { } c && Enum.IsDefined((StatoContratto)c)) i.Contratto = (StatoContratto)c;
+        // Contratto e pagamento non si scrivono da qui: li cambiano solo le azioni del nuovo flusso (spec contratto-pagamenti, par. 10bis).
         if (d.NotificaPostFirma is { } n && Enum.IsDefined((StatoNotifica)n)) i.NotificaPostFirma = (StatoNotifica)n;
         i.Ruolo = d.Ruolo ?? i.Ruolo;
         i.NumeroProcedura = d.NumeroProcedura ?? i.NumeroProcedura;
@@ -112,6 +111,20 @@ public static partial class RichiesteContract
         i.IdAsta = d.AuctionId ?? i.IdAsta;
         i.TerminePresentazioneOfferte = d.TerminePresentazioneOfferte ?? i.TerminePresentazioneOfferte;
         i.DocuSignEnvelopeId = d.DocuSignEnvelopeId ?? i.DocuSignEnvelopeId;
+    }
+
+    /// <summary>Alla creazione dal sito var_pagamento è la scelta del cliente al checkout: vale solo come preferenza.</summary>
+    public static MetodoPagamento? PreferenzaDaCrm(int? varPagamento) => varPagamento switch
+    {
+        PagamentoCrm.Stripe => MetodoPagamento.Carta,
+        PagamentoCrm.Manuale => MetodoPagamento.Bonifico,
+        _ => null,
+    };
+
+    static void AvvisaCampiIgnorati(IncidentDto d)
+    {
+        if (d.Pagamento is not null || d.Contratto is not null)
+            Serilog.Log.Warning("API incident: var_pagamento={Pagamento} / var_contratto={Contratto} ignorati (solo lettura)", d.Pagamento, d.Contratto);
     }
 
     public static void MapRichieste(this IEndpointRouteBuilder app)
@@ -134,7 +147,7 @@ public static partial class RichiesteContract
             var contattoId = Bind(d.CustomerBind);
             if (contattoId is null || !await db.Contatti.AnyAsync(c => c.Id == contattoId, ct))
                 return Results.BadRequest(new { message = "Contatto mancante o inesistente (customerid_contact@odata.bind)." });
-            var i = new Incident { ContattoId = contattoId.Value, StatoId = 1 };
+            var i = new Incident { ContattoId = contattoId.Value, StatoId = 1, PreferenzaPagamento = PreferenzaDaCrm(d.Pagamento) };
             Applica(i, d);
             db.Incidenti.Add(i);
             await db.SaveChangesAsync(ct);
@@ -145,6 +158,7 @@ public static partial class RichiesteContract
         Delegate update = async (Guid id, IncidentDto d, AssoAsteDbContext db, CancellationToken ct) =>
         {
             if (await db.Incidenti.FindAsync([id], ct) is not { } i) return Results.NotFound();
+            AvvisaCampiIgnorati(d);
             Applica(i, d);
             i.AggiornatoIl = DateTime.UtcNow;
             await db.SaveChangesAsync(ct);

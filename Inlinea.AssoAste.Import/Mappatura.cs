@@ -85,6 +85,7 @@ public static class Mappatura
         var d = json.Deserialize<IncidentDto>()!;
         var i = new Incident { Id = id, LegacyCrmId = id };
         RichiesteContract.Applica(i, d);
+        PagamentoCrm.DaCrm(i, d.Pagamento, d.Contratto);
         i.ContattoId = d.CustomerIdValue ?? System.Guid.Empty;
         i.TicketNumberCrm = d.TicketNumber;
         i.CreatoIl = d.CreatedOn ?? DateTime.UtcNow;
@@ -94,7 +95,7 @@ public static class Mappatura
         i.FirmaNamirial = Enum<TipoFirmaNamirial>(e, "var_firmanamirial");
         i.StatoFirmaNamirial = Enum<StatoNotifica>(e, "var_statofirmanamirial");
         i.StatoId = StatoDaCrm.Calcola(Int(e, "statecode") ?? 0, Int(e, "var_lavorazioneiniziata") == LavorazioneSi,
-            i.Contratto, i.Pagamento, preistruttoriaCompletata);
+            i.Contratto, i.StatoPagamento, preistruttoriaCompletata);
         return i;
     }
 
