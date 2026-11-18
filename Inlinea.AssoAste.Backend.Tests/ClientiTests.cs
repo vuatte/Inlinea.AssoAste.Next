@@ -96,11 +96,13 @@ public class ClientiTests
     {
         Assert.NotNull(ClientiEndpoints.Valida(R(email: "pippo")));
         Assert.NotNull(ClientiEndpoints.Valida(R(pec: "pippo")));
+        Assert.NotNull(ClientiEndpoints.Valida(R(email: "Mario Rossi <m@x.it>"))); // il sito cerca per uguaglianza esatta
+        Assert.NotNull(ClientiEndpoints.Valida(R(email: "a@b")));
     }
 
     [Fact]
-    public void Valida_SenzaCognomeNeRagioneSociale_Errore() =>
-        Assert.NotNull(ClientiEndpoints.Valida(R(cognome: " ", ragione: null)));
+    public void Valida_SenzaCognomeNeRagioneSociale_Ammesso() =>
+        Assert.Null(ClientiEndpoints.Valida(R(cognome: " ", ragione: null))); // contatti CRM con solo il nome restano salvabili
 
     [Fact]
     public void Permessi_ClientiInPerUtente()

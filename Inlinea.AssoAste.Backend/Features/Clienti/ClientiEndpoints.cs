@@ -22,11 +22,12 @@ public record SchedaCliente(ContattoScheda Contatto, List<RichiestaCliente> Rich
 /// <summary>Scheda cliente per il back-office: si modifica solo il Contatto, mai l'account dell'area personale.</summary>
 public static class ClientiEndpoints
 {
-    static bool EmailNonValida(string? e) => !string.IsNullOrWhiteSpace(e) && !MailAddress.TryCreate(e.Trim(), out _);
+    // Solo indirizzo nudo con dominio puntato: il sito cerca il contatto per uguaglianza esatta dell'e-mail.
+    static bool EmailNonValida(string? e) => !string.IsNullOrWhiteSpace(e)
+        && !(MailAddress.TryCreate(e.Trim(), out var m) && m.Address == e.Trim() && m.Host.Contains('.'));
 
     public static string? Valida(ClienteRequest r) =>
-        string.IsNullOrWhiteSpace(r.Cognome) && string.IsNullOrWhiteSpace(r.RagioneSociale) ? "Indicare il cognome o la ragione sociale."
-        : EmailNonValida(r.Email) ? "L'e-mail non è valida."
+        EmailNonValida(r.Email) ? "L'e-mail non è valida."
         : EmailNonValida(r.Pec) ? "La PEC non è valida."
         : null;
 
