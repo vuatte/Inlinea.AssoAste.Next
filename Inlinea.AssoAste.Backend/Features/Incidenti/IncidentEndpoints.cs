@@ -35,10 +35,10 @@ public static class IncidentEndpoints
             var rows = await query.OrderByDescending(i => i.CreatoIl).Skip(((page ?? 1) - 1) * size).Take(size)
                 .Select(i => new
                 {
-                    i.Id, i.Numero, i.TicketNumberCrm, i.Titolo, i.StatoId, Stato = i.Stato!.Nome, i.CreatoIl, i.Pagamento, i.Contratto,
+                    i.Id, i.Numero, i.TicketNumberCrm, i.Titolo, i.StatoId, Stato = i.Stato!.Nome, i.CreatoIl, i.Pagamento, i.Contratto, i.ContattoId,
                     Contatto = ((i.Contatto!.Cognome ?? "") + " " + (i.Contatto.Nome ?? "")).Trim() + (i.Contatto.RagioneSociale != null ? " " + i.Contatto.RagioneSociale : ""),
                 }).ToListAsync(ct);
-            return Results.Ok(new { total, items = rows.Select(r => new { r.Id, Ticket = r.TicketNumberCrm ?? $"CAS-{r.Numero:D5}", r.Titolo, r.StatoId, r.Stato, r.CreatoIl, Pagamento = r.Pagamento?.ToString(), Contratto = r.Contratto?.ToString(), r.Contatto }) });
+            return Results.Ok(new { total, items = rows.Select(r => new { r.Id, Ticket = r.TicketNumberCrm ?? $"CAS-{r.Numero:D5}", r.Titolo, r.StatoId, r.Stato, r.CreatoIl, Pagamento = r.Pagamento?.ToString(), Contratto = r.Contratto?.ToString(), r.Contatto, r.ContattoId }) });
         });
 
         // Dettaglio con le azioni staff disponibili dallo stato attuale.

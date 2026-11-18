@@ -94,7 +94,7 @@ export interface Me { account: string; nome: string | null; ruoli: string[]; per
 export interface Stato { id: number; codice: string; nome: string; finale: boolean }
 export interface RichiestaRiga {
   id: string; ticket: string; titolo: string | null; statoId: number; stato: string
-  creatoIl: string; pagamento: string | null; contratto: string | null; contatto: string
+  creatoIl: string; pagamento: string | null; contratto: string | null; contatto: string; contattoId: string
 }
 export interface Elenco { total: number; items: RichiestaRiga[] }
 export interface Attivita {
