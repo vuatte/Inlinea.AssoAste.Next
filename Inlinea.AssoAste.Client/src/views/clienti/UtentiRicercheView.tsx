@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table'
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, ChevronLeft, ChevronRight, List, LoaderCircle, Play, Search, User, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, List, LoaderCircle, Play, Search, User, X } from 'lucide-react'
 import { api, type Annuncio, type ElencoUtentiRicerche, type RicercaSalvata, type SchedaUtente, type Simulazione, type UtenteRicerche } from '@/api'
 import { Campo } from '@/components/Scheda'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -14,9 +14,11 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { Skeleton } from '@/components/ui/skeleton'
 import { Slider } from '@/components/ui/slider'
+import { DataTable } from '@/components/DataTable'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Paginazione } from '@/components/Paginazione'
+import { data, euro } from '@/lib/formato'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { usePermessi } from '@/lib/auth'
@@ -38,8 +40,6 @@ const opzTipologie = [
 const nomeTipologia = (id: number) => opzTipologie.find(t => t.id === id)?.nome ?? String(id)
 const opzioniTipologia = [{ value: null as number | null, label: 'Tutte le tipologie' }, ...opzTipologie.map(t => ({ value: t.id as number | null, label: t.nome }))]
 
-const data = (s: string | null) => (s ? new Date(s).toLocaleDateString('it-IT') : '—')
-const euro = (n: number | null | undefined) => (n === null || n === undefined ? '—' : n.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' }))
 const val = (s: string | null | undefined) => s || '—'
 const lottoDi = (a: Annuncio) => a.lotto || ([a.tribunale, a.numeroProcedura && a.annoProcedura ? `${a.numeroProcedura}/${a.annoProcedura}` : null].filter(Boolean).join(' · ') || '—')
 
@@ -140,7 +140,6 @@ export function UtentiRicercheView() {
   ]), [])
   const table = useTable({ features, columns: colonne, data: elenco.data?.items ?? NESSUNO })
   const totale = elenco.data?.total ?? 0
-  const pagine = Math.max(1, Math.ceil(totale / perPagina))
 
   return (
     <div className="space-y-4">
@@ -187,36 +186,15 @@ export function UtentiRicercheView() {
       <Card>
         <CardHeader><CardTitle>{totale} utenti</CardTitle></CardHeader>
         <CardContent className="space-y-4">
-          <div className={cn('rounded-lg border transition-opacity', elenco.isFetching && elenco.isPlaceholderData && 'opacity-60')}>
-            <Table>
-              <TableHeader>
-                {table.getHeaderGroups().map(g => (
-                  <TableRow key={g.id}>{g.headers.map(h => <TableHead key={h.id}><table.FlexRender header={h} /></TableHead>)}</TableRow>
-                ))}
-              </TableHeader>
-              <TableBody>
-                {elenco.isPending
-                  ? Array.from({ length: 8 }, (_, i) => <TableRow key={i}><TableCell colSpan={colonne.length}><Skeleton className="h-5 w-full" /></TableCell></TableRow>)
-                  : table.getRowModel().rows.length === 0
-                    ? <TableRow><TableCell colSpan={colonne.length} className="h-24 text-center text-muted-foreground">Nessun utente corrisponde ai filtri.</TableCell></TableRow>
-                    : table.getRowModel().rows.map(r => (
-                      <TableRow key={r.original.idAnagrafica} className="cursor-pointer" onClick={() => setSelezionato({ utente: r.original, tab: 'anagrafica' })}>
-                        {r.getAllCells().map(c => <TableCell key={c.id} className="whitespace-normal"><table.FlexRender cell={c} /></TableCell>)}
-                      </TableRow>
-                    ))}
-              </TableBody>
-            </Table>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-end gap-3 text-sm">
-            <Select items={DIMENSIONI.map(n => ({ value: n, label: `${n} per pagina` }))} value={perPagina} onValueChange={v => aggiorna({ pageSize: v ?? undefined })}>
-              <SelectTrigger className="w-36" aria-label="Righe per pagina"><SelectValue /></SelectTrigger>
-              <SelectContent>{DIMENSIONI.map(n => <SelectItem key={n} value={n}>{n} per pagina</SelectItem>)}</SelectContent>
-            </Select>
-            <span>Pagina {pagina} di {pagine}</span>
-            <Button variant="outline" size="icon" aria-label="Pagina precedente" disabled={pagina <= 1} onClick={() => aggiorna({ page: pagina - 1 })}><ChevronLeft /></Button>
-            <Button variant="outline" size="icon" aria-label="Pagina successiva" disabled={pagina >= pagine} onClick={() => aggiorna({ page: pagina + 1 })}><ChevronRight /></Button>
-          </div>
+          <DataTable
+            table={table} caricamento={elenco.isPending} righeScheletro={8} vuoto="Nessun utente corrisponde ai filtri." className="rounded-lg border"
+            inAggiornamento={elenco.isFetching && elenco.isPlaceholderData}
+            onRiga={utente => setSelezionato({ utente, tab: 'anagrafica' })}
+          />
+          <Paginazione
+            totale={totale} pagina={pagina} perPagina={perPagina} dimensioni={DIMENSIONI}
+            onPagina={page => aggiorna({ page })} onPerPagina={pageSize => aggiorna({ pageSize })}
+          />
         </CardContent>
       </Card>
 

@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, Outlet, useLocation, useRouter } from '@tanstack/react-router'
-import { useTheme } from 'next-themes'
 import { LoaderCircle, LogOut, Mail, Moon, Package, Search, ShieldCheck, Sun, Ticket, Users } from 'lucide-react'
 import { ApiError, logout, staImpersonando, terminaImpersonificazione } from '@/api'
 import { dopoCambioUtente, meQuery, puo } from '@/lib/auth'
+import { impostaTema, useTema } from '@/lib/tema'
 import { Messaggio } from '@/components/Messaggio'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -156,12 +156,11 @@ function VoceMenu({ to, icona, etichetta, attiva = p => p.startsWith(to) }: { to
 }
 
 function InterruttoreTema() {
-  const { resolvedTheme, setTheme } = useTheme()
-  const scuro = resolvedTheme === 'dark'
+  const scuro = useTema() === 'dark'
   return (
     <label className="ml-auto flex items-center gap-2 text-muted-foreground">
       {scuro ? <Moon className="size-4" /> : <Sun className="size-4" />}
-      <Switch checked={scuro} onCheckedChange={v => setTheme(v ? 'dark' : 'light')} aria-label="Tema scuro" />
+      <Switch checked={scuro} onCheckedChange={v => impostaTema(v ? 'dark' : 'light')} aria-label="Tema scuro" />
     </label>
   )
 }

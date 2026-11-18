@@ -14,8 +14,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Skeleton } from '@/components/ui/skeleton'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { DataTable } from '@/components/DataTable'
 import { Textarea } from '@/components/ui/textarea'
 import { meQuery } from '@/lib/auth'
 
@@ -96,22 +95,7 @@ export function RuoliView() {
       )}
 
       <Card className="p-0">
-        <Table>
-          <TableHeader>
-            {table.getHeaderGroups().map(g => (
-              <TableRow key={g.id}>{g.headers.map(h => <TableHead key={h.id}><table.FlexRender header={h} /></TableHead>)}</TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {caricamento
-              ? Array.from({ length: 4 }, (_, i) => <TableRow key={i}><TableCell colSpan={colonne.length}><Skeleton className="h-5 w-full" /></TableCell></TableRow>)
-              : table.getRowModel().rows.length === 0
-                ? <TableRow><TableCell colSpan={colonne.length} className="h-24 text-center text-muted-foreground">Nessun ruolo.</TableCell></TableRow>
-                : table.getRowModel().rows.map(r => (
-                  <TableRow key={r.id}>{r.getAllCells().map(c => <TableCell key={c.id} className="whitespace-normal"><table.FlexRender cell={c} /></TableCell>)}</TableRow>
-                ))}
-          </TableBody>
-        </Table>
+        <DataTable table={table} caricamento={caricamento} righeScheletro={4} vuoto="Nessun ruolo." />
       </Card>
 
       {sel !== undefined && <DialogRuolo key={sel?.id ?? 'nuovo'} ruolo={sel} catalogo={catalogo.data ?? []} onChiudi={() => setSel(undefined)} />}

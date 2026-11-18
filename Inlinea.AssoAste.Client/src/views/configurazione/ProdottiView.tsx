@@ -14,15 +14,14 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { DataTable } from '@/components/DataTable'
+import { euro } from '@/lib/formato'
 
 // Valori dell'option set CRM var_tipopacchetto; null = nessuna famiglia (es. bollo).
 const tipi = [{ valore: 806350000, nome: 'Acquirenti' }, { valore: 806350001, nome: 'Venditori' }]
 const nomeTipo = (v: number | null) => tipi.find(t => t.valore === v)?.nome ?? '—'
 const opzioniTipo = [{ value: null as number | null, label: 'Nessuno' }, ...tipi.map(t => ({ value: t.valore as number | null, label: t.nome }))]
-const euro = (n: number) => n.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' })
 const vuoto = (): ProdottoInput => ({ nome: '', tipoPacchetto: null, prezzo: 0, aliquotaIva: 22, attivo: true, componenti: [], richiedeBollo: false, bolloDigitale: false })
 
 type Riga = Prodotto & { descrizione: string; valore: number }
@@ -92,30 +91,11 @@ export function ProdottiView() {
             <Input value={cerca} onChange={e => setCerca(e.target.value)} placeholder="Cerca per nome" className="w-72" aria-label="Cerca per nome" />
             <Label className="font-normal"><Checkbox checked={soloAttivi} onCheckedChange={setSoloAttivi} />Solo attivi</Label>
           </div>
-          <Table>
-            <TableHeader>
-              {table.getHeaderGroups().map(g => (
-                <TableRow key={g.id}>
-                  {g.headers.map(h => <TableHead key={h.id}><table.FlexRender header={h} /></TableHead>)}
-                  <TableHead><span className="sr-only">Azioni</span></TableHead>
-                </TableRow>
-              ))}
-            </TableHeader>
-            <TableBody>
-              {elenco.isPending
-                ? Array.from({ length: 6 }, (_, i) => <TableRow key={i}><TableCell colSpan={colonne.length + 1}><Skeleton className="h-5 w-full" /></TableCell></TableRow>)
-                : table.getRowModel().rows.length === 0
-                  ? <TableRow><TableCell colSpan={colonne.length + 1} className="h-24 text-center text-muted-foreground">Nessun prodotto.</TableCell></TableRow>
-                  : table.getRowModel().rows.map(r => (
-                    <TableRow key={r.id} className="cursor-pointer" onClick={() => setSel({ prodotto: r.original })}>
-                      {r.getAllCells().map(c => <TableCell key={c.id} className="whitespace-normal"><table.FlexRender cell={c} /></TableCell>)}
-                      <TableCell className="text-right">
-                        <Button size="sm" variant="outline" onClick={e => { e.stopPropagation(); setSel({ prodotto: r.original }) }}>Modifica</Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-            </TableBody>
-          </Table>
+          <DataTable
+            table={table} caricamento={elenco.isPending} vuoto="Nessun prodotto."
+            onRiga={prodotto => setSel({ prodotto })}
+            azioni={prodotto => <Button size="sm" variant="outline" onClick={() => setSel({ prodotto })}>Modifica</Button>}
+          />
         </CardContent>
       </Card>
 

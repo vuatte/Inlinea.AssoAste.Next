@@ -3,10 +3,10 @@ import { expect, test, type Page } from '@playwright/test'
 // Giro di SOLA LETTURA su tutte le pagine: il DB ha dati reali, quindi nessun salvataggio, eliminazione, invio o impersonificazione.
 // Richiede un utente con tutti i permessi delle pagine elencate.
 
-/** Errori in console durante il test (escluso l'avviso noto di next-themes sul tag script). */
+/** Errori in console durante il test. */
 function raccogliErrori(page: Page) {
   const errori: string[] = []
-  page.on('console', m => { if (m.type() === 'error' && !m.text().startsWith('Encountered a script tag')) errori.push(m.text()) })
+  page.on('console', m => { if (m.type() === 'error') errori.push(m.text()) })
   page.on('pageerror', e => errori.push(e.message))
   return errori
 }

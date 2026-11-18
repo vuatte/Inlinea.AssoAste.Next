@@ -6,13 +6,13 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { elencoModelli, type AreaEmail } from '@/lib/modelliEmail'
+import { dataOra } from '@/lib/formato'
 
 const aree: { area: AreaEmail; titolo: string }[] = [
   { area: 'Richieste', titolo: 'Gestione richieste' },
   { area: 'Firma', titolo: 'Firma e riconoscimento' },
   { area: 'Sito', titolo: 'Sito (attive quando il sito userà il nuovo Backend)' },
 ]
-const data = (d: string | null) => (d ? new Date(d).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' }) : '')
 
 export function ModelliEmailView() {
   const navigate = useNavigate()
@@ -59,7 +59,7 @@ export function ModelliEmailView() {
                       </span>
                     </TableCell>
                     <TableCell>
-                      {m.modificatoIl && <>{data(m.modificatoIl)}<br /><small className="text-muted-foreground">{m.modificatoDa}</small></>}
+                      {m.modificatoIl && <>{dataOra(m.modificatoIl)}<br /><small className="text-muted-foreground">{m.modificatoDa}</small></>}
                     </TableCell>
                   </TableRow>
                 ))}

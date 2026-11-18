@@ -15,11 +15,11 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { usePermessi } from '@/lib/auth'
+import { data } from '@/lib/formato'
 
 const route = getRouteApi('/clienti/$id')
 
 const val = (v: string | null | undefined) => v || '—'
-const data = (v: string) => new Date(v).toLocaleDateString('it-IT')
 
 // Campi del form (tipoCliente non è modificabile qui: codice CRM senza etichette, viene rimandato invariato).
 const campi: [Exclude<keyof ClienteInput, 'attivo' | 'tipoCliente'>, string][] = [
@@ -94,7 +94,7 @@ export function ClienteView() {
                   <Campo label="Stato">
                     <Badge variant={s.areaPersonale.attivo ? 'default' : 'secondary'}>{s.areaPersonale.attivo ? 'Attivo' : 'Non attivo'}</Badge>
                   </Campo>
-                  <Campo label="Creato il">{s.areaPersonale.dataCreazione ? data(s.areaPersonale.dataCreazione) : '—'}</Campo>
+                  <Campo label="Creato il">{data(s.areaPersonale.dataCreazione)}</Campo>
                 </Scheda>
               )}
           </div>

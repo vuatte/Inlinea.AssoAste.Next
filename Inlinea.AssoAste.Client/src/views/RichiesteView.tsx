@@ -2,22 +2,19 @@ import { useEffect, useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { getRouteApi, Link } from '@tanstack/react-router'
 import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { api, etichetta, type Elenco, type RichiestaRiga, type Stato } from '@/api'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Skeleton } from '@/components/ui/skeleton'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { cn } from '@/lib/utils'
+import { DataTable } from '@/components/DataTable'
+import { Paginazione } from '@/components/Paginazione'
+import { data } from '@/lib/formato'
 import { usePermessi } from '@/lib/auth'
 
 export type RicercaRichieste = { page?: number; pageSize?: number; q?: string; statoId?: number }
 
 const route = getRouteApi('/')
 const DIMENSIONI = [25, 50, 100]
-const data = (s: string) => new Date(s).toLocaleDateString('it-IT')
 
 const features = tableFeatures({})
 const col = createColumnHelper<typeof features, RichiestaRiga>()
@@ -67,8 +64,6 @@ export function RichiesteView() {
   })
 
   const table = useTable({ features, columns: colonne, data: elenco.data?.items ?? NESSUNA })
-  const totale = elenco.data?.total ?? 0
-  const pagine = Math.max(1, Math.ceil(totale / perPagina))
   const opzioniStato = [{ value: null, label: 'Tutti gli stati' }, ...(stati.data ?? []).map(s => ({ value: s.id as number | null, label: s.nome }))]
 
   return (
@@ -86,41 +81,15 @@ export function RichiesteView() {
 
       {elenco.isError && <Alert variant="destructive"><AlertDescription>{elenco.error.message}</AlertDescription></Alert>}
 
-      <div className={cn('rounded-lg border transition-opacity', elenco.isFetching && elenco.isPlaceholderData && 'opacity-60')}>
-        <Table>
-          <TableHeader>
-            {table.getHeaderGroups().map(g => (
-              <TableRow key={g.id}>
-                {g.headers.map(h => <TableHead key={h.id}><table.FlexRender header={h} /></TableHead>)}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {elenco.isPending
-              ? Array.from({ length: 8 }, (_, i) => (
-                <TableRow key={i}><TableCell colSpan={colonne.length}><Skeleton className="h-5 w-full" /></TableCell></TableRow>
-              ))
-              : table.getRowModel().rows.length === 0
-                ? <TableRow><TableCell colSpan={colonne.length} className="h-24 text-center text-muted-foreground">Nessuna richiesta trovata.</TableCell></TableRow>
-                : table.getRowModel().rows.map(r => (
-                  <TableRow key={r.id} className="cursor-pointer" onClick={() => navigate({ to: '/richieste/$id', params: { id: r.original.id } })}>
-                    {r.getAllCells().map(c => <TableCell key={c.id} className="whitespace-normal"><table.FlexRender cell={c} /></TableCell>)}
-                  </TableRow>
-                ))}
-          </TableBody>
-        </Table>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-end gap-3 text-sm">
-        <span className="mr-auto text-muted-foreground">{totale} richieste</span>
-        <Select items={DIMENSIONI.map(n => ({ value: n, label: `${n} per pagina` }))} value={perPagina} onValueChange={v => aggiorna({ pageSize: v ?? undefined, page: undefined })}>
-          <SelectTrigger className="w-36" aria-label="Righe per pagina"><SelectValue /></SelectTrigger>
-          <SelectContent>{DIMENSIONI.map(n => <SelectItem key={n} value={n}>{n} per pagina</SelectItem>)}</SelectContent>
-        </Select>
-        <span>Pagina {pagina} di {pagine}</span>
-        <Button variant="outline" size="icon" aria-label="Pagina precedente" disabled={pagina <= 1} onClick={() => aggiorna({ page: pagina - 1 })}><ChevronLeft /></Button>
-        <Button variant="outline" size="icon" aria-label="Pagina successiva" disabled={pagina >= pagine} onClick={() => aggiorna({ page: pagina + 1 })}><ChevronRight /></Button>
-      </div>
+      <DataTable
+        table={table} caricamento={elenco.isPending} righeScheletro={8} vuoto="Nessuna richiesta trovata." className="rounded-lg border"
+        inAggiornamento={elenco.isFetching && elenco.isPlaceholderData}
+        onRiga={r => navigate({ to: '/richieste/$id', params: { id: r.id } })}
+      />
+      <Paginazione
+        totale={elenco.data?.total ?? 0} pagina={pagina} perPagina={perPagina} dimensioni={DIMENSIONI} riepilogo={`${elenco.data?.total ?? 0} richieste`}
+        onPagina={page => aggiorna({ page })} onPerPagina={pageSize => aggiorna({ pageSize, page: undefined })}
+      />
     </div>
   )
 }

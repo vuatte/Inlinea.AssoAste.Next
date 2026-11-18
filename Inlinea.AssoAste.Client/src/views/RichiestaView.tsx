@@ -14,6 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
 import { usePermessi } from '@/lib/auth'
+import { dataOra, euro, val } from '@/lib/formato'
 import { Campo, Scheda } from '@/components/Scheda'
 
 const route = getRouteApi('/richieste/$id')
@@ -25,9 +26,6 @@ const coloreTipo: Record<string, string> = {
   Email: 'bg-blue-500', Nota: 'bg-amber-500', Telefonata: 'bg-emerald-500', CambioStato: 'bg-slate-400', Sistema: 'bg-slate-400',
 }
 const nomeTipo = (tipo: string) => (tipo === 'CambioStato' ? 'Cambio stato' : tipo)
-const dataOra = (s: string) => new Date(s).toLocaleString('it-IT')
-const val = (s: string | null | undefined) => s || '—'
-const euro = (n: number) => n.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' })
 const eHtml = (corpo: string | null) => !!corpo && /<[a-z!/]/i.test(corpo)
 
 /** Corpo email/attività come testo semplice: niente HTML iniettato (contenuto esterno), si estrae il testo mantenendo gli a capo. */
