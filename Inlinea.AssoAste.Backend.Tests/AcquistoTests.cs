@@ -117,4 +117,49 @@ public class AcquistoTests
         using var db = Db();
         await Assert.ThrowsAsync<AcquistoNonValidoException>(() => new AcquistoService(db).Crea(R([])));
     }
+
+    [Fact]
+    public async Task Crea_BolloDisattivatoNelCarrello_Ignorato()
+    {
+        using var db = Db();
+        var vecchio = new Prodotto { Nome = "Bollo vecchio", Prezzo = 2, AliquotaIva = 0, BolloDigitale = true, Attivo = false };
+        db.Prodotti.Add(vecchio);
+        db.SaveChanges();
+        await new AcquistoService(db).Crea(R([A.Id, vecchio.Id]));
+        Assert.Equal(["A", "Bollo Digitale"], db.IncidentRighe.OrderByDescending(x => x.Prezzo).Select(x => x.Nome));
+    }
+
+    [Fact]
+    public async Task Crea_ContattiDoppi_PreferisceQuelloCollegatoAlSito()
+    {
+        using var db = Db();
+        // Inserito per primo: senza un ordinamento esplicito il provider restituisce un altro contatto.
+        var collegato = new Contatto { Email = "mario@x.it", AnagraficaGlobalId = Guid.NewGuid() };
+        db.Contatti.Add(collegato);
+        for (var k = 1; k <= 5; k++) db.Contatti.Add(new Contatto { Email = "MARIO@x.it" });
+        db.SaveChanges();
+        var r = await new AcquistoService(db).Crea(R([B.Id]));
+        Assert.Equal(collegato.Id, r.ContattoId);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(5)]
+    public async Task Crea_PreferenzaPagamentoMancanteONonValida_Rifiutato(int? preferenza)
+    {
+        using var db = Db();
+        var r = R([B.Id]) with { PreferenzaPagamento = (MetodoPagamento?)preferenza };
+        await Assert.ThrowsAsync<AcquistoNonValidoException>(() => new AcquistoService(db).Crea(r));
+    }
+
+    [Fact]
+    public async Task Crea_TitoloLungo_TroncatoA500()
+    {
+        using var db = Db();
+        var lunghi = Enumerable.Range(0, 8).Select(k => new Prodotto { Nome = $"{k} " + new string('x', 100), Prezzo = 1 }).ToList();
+        db.Prodotti.AddRange(lunghi);
+        db.SaveChanges();
+        await new AcquistoService(db).Crea(R(lunghi.Select(p => p.Id).ToList()));
+        Assert.Equal(500, (await db.Incidenti.SingleAsync()).Titolo!.Length);
+    }
 }

@@ -7,7 +7,7 @@ namespace Inlinea.AssoAste.Backend.Features.Acquisto;
 
 /// <summary>Acquisto dal sito. Prodotti: id del nuovo catalogo o id CRM (LegacyCrmId), come li conosce il sito.</summary>
 public record AcquistoRequest(
-    string Email, string? Nome, string? Cognome, string? Cellulare, DatiFatturazione Fatturazione, MetodoPagamento PreferenzaPagamento,
+    string Email, string? Nome, string? Cognome, string? Cellulare, DatiFatturazione Fatturazione, MetodoPagamento? PreferenzaPagamento,
     int? TipoPacchetto, string? Descrizione, string? Ruolo, string? NumeroProcedura, string? AnnoProcedura, string? Lotto, string? IdAsta,
     Guid? TribunaleId, Guid? TipoProceduraId, DateTime? TerminePresentazioneOfferte, List<Guid> Prodotti);
 
@@ -27,13 +27,16 @@ public class AcquistoService(AssoAsteDbContext db)
             throw new AcquistoNonValidoException("Indirizzo email non valido.");
         if (r.Prodotti is not { Count: > 0 })
             throw new AcquistoNonValidoException("Nessun prodotto selezionato.");
+        if (r.PreferenzaPagamento is not { } preferenza || !Enum.IsDefined(preferenza))
+            throw new AcquistoNonValidoException("Preferenza di pagamento mancante o non valida.");
 
         var fatturazione = r.Fatturazione ?? new DatiFatturazione(); // il JSON può mandarla null
         var ids = r.Prodotti.Distinct().ToList();
-        var catalogo = await db.Prodotti.Where(p => p.Attivo && (ids.Contains(p.Id) || (p.LegacyCrmId != null && ids.Contains(p.LegacyCrmId.Value))))
+        // Anche i disattivati: un Bollo (anche vecchio) nel carrello si ignora, non fa fallire l'acquisto.
+        var catalogo = await db.Prodotti.Where(p => ids.Contains(p.Id) || (p.LegacyCrmId != null && ids.Contains(p.LegacyCrmId.Value)))
             .ToListAsync(ct);
         Prodotto? Trova(Guid id) => catalogo.FirstOrDefault(p => p.Id == id || p.LegacyCrmId == id);
-        if (ids.Where(id => Trova(id) is null).Select(id => (Guid?)id).FirstOrDefault() is { } mancante)
+        if (ids.Where(id => Trova(id) is not { } p || (!p.Attivo && !p.BolloDigitale)).Select(id => (Guid?)id).FirstOrDefault() is { } mancante)
             throw new AcquistoNonValidoException($"Prodotto non disponibile: {mancante}");
         // Il Bollo lo decide il Backend: quello eventualmente inviato dal sito (carrello) si ignora.
         var prodotti = ids.Select(id => Trova(id)!).Where(p => !p.BolloDigitale).DistinctBy(p => p.Id).ToList();
@@ -44,7 +47,10 @@ public class AcquistoService(AssoAsteDbContext db)
             : prodotti;
 
         var emailMinuscola = email.ToLowerInvariant();
-        var contatto = await db.Contatti.FirstOrDefaultAsync(c => c.Email != null && c.Email.Trim().ToLower() == emailMinuscola, ct);
+        // Il CRM ha contatti doppi per email: scelta stabile, prima quello collegato all'account del sito, poi l'attivo.
+        var contatto = await db.Contatti.Where(c => c.Email != null && c.Email.Trim().ToLower() == emailMinuscola)
+            .OrderByDescending(c => c.AnagraficaGlobalId != null).ThenByDescending(c => c.Attivo).ThenBy(c => c.Id)
+            .FirstOrDefaultAsync(ct);
         if (contatto is null)
         {
             var f = fatturazione;
@@ -59,8 +65,8 @@ public class AcquistoService(AssoAsteDbContext db)
 
         var i = new Incident
         {
-            ContattoId = contatto.Id, StatoId = InAttesaAttivazione, Titolo = string.Join(", ", prodotti.Select(p => p.Nome)),
-            Descrizione = r.Descrizione, TipoPacchetto = r.TipoPacchetto, PreferenzaPagamento = r.PreferenzaPagamento,
+            ContattoId = contatto.Id, StatoId = InAttesaAttivazione, Titolo = Titolo(prodotti),
+            Descrizione = r.Descrizione, TipoPacchetto = r.TipoPacchetto, PreferenzaPagamento = preferenza,
             Fatturazione = Copia(fatturazione), Ruolo = r.Ruolo, NumeroProcedura = r.NumeroProcedura, AnnoProcedura = r.AnnoProcedura,
             Lotto = r.Lotto, IdAsta = r.IdAsta, TribunaleId = r.TribunaleId, TipoProceduraId = r.TipoProceduraId,
             TerminePresentazioneOfferte = r.TerminePresentazioneOfferte,
@@ -79,6 +85,13 @@ public class AcquistoService(AssoAsteDbContext db)
         db.Incidenti.Add(i);
         await db.SaveChangesAsync(ct);
         return new AcquistoCreato(i.Id, RichiesteContract.TicketNumber(i), contatto.Id);
+    }
+
+    /// <summary>La colonna Titolo è lunga al massimo 500 caratteri (AssoAsteDbContext).</summary>
+    static string Titolo(List<Prodotto> prodotti)
+    {
+        var t = string.Join(", ", prodotti.Select(p => p.Nome));
+        return t.Length <= 500 ? t : t[..500];
     }
 
     static DatiFatturazione Copia(DatiFatturazione f) => new()
