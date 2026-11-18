@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ArrowLeft } from '@element-plus/icons-vue'
-import { api, type Attivita, type Dettaglio, type Stato } from '../api'
+import { api, etichetta, type Attivita, type Dettaglio, type Stato } from '../api'
 import { useAuth } from '../stores/auth'
 
 const props = defineProps<{ id: string }>()
@@ -138,8 +138,10 @@ onMounted(carica)
           <el-card shadow="never">
             <template #header>Contratto e pagamento</template>
             <el-descriptions :column="1" border>
-              <el-descriptions-item label="Contratto">{{ val(d.contratto) }}</el-descriptions-item>
-              <el-descriptions-item label="Pagamento">{{ val(d.pagamento) }}</el-descriptions-item>
+              <el-descriptions-item label="Contratto">{{ etichetta(d.contratto) }}</el-descriptions-item>
+              <el-descriptions-item label="Preferenza cliente">{{ etichetta(d.preferenzaPagamento) }}</el-descriptions-item>
+              <el-descriptions-item label="Metodo">{{ etichetta(d.metodoPagamento) }}</el-descriptions-item>
+              <el-descriptions-item label="Pagamento">{{ etichetta(d.pagamento) }}</el-descriptions-item>
               <el-descriptions-item label="Notifica post-firma">{{ val(d.notificaPostFirma) }}</el-descriptions-item>
             </el-descriptions>
           </el-card>

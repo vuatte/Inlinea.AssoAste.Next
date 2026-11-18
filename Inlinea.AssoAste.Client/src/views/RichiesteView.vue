@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { api, type Elenco, type RichiestaRiga, type Stato } from '../api'
+import { api, etichetta, type Elenco, type RichiestaRiga, type Stato } from '../api'
 import { useAuth } from '../stores/auth'
 
 const router = useRouter()
@@ -70,8 +70,8 @@ const data = (s: string) => new Date(s).toLocaleDateString('it-IT')
     </el-table-column>
     <el-table-column prop="titolo" label="Titolo" />
     <el-table-column prop="stato" label="Stato" />
-    <el-table-column label="Contratto"><template #default="{ row }">{{ row.contratto ?? '—' }}</template></el-table-column>
-    <el-table-column label="Pagamento"><template #default="{ row }">{{ row.pagamento ?? '—' }}</template></el-table-column>
+    <el-table-column label="Contratto"><template #default="{ row }">{{ etichetta(row.contratto) }}</template></el-table-column>
+    <el-table-column label="Pagamento"><template #default="{ row }">{{ etichetta(row.pagamento) }}</template></el-table-column>
     <el-table-column label="Creata il"><template #default="{ row }">{{ data(row.creatoIl) }}</template></el-table-column>
   </el-table>
   <el-pagination

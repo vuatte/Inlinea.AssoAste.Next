@@ -50,7 +50,8 @@ public static class IncidentEndpoints
             return Results.Ok(new
             {
                 i.Id, Ticket = Richieste.RichiesteContract.TicketNumber(i), i.Titolo, i.Descrizione, i.StatoId, Stato = i.Stato!.Nome, i.CreatoIl,
-                Pagamento = i.StatoPagamento.ToString(), Contratto = i.Contratto?.ToString(), NotificaPostFirma = i.NotificaPostFirma?.ToString(),
+                Pagamento = i.StatoPagamento.ToString(), PreferenzaPagamento = i.PreferenzaPagamento?.ToString(), MetodoPagamento = i.MetodoPagamento?.ToString(),
+                Contratto = i.Contratto?.ToString(), NotificaPostFirma = i.NotificaPostFirma?.ToString(),
                 i.NumeroProcedura, i.AnnoProcedura, i.Lotto, i.IdAsta, i.TerminePresentazioneOfferte,
                 Contatto = new { i.Contatto!.Id, i.Contatto.Nome, i.Contatto.Cognome, i.Contatto.RagioneSociale, i.Contatto.Email, i.Contatto.Cellulare, i.Contatto.Pec },
                 Righe = i.Righe.Select(r => new { r.Nome, r.Prezzo, r.AliquotaIva, r.Sconto, r.Quantita }),

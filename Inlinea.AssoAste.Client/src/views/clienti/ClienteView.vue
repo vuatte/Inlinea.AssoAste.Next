@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { ArrowLeft } from '@element-plus/icons-vue'
-import { api, type ClienteInput, type SchedaCliente } from '../../api'
+import { api, etichetta, type ClienteInput, type SchedaCliente } from '../../api'
 import { useAuth } from '../../stores/auth'
 
 const props = defineProps<{ id: string }>()
@@ -130,8 +130,8 @@ const campi: [keyof ClienteInput, string][] = [
           <el-table-column prop="ticket" label="Numero" />
           <el-table-column label="Titolo"><template #default="{ row }">{{ val(row.titolo) }}</template></el-table-column>
           <el-table-column prop="stato" label="Stato" />
-          <el-table-column label="Contratto"><template #default="{ row }">{{ val(row.contratto) }}</template></el-table-column>
-          <el-table-column label="Pagamento"><template #default="{ row }">{{ val(row.pagamento) }}</template></el-table-column>
+          <el-table-column label="Contratto"><template #default="{ row }">{{ etichetta(row.contratto) }}</template></el-table-column>
+          <el-table-column label="Pagamento"><template #default="{ row }">{{ etichetta(row.pagamento) }}</template></el-table-column>
           <el-table-column label="Creata il"><template #default="{ row }">{{ data(row.creatoIl) }}</template></el-table-column>
         </el-table>
       </el-card>

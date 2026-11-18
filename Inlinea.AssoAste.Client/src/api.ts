@@ -103,7 +103,8 @@ export interface Attivita {
 }
 export interface Dettaglio {
   id: string; ticket: string; titolo: string | null; descrizione: string | null; statoId: number; stato: string; creatoIl: string
-  pagamento: string | null; contratto: string | null; notificaPostFirma: string | null
+  pagamento: string | null; preferenzaPagamento: string | null; metodoPagamento: string | null
+  contratto: string | null; notificaPostFirma: string | null
   numeroProcedura: string | null; annoProcedura: string | null; lotto: string | null; idAsta: string | null
   contatto: { id: string; nome: string | null; cognome: string | null; ragioneSociale: string | null; email: string | null; cellulare: string | null; pec: string | null }
   righe: { nome: string; prezzo: number; aliquotaIva: number; sconto: number; quantita: number }[]
@@ -157,3 +158,10 @@ export interface SchedaCliente {
   richieste: { id: string; ticket: string; titolo: string | null; stato: string; creatoIl: string; pagamento: string | null; contratto: string | null }[]
   areaPersonale: { disponibile: boolean; presente: boolean; username: string | null; attivo: boolean | null; dataCreazione: string | null }
 }
+
+/** Etichette leggibili per stati di contratto/pagamento e metodi (valori = nomi enum del Backend). */
+export const etichettePagamento: Record<string, string> = {
+  DaPagare: 'Da pagare', ContabileDaVerificare: 'Contabile da verificare', Pagato: 'Pagato', ContabileRespinta: 'Contabile respinta',
+  Carta: 'Carta', Bonifico: 'Bonifico', Generato: 'Generato', Inviato: 'Inviato', Firmato: 'Firmato', Rifiutato: 'Rifiutato',
+}
+export const etichetta = (v: string | null | undefined) => (v && etichettePagamento[v]) || v || '—'
