@@ -7,11 +7,11 @@ namespace Inlinea.AssoAste.Backend.Tests;
 public class PermessiTests
 {
     [Fact]
-    public void Tutti_ContieneGliOttoPermessi()
+    public void Tutti_ContieneIDieciPermessi()
     {
-        Assert.Equal(8, Permessi.Tutti.Count);
+        Assert.Equal(10, Permessi.Tutti.Count);
         Assert.Equal(
-            new[] { "ricerche.visualizza", "ricerche.simula", "richieste.visualizza", "richieste.gestisci", "accessi.gestisci", "accessi.impersona", "email.modelli.gestisci", "prodotti.gestisci" }.OrderBy(x => x),
+            new[] { "ricerche.visualizza", "ricerche.simula", "richieste.visualizza", "richieste.gestisci", "accessi.gestisci", "accessi.impersona", "email.modelli.gestisci", "prodotti.gestisci", "clienti.visualizza", "clienti.modifica" }.OrderBy(x => x),
             Permessi.Tutti.OrderBy(x => x));
     }
 
@@ -22,7 +22,7 @@ public class PermessiTests
         Assert.DoesNotContain("accessi.impersona", Permessi.PerUtente);
         Assert.DoesNotContain("email.modelli.gestisci", Permessi.PerUtente);
         Assert.DoesNotContain("prodotti.gestisci", Permessi.PerUtente);
-        Assert.Equal(4, Permessi.PerUtente.Count);
+        Assert.Equal(6, Permessi.PerUtente.Count);
         Assert.Contains(Permessi.RicercheVisualizza, Permessi.PerUtente);
         Assert.Contains(Permessi.RicercheSimula, Permessi.PerUtente);
         Assert.Contains(Permessi.RichiesteVisualizza, Permessi.PerUtente);

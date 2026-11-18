@@ -21,6 +21,8 @@ public static class AccessiEndpoints
         (Permessi.AccessiImpersona, "Accessi", "Visualizzare come un altro utente"),
         (Permessi.ModelliEmailGestisci, "Configurazione", "Gestire i modelli email"),
         (Permessi.ProdottiGestisci, "Configurazione", "Gestire il catalogo prodotti"),
+        (Permessi.ClientiVisualizza, "Clienti", "Vedere la scheda cliente"),
+        (Permessi.ClientiModifica, "Clienti", "Modificare i dati del cliente"),
     ];
 
     // UltimoAccesso e' salvato in UTC ma datetime2 torna senza Kind: lo marco UTC cosi' il JSON ha la "Z" e il Client converte in ora locale.

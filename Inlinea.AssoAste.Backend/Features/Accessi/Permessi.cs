@@ -12,9 +12,12 @@ public static class Permessi
     public const string AccessiImpersona = "accessi.impersona";
     public const string ModelliEmailGestisci = "email.modelli.gestisci";
     public const string ProdottiGestisci = "prodotti.gestisci";
+    public const string ClientiVisualizza = "clienti.visualizza";
+    public const string ClientiModifica = "clienti.modifica";
 
     public static IReadOnlyList<string> Tutti { get; } =
-        [RicercheVisualizza, RicercheSimula, RichiesteVisualizza, RichiesteGestisci, AccessiGestisci, AccessiImpersona, ModelliEmailGestisci, ProdottiGestisci];
+        [RicercheVisualizza, RicercheSimula, RichiesteVisualizza, RichiesteGestisci, AccessiGestisci, AccessiImpersona, ModelliEmailGestisci, ProdottiGestisci,
+         ClientiVisualizza, ClientiModifica];
 
     /// <summary>Permessi del ruolo User: tutti tranne gestione accessi, "Visualizza come", modelli email e catalogo prodotti.</summary>
     public static IReadOnlyList<string> PerUtente { get; } =

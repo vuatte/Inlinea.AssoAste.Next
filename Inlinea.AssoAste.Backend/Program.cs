@@ -74,6 +74,7 @@ app.UseAuthorization();
 
 Inlinea.AssoAste.Backend.Features.Incidenti.IncidentEndpoints.MapIncidenti(app);
 Inlinea.AssoAste.Backend.Features.Contatti.ContactEndpoints.MapContatti(app);
+Inlinea.AssoAste.Backend.Features.Clienti.ClientiEndpoints.MapClienti(app);
 Inlinea.AssoAste.Backend.Features.Richieste.RichiesteContract.MapRichieste(app);
 Inlinea.AssoAste.Backend.Features.Richieste.AnnotazioniEndpoints.MapAnnotazioni(app);
 Inlinea.AssoAste.Backend.Features.PreistruttoriaOfferenti.PreistruttoriaContract.MapPreistruttoria(app);

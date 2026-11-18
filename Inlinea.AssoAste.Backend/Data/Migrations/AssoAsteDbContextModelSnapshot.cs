@@ -1110,6 +1110,16 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                         },
                         new
                         {
+                            RuoloId = new Guid("a0000000-0000-0000-0000-000000000001"),
+                            Permesso = "clienti.visualizza"
+                        },
+                        new
+                        {
+                            RuoloId = new Guid("a0000000-0000-0000-0000-000000000001"),
+                            Permesso = "clienti.modifica"
+                        },
+                        new
+                        {
                             RuoloId = new Guid("a0000000-0000-0000-0000-000000000002"),
                             Permesso = "ricerche.visualizza"
                         },
@@ -1127,6 +1137,16 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                         {
                             RuoloId = new Guid("a0000000-0000-0000-0000-000000000002"),
                             Permesso = "richieste.gestisci"
+                        },
+                        new
+                        {
+                            RuoloId = new Guid("a0000000-0000-0000-0000-000000000002"),
+                            Permesso = "clienti.visualizza"
+                        },
+                        new
+                        {
+                            RuoloId = new Guid("a0000000-0000-0000-0000-000000000002"),
+                            Permesso = "clienti.modifica"
                         });
                 });
 
