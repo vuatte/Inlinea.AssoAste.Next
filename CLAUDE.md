@@ -10,7 +10,7 @@ Uscita dal CRM Dynamics: nuovo back-office AssoAste (aste giudiziarie) con DB pr
 |---|---|
 | `Inlinea.AssoAste.Backend` | ASP.NET Core .NET 10 (minimal API, EF Core 10 SQL Server, Serilog, JWT + Negotiate su `/auth/*`), IIS in-process. |
 | `Inlinea.AssoAste.Backend.Tests` | xUnit con provider InMemory. |
-| `Inlinea.AssoAste.Client` | Vue 3 + Vite + TS + Pinia + Element Plus (PrimeVue scartato: licenza; Metronic non usato). Gestore pacchetti **pnpm**. |
+| `Inlinea.AssoAste.Client` | React 19 + Vite + TS, TanStack (Router, Query, Table, Form), shadcn/ui (Base UI + Tailwind 4), Tiptap. Sostituisce il primo client Vue + Element Plus (nella storia git). Gestore pacchetti **pnpm**. |
 
 Solution: `Inlinea.AssoAste.Next.slnx`. Sviluppo anche con VS Code (`.vscode/launch.json`: compound "Backend + Client").
 
@@ -23,7 +23,7 @@ Leggi **`docs/superpowers/HANDOFF-nuovo-backend-client.md`** (stato per fase, co
 ```bash
 dotnet build Inlinea.AssoAste.Backend
 dotnet test Inlinea.AssoAste.Backend.Tests -c Release   # Backend fermo: Debug è bloccato se in esecuzione
-cd Inlinea.AssoAste.Client && pnpm install && pnpm dev   # pnpm build = vue-tsc + vite
+cd Inlinea.AssoAste.Client && pnpm install && pnpm dev   # pnpm build = tsc + vite; pnpm lint; pnpm test; pnpm test:e2e (sola lettura, Backend avviato)
 ```
 
 DB: `Inlinea.AssoAste.Backend/scripts/aggiorna-db.ps1` (migration idempotenti, da account con diritti di scrittura); segreti: `scripts/imposta-segreti-opencluster.ps1` e user-secrets (`Jwt:SigningKey`, `Auth:BootstrapAdmins`, `OpenCluster:*`). Mai valori reali nel repo.

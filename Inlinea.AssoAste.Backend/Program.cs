@@ -57,9 +57,9 @@ builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.Email.EmailService>
 builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.Email.GestioneModelliEmail>();
 // Gli enum dell'API staff (es. tipo di attivita') escono come stringhe; i DTO di compatibilita' col CRM usano int e non cambiano.
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
-// CORS solo in sviluppo (Vite: Client su :5173, Client2 React su :5174); in produzione Client e backend stanno sullo stesso dominio.
+// CORS solo in sviluppo (Vite su :5173); in produzione Client e backend stanno sullo stesso dominio.
 if (builder.Environment.IsDevelopment())
-    builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins("http://localhost:5173", "http://localhost:5174").AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
+    builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins("http://localhost:5173").AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
 
 var app = builder.Build();
 // Configurazione email mancante: meglio fermarsi all'avvio che al primo invio.

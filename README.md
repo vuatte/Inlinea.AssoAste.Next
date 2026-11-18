@@ -1,6 +1,6 @@
 # AssoAste Next: come avviare Backend e Client in locale
 
-Back-office AssoAste fuori dal CRM: **Backend** ASP.NET Core .NET 10 (`Inlinea.AssoAste.Backend`) e **Client** Vue 3 + Element Plus (`Inlinea.AssoAste.Client`).
+Back-office AssoAste fuori dal CRM: **Backend** ASP.NET Core .NET 10 (`Inlinea.AssoAste.Backend`) e **Client** React + TanStack + shadcn/ui (`Inlinea.AssoAste.Client`).
 
 | Cosa | Indirizzo locale |
 |---|---|
@@ -136,7 +136,11 @@ I log sono nella console e in `Inlinea.AssoAste.Backend\logs\assoaste-AAAAMMGG.l
 
 ```powershell
 dotnet test Inlinea.AssoAste.Backend.Tests -c Release   # usa Release se il Backend è avviato: Debug ha le DLL bloccate
-cd Inlinea.AssoAste.Client; pnpm build                  # vue-tsc + vite; riscrive dist/ (tracciata da git)
+cd Inlinea.AssoAste.Client
+pnpm lint                                               # oxlint (regole dei hook React incluse)
+pnpm test                                               # Vitest: api.ts (token, 401, impersonificazione), guardie, prodotti
+pnpm test:e2e                                           # Playwright con Edge, SOLA LETTURA: richiede il Backend avviato e un utente con tutti i permessi
+pnpm build                                              # tsc + vite; riscrive dist/ (tracciata da git)
 ```
 
 ---

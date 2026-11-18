@@ -1,5 +1,18 @@
-# Vue 3 + TypeScript + Vite
+# Inlinea.AssoAste.Client
 
-This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+Back-office AssoAste: React 19 + Vite + TypeScript, TanStack (Router, Query, Table, Form), shadcn/ui (Base UI + Tailwind 4), Tiptap per l'editor dei modelli email. Gestore pacchetti **pnpm**.
 
-Learn more about the recommended Project Setup and IDE Support in the [Vue Docs TypeScript Guide](https://vuejs.org/guide/typescript/overview.html#project-setup).
+Avvio, configurazione (`.env.local` con `VITE_API_URL`) e comandi sono nel [README principale](../README.md).
+
+## Struttura
+
+| Percorso | Contenuto |
+|---|---|
+| `src/api.ts` | chiamate al Backend, token JWT (login di dominio, impersonificazione), tipi DTO |
+| `src/router.tsx` | rotte (hash history: su IIS niente rewrite), permesso richiesto da ogni pagina, pagine secondarie caricate su richiesta |
+| `src/lib/auth.ts` | profilo `/api/me` (TanStack Query) e controllo permessi |
+| `src/components/RootLayout.tsx` | stati del profilo (negato, errore, uscito), sidebar, tema, banner di impersonificazione |
+| `src/components/ui/` | componenti shadcn generati (`pnpm dlx shadcn@latest add <nome>`): si modificano qui |
+| `src/views/` | una vista per pagina |
+
+`dist/` è tracciata da git: `pnpm build` la riscrive.
