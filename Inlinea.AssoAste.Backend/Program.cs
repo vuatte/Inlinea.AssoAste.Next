@@ -85,6 +85,7 @@ Inlinea.AssoAste.Backend.Features.RicercheSalvate.UtentiRicerche.MapUtentiRicerc
 Inlinea.AssoAste.Backend.Features.RicercheSalvate.SimulaEndpoint.MapSimula(app);
 Inlinea.AssoAste.Backend.Features.Email.ModelliEmailEndpoints.Map(app);
 Inlinea.AssoAste.Backend.Features.Prodotti.ProdottiEndpoints.Map(app);
+Inlinea.AssoAste.Backend.Features.Acquisto.AcquistoEndpoints.Map(app);
 app.MapGet("/health",() => Results.Ok(new { status = "ok" })).AllowAnonymous();
 
 // Avviso se nessuno puo' amministrare gli accessi (ne' Admin in DB ne' Auth:BootstrapAdmins).
