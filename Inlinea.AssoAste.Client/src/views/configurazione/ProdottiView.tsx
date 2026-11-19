@@ -14,6 +14,8 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from '@/components/ui/combobox'
+import { CampoNumero } from '@/components/CampoNumero'
 import { Switch } from '@/components/ui/switch'
 import { DataTable } from '@/components/DataTable'
 import { euro } from '@/lib/formato'
@@ -113,10 +115,6 @@ function descriviComponenti(p: Prodotto, perId: Map<string, Prodotto>) {
   return p.componenti.map(c => `${c.quantita > 1 ? `${c.quantita} × ` : ''}${perId.get(c.prodottoId)?.nome ?? '?'}`).join(' + ')
 }
 
-/** Valore numerico di un input type=number: NaN se vuoto o non valido (lo blocca la validazione, non arriva al Backend). */
-const numeroDa = (e: React.ChangeEvent<HTMLInputElement>) => e.target.valueAsNumber
-const mostra = (n: number) => (Number.isNaN(n) ? '' : n)
-
 function ModuloProdotto({ prodotto, prodotti, perId, onChiudi }: { prodotto: Prodotto | null; prodotti: Prodotto[]; perId: Map<string, Prodotto>; onChiudi: () => void }) {
   const queryClient = useQueryClient()
   const id = prodotto?.id ?? null
@@ -175,7 +173,7 @@ function ModuloProdotto({ prodotto, prodotti, perId, onChiudi }: { prodotto: Pro
           {f => (
             <div className="grid gap-1.5">
               <Label htmlFor="p-prezzo">Prezzo (€, IVA esclusa) *</Label>
-              <Input id="p-prezzo" type="number" min={0} step={0.01} value={mostra(f.state.value)} onChange={e => f.handleChange(numeroDa(e))} required />
+              <CampoNumero id="p-prezzo" min={0} step={1} decimali={2} value={f.state.value} onChange={f.handleChange} />
             </div>
           )}
         </form.Field>
@@ -183,7 +181,7 @@ function ModuloProdotto({ prodotto, prodotti, perId, onChiudi }: { prodotto: Pro
           {f => (
             <div className="grid gap-1.5">
               <Label htmlFor="p-iva">Aliquota IVA (%) *</Label>
-              <Input id="p-iva" type="number" min={0} max={100} step={0.01} value={mostra(f.state.value)} onChange={e => f.handleChange(numeroDa(e))} required />
+              <CampoNumero id="p-iva" min={0} max={100} step={1} decimali={2} value={f.state.value} onChange={f.handleChange} />
             </div>
           )}
         </form.Field>
@@ -215,19 +213,27 @@ function ModuloProdotto({ prodotto, prodotti, perId, onChiudi }: { prodotto: Pro
                       <div key={i} className="flex items-center gap-2">
                         <form.Field name={`componenti[${i}].prodottoId`}>
                           {f => (
-                            <Select items={opzioni} value={f.state.value || null} onValueChange={v => f.handleChange(v ?? '')}>
-                              <SelectTrigger className="min-w-0 flex-1" aria-label="Prodotto"><SelectValue placeholder="Prodotto" /></SelectTrigger>
-                              <SelectContent>
-                                {opzioni.map(o => (
-                                  // un prodotto già scelto in un'altra riga non si può ripetere
-                                  <SelectItem key={o.value} value={o.value} disabled={o.value !== c.prodottoId && campo.state.value.some(x => x.prodottoId === o.value)}>{o.label}</SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
+                            // si cerca scrivendo, come il filterable di Element
+                            <Combobox
+                              items={opzioni} value={opzioni.find(o => o.value === f.state.value) ?? null}
+                              onValueChange={o => f.handleChange(o?.value ?? '')}
+                              itemToStringLabel={o => o.label} isItemEqualToValue={(a, b) => a.value === b.value}
+                            >
+                              <ComboboxInput placeholder="Cerca un prodotto" className="min-w-0 flex-1" aria-label="Prodotto" />
+                              <ComboboxContent>
+                                <ComboboxEmpty>Nessun prodotto trovato.</ComboboxEmpty>
+                                <ComboboxList>
+                                  {(o: (typeof opzioni)[number]) => (
+                                    // un prodotto già scelto in un'altra riga non si può ripetere
+                                    <ComboboxItem key={o.value} value={o} disabled={o.value !== c.prodottoId && campo.state.value.some(x => x.prodottoId === o.value)}>{o.label}</ComboboxItem>
+                                  )}
+                                </ComboboxList>
+                              </ComboboxContent>
+                            </Combobox>
                           )}
                         </form.Field>
                         <form.Field name={`componenti[${i}].quantita`}>
-                          {f => <Input type="number" min={1} step={1} className="w-24" aria-label="Quantità" value={mostra(f.state.value)} onChange={e => f.handleChange(numeroDa(e))} />}
+                          {f => <CampoNumero min={1} className="w-28" aria-label="Quantità" value={f.state.value} onChange={f.handleChange} />}
                         </form.Field>
                         <Button type="button" variant="ghost" size="icon" aria-label="Togli componente" onClick={() => campo.removeValue(i)}><Trash2 /></Button>
                       </div>

@@ -100,6 +100,8 @@ public class AssoAsteDbContext(DbContextOptions<AssoAsteDbContext> options) : Db
             e.HasIndex(x => x.Numero).IsUnique();
             e.HasIndex(x => x.ContattoId);
             e.HasIndex(x => x.StatoId);
+            e.Property(x => x.AssegnatoA).HasMaxLength(256);
+            e.HasIndex(x => x.AssegnatoA);
             e.HasIndex(x => x.DocuSignEnvelopeId);
             e.Property(x => x.Titolo).HasMaxLength(500);
             e.Property(x => x.DocuSignEnvelopeId).HasMaxLength(100);

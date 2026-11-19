@@ -32,6 +32,8 @@ const richieste = createRoute({
     pageSize: numero(s.pageSize),
     q: typeof s.q === 'string' && s.q ? s.q : undefined,
     statoId: numero(s.statoId),
+    sort: typeof s.sort === 'string' && s.sort ? s.sort : undefined,
+    assegnatoA: typeof s.assegnatoA === 'string' && s.assegnatoA ? s.assegnatoA : undefined,
   }),
   component: RichiesteView,
 })

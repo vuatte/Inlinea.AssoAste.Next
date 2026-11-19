@@ -19,6 +19,7 @@ builder.Host.UseSerilog((ctx, cfg) => cfg.ReadFrom.Configuration(ctx.Configurati
 builder.Services.AddOpenApi();
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.Incidenti.IncidentStateService>();
+builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.Incidenti.AssegnazioneService>();
 builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.Acquisto.AcquistoService>();
 // Radice allegati: relativa = sotto la cartella dell'app (solo sviluppo); in produzione un percorso assoluto con permessi al pool IIS.
 builder.Services.AddSingleton<Inlinea.AssoAste.Backend.Storage.IAllegatoStorage>(sp =>

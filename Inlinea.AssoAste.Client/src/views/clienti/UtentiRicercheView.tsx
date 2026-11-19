@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table'
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, List, LoaderCircle, Play, Search, User, X } from 'lucide-react'
+import { ChevronDown, List, LoaderCircle, Play, Search, User, X } from 'lucide-react'
 import { api, type Annuncio, type ElencoUtentiRicerche, type RicercaSalvata, type SchedaUtente, type Simulazione, type UtenteRicerche } from '@/api'
 import { Campo } from '@/components/Scheda'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -16,6 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Slider } from '@/components/ui/slider'
 import { DataTable } from '@/components/DataTable'
+import { IntestazioneOrdinabile } from '@/components/IntestazioneOrdinabile'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Paginazione } from '@/components/Paginazione'
 import { data, euro } from '@/lib/formato'
@@ -47,24 +48,11 @@ const features = tableFeatures({})
 const col = createColumnHelper<typeof features, UtenteRicerche>()
 const NESSUNO: UtenteRicerche[] = []
 
-/** Intestazione ordinabile lato server; senza ordinamento esplicito il Backend usa -ultimaVisualizzazione. */
+/** Intestazione ordinabile: legge e scrive il sort nell'URL della rotta (senza sort il Backend usa -ultimaVisualizzazione). */
 function Ordina({ campo, etichetta }: { campo: string; etichetta: string }) {
   const { sort } = route.useSearch()
   const navigate = route.useNavigate()
-  const attuale = sort ?? '-ultimaVisualizzazione'
-  const verso = attuale === campo ? 'asc' : attuale === `-${campo}` ? 'desc' : null
-  // ciclo come el-table: crescente → decrescente → nessuno (predefinito)
-  const prossimo = verso === null ? campo : verso === 'asc' ? `-${campo}` : undefined
-  const Icona = verso === 'asc' ? ArrowUp : verso === 'desc' ? ArrowDown : ArrowUpDown
-  return (
-    <button
-      type="button" className="inline-flex items-center gap-1 hover:text-foreground"
-      aria-sort={verso === 'asc' ? 'ascending' : verso === 'desc' ? 'descending' : 'none'}
-      onClick={() => navigate({ search: p => ({ ...p, sort: prossimo, page: undefined }), replace: true })}
-    >
-      {etichetta}<Icona className={cn('size-3.5', !verso && 'opacity-40')} />
-    </button>
-  )
+  return <IntestazioneOrdinabile campo={campo} etichetta={etichetta} sort={sort} predefinito="-ultimaVisualizzazione" onSort={s => navigate({ search: p => ({ ...p, sort: s, page: undefined }), replace: true })} />
 }
 
 export function UtentiRicercheView() {
@@ -78,6 +66,16 @@ export function UtentiRicercheView() {
   const [q, setQ] = useState(ricerca.q ?? '')
   const [comune, setComune] = useState(ricerca.comune ?? '')
   const [prezzo, setPrezzo] = useState<number[]>([ricerca.prezzoMin ?? 0, ricerca.prezzoMax ?? MAX])
+  // avanti/indietro del browser: se l'URL cambia e non corrisponde ai campi, i campi si riallineano (stato aggiornato durante il render).
+  // Il confronto è sul valore normalizzato, così il testo che si sta scrivendo non viene toccato quando l'URL lo raggiunge.
+  const [urlVisto, setUrlVisto] = useState(ricerca)
+  if (urlVisto !== ricerca) {
+    setUrlVisto(ricerca)
+    if ((q.trim() || undefined) !== ricerca.q) setQ(ricerca.q ?? '')
+    if ((comune.trim() || undefined) !== ricerca.comune) setComune(ricerca.comune ?? '')
+    const daUrl = [ricerca.prezzoMin ?? 0, ricerca.prezzoMax ?? MAX]
+    if (prezzo[0] !== daUrl[0] || prezzo[1] !== daUrl[1]) setPrezzo(daUrl)
+  }
   // i campi di testo aggiornano l'URL dopo 300 ms: evita una chiamata per ogni tasto
   useEffect(() => {
     const t = setTimeout(() => {

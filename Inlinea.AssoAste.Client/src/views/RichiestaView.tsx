@@ -13,8 +13,9 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
-import { usePermessi } from '@/lib/auth'
+import { meQuery, usePermessi } from '@/lib/auth'
 import { dataOra, euro, val } from '@/lib/formato'
+import { classiStato } from '@/lib/stati'
 import { Campo, Scheda } from '@/components/Scheda'
 
 const route = getRouteApi('/richieste/$id')
@@ -38,6 +39,10 @@ function testo(corpo: string) {
 // L'iframe non eredita gli stili dell'app: font di base in testa, così gli stili dell'email prevalgono.
 const conFontBase = (html: string) => `<style>body{margin:12px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px;line-height:1.5;color:#222}</style>${html}`
 
+/** La pratica è già dell'utente corrente? Gli account di dominio non distinguono maiuscole e minuscole. */
+const eMia = (assegnatoA: string | null, account: string | undefined) =>
+  !!assegnatoA && !!account && assegnatoA.toUpperCase() === account.toUpperCase()
+
 type AttivitaVista = Attivita & { testo: string }
 const BLOCCO = 20
 
@@ -48,10 +53,16 @@ export function RichiestaView() {
   const dettaglio = useQuery({ queryKey: ['richiesta', id], queryFn: () => api<Dettaglio>(`/incidenti/${id}`) })
   const timeline = useQuery({ queryKey: ['richiesta', id, 'timeline'], queryFn: () => api<Attivita[]>(`/incidenti/${id}/timeline`) })
 
-  // Scritture: dopo il successo si ricaricano scheda e timeline; gli errori (es. 409 transizione non ammessa) restano visibili sopra la scheda.
+  const me = useQuery(meQuery)
+
+  // Scritture: dopo il successo si ricaricano scheda, timeline ed elenco (l'azione può aver cambiato stato e assegnatario);
+  // gli errori (es. 409 transizione non ammessa) restano visibili sopra la scheda.
   const scrivi = useMutation({
     mutationFn: ({ path, body }: { path: string; body: unknown }) => api(path, { method: 'POST', body: JSON.stringify(body) }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['richiesta', id] }),
+    onSuccess: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['richiesta', id] }),
+      queryClient.invalidateQueries({ queryKey: ['richieste'] }),
+    ]),
   })
 
   const [nota, setNota] = useState('')
@@ -81,10 +92,17 @@ export function RichiestaView() {
         <>
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h1 className="flex items-center gap-2 text-2xl font-semibold">{d.ticket} <Badge>{d.stato}</Badge></h1>
+              <h1 className="flex items-center gap-2 text-2xl font-semibold">
+                {d.ticket}
+                <span className={cn('rounded-full px-2.5 py-0.5 text-sm font-medium', classiStato(d.statoId))}>{d.stato}</span>
+              </h1>
               <p className="text-muted-foreground">{d.titolo ?? 'Senza titolo'} · creata il {dataOra(d.creatoIl)}</p>
+              <p className="text-sm">{d.assegnatoNome ? <>Assegnata a: <strong>{d.assegnatoNome}</strong></> : <span className="text-muted-foreground">Non assegnata</span>}</p>
             </div>
             <div className="flex flex-wrap gap-2">
+              {!eMia(d.assegnatoA, me.data?.account) && (
+                <Button variant="secondary" disabled={scrivi.isPending} onClick={() => scrivi.mutate({ path: `/incidenti/${id}/presa-in-carico`, body: {} })}>Prendo in carico</Button>
+              )}
               {d.azioni.map(a => (
                 <Button key={a} disabled={scrivi.isPending} onClick={() => scrivi.mutate({ path: `/incidenti/${id}/stato`, body: { evento: a } })}>{etichette[a] ?? a}</Button>
               ))}

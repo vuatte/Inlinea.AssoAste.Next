@@ -15,7 +15,7 @@ public class IncidentStateServiceTests
         var inc = new Incident { ContattoId = contatto.Id, StatoId = statoId };
         db.AddRange(contatto, inc);
         db.SaveChanges();
-        return (db, new IncidentStateService(db), inc.Id);
+        return (db, new IncidentStateService(db, new AssegnazioneService(db)), inc.Id);
     }
 
     [Fact]

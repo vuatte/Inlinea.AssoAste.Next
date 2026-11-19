@@ -144,6 +144,10 @@ public class Incident
     public DateTime CreatoIl { get; set; } = DateTime.UtcNow;
     public DateTime? AggiornatoIl { get; set; }
 
+    /// <summary>Account di dominio dello staff che ha agito per ultimo sulla pratica (uno solo alla volta). Lo imposta solo AssegnazioneService.</summary>
+    public string? AssegnatoA { get; set; }
+    public DateTime? AssegnatoIl { get; set; }
+
     public List<IncidentRiga> Righe { get; set; } = [];
     public Preistruttoria? Preistruttoria { get; set; }
     public List<Offerente> Offerenti { get; set; } = [];

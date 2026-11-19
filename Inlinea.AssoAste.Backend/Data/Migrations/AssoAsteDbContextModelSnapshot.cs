@@ -197,6 +197,13 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                     b.Property<string>("AnnoProcedura")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("AssegnatoA")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime?>("AssegnatoIl")
+                        .HasColumnType("datetime2");
+
                     b.Property<Guid>("ContattoId")
                         .HasColumnType("uniqueidentifier");
 
@@ -280,6 +287,8 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AssegnatoA");
 
                     b.HasIndex("ContattoId");
 

@@ -18,35 +18,19 @@ public static class IncidentEndpoints
         g.MapGet("/stati", async (AssoAsteDbContext db, CancellationToken ct) =>
             Results.Ok(await db.Stati.OrderBy(s => s.Id).Select(s => new { s.Id, s.Codice, s.Nome, s.Finale }).ToListAsync(ct)));
 
-        // Elenco per il Client: filtro per stato e ricerca libera, paginazione lato server.
-        g.MapGet("/", async (int? statoId, string? q, int? page, int? pageSize, AssoAsteDbContext db, CancellationToken ct) =>
-        {
-            var size = Math.Clamp(pageSize ?? 25, 1, 100);
-            var query = db.Incidenti.AsNoTracking().AsQueryable();
-            if (statoId is { } s) query = query.Where(i => i.StatoId == s);
-            if (!string.IsNullOrWhiteSpace(q))
-            {
-                var t = q.Trim();
-                query = query.Where(i => (i.Titolo != null && i.Titolo.Contains(t)) || (i.TicketNumberCrm != null && i.TicketNumberCrm.Contains(t))
-                    || (i.Contatto!.Email != null && i.Contatto.Email.Contains(t)) || (i.Contatto.Cognome != null && i.Contatto.Cognome.Contains(t))
-                    || (i.Contatto.RagioneSociale != null && i.Contatto.RagioneSociale.Contains(t)) || i.Numero.ToString() == t);
-            }
-            var total = await query.CountAsync(ct);
-            var rows = await query.OrderByDescending(i => i.CreatoIl).Skip(((page ?? 1) - 1) * size).Take(size)
-                .Select(i => new
-                {
-                    i.Id, i.Numero, i.TicketNumberCrm, i.Titolo, i.StatoId, Stato = i.Stato!.Nome, i.CreatoIl, i.StatoPagamento, i.Contratto, i.ContattoId,
-                    Contatto = ((i.Contatto!.Cognome ?? "") + " " + (i.Contatto.Nome ?? "")).Trim() + (i.Contatto.RagioneSociale != null ? " " + i.Contatto.RagioneSociale : ""),
-                }).ToListAsync(ct);
-            return Results.Ok(new { total, items = rows.Select(r => new { r.Id, Ticket = r.TicketNumberCrm ?? $"CAS-{r.Numero:D5}", r.Titolo, r.StatoId, r.Stato, r.CreatoIl, Pagamento = r.StatoPagamento.ToString(), Contratto = r.Contratto?.ToString(), r.Contatto, r.ContattoId }) });
-        });
+        // Elenco per il Client: filtri (stato, testo, assegnatario; "me" = utente corrente), ordinamento e paginazione lato server, conteggi per le schede.
+        g.MapGet("/", async (int? statoId, string? q, string? assegnatoA, string? sort, int? page, int? pageSize, ClaimsPrincipal u, AssoAsteDbContext db, CancellationToken ct) =>
+            Results.Ok(await IncidentiElenco.ElencoAsync(db, new FiltroElenco(statoId, q, assegnatoA, sort, page ?? 1, pageSize ?? 25), AssegnazioneService.AccountStaff(u), ct)));
+
+        g.MapGet("/assegnatari", async (AssoAsteDbContext db, CancellationToken ct) => Results.Ok(await IncidentiElenco.AssegnatariAsync(db, ct)));
 
         // Dettaglio con le azioni staff disponibili dallo stato attuale.
-        g.MapGet("/{id:guid}", async (Guid id, AssoAsteDbContext db, CancellationToken ct) =>
+        g.MapGet("/{id:guid}", async (Guid id, AssoAsteDbContext db, AssegnazioneService assegnazione, CancellationToken ct) =>
         {
             var i = await db.Incidenti.AsNoTracking().Include(x => x.Contatto).Include(x => x.Stato).Include(x => x.Righe).FirstOrDefaultAsync(x => x.Id == id, ct);
             if (i is null) return Results.NotFound();
             var azioni = await db.Transizioni.Where(t => t.DaStatoId == i.StatoId && !t.Automatica).Select(t => t.Evento).ToListAsync(ct);
+            var assegnatoNome = i.AssegnatoA is { } a ? AssegnazioneService.NomeMostrato(a, await assegnazione.NomeDi(a, ct)) : null;
             return Results.Ok(new
             {
                 i.Id, Ticket = Richieste.RichiesteContract.TicketNumber(i), i.Titolo, i.Descrizione, i.StatoId, Stato = i.Stato!.Nome, i.CreatoIl,
@@ -56,6 +40,8 @@ public static class IncidentEndpoints
                 Contatto = new { i.Contatto!.Id, i.Contatto.Nome, i.Contatto.Cognome, i.Contatto.RagioneSociale, i.Contatto.Email, i.Contatto.Cellulare, i.Contatto.Pec },
                 Righe = i.Righe.Select(r => new { r.Nome, r.Prezzo, r.AliquotaIva, r.Sconto, r.Quantita }),
                 Azioni = azioni,
+                i.AssegnatoA, AssegnatoNome = assegnatoNome,
+                AssegnatoIl = i.AssegnatoIl is { } il ? DateTime.SpecifyKind(il, DateTimeKind.Utc) : (DateTime?)null,
             });
         });
 
@@ -65,23 +51,37 @@ public static class IncidentEndpoints
                     .Select(a => new { a.Id, a.Tipo, a.Direzione, a.Autore, a.Data, a.Oggetto, a.Corpo, a.Origine }).ToListAsync(ct))
                 : Results.NotFound());
 
-        g.MapPost("/{id:guid}/note", async (Guid id, NotaRequest r, ClaimsPrincipal u, AssoAsteDbContext db, CancellationToken ct) =>
+        // Ogni azione dello staff sulla pratica la assegna a chi agisce (AssegnazioneService.Assegna prima del SaveChanges).
+        g.MapPost("/{id:guid}/note", async (Guid id, NotaRequest r, ClaimsPrincipal u, AssoAsteDbContext db, AssegnazioneService assegnazione, CancellationToken ct) =>
         {
             if (string.IsNullOrWhiteSpace(r.Testo))
                 return Results.ValidationProblem(new Dictionary<string, string[]> { ["testo"] = ["Il testo della nota e' obbligatorio."] });
-            if (!await db.Incidenti.AnyAsync(i => i.Id == id, ct)) return Results.NotFound();
+            var incident = await db.Incidenti.FirstOrDefaultAsync(i => i.Id == id, ct);
+            if (incident is null) return Results.NotFound();
             var nota = new Attivita { IncidentId = id, Tipo = TipoAttivita.Nota, Autore = u.Identity?.Name, Corpo = r.Testo.Trim() };
             db.Attivita.Add(nota);
+            if (AssegnazioneService.AccountStaff(u) is { } account) await assegnazione.Assegna(incident, account, ct);
             await db.SaveChangesAsync(ct);
             return Results.Created($"/incidenti/{id}/timeline", new { nota.Id });
         });
 
         // Evento dello staff (es. LavorazioneIniziata, Completata, Annullata).
         g.MapPost("/{id:guid}/stato", (Guid id, EventoRequest r, ClaimsPrincipal u, IncidentStateService s, CancellationToken ct) =>
-            Esegui(async () => Results.Ok(new { stato = (await s.Applica(id, r.Evento, u.Identity?.Name ?? "staff", manuale: true, ct: ct)).Codice })));
+            Esegui(async () => Results.Ok(new { stato = (await s.Applica(id, r.Evento, u.Identity?.Name ?? "staff", manuale: true, ct: ct, assegnaA: AssegnazioneService.AccountStaff(u))).Codice })));
 
         g.MapPost("/{id:guid}/stato/forza", (Guid id, ForzaRequest r, ClaimsPrincipal u, IncidentStateService s, CancellationToken ct) =>
-            Esegui(async () => Results.Ok(new { stato = (await s.Forza(id, r.StatoId, r.Motivo, u.Identity?.Name ?? "staff", ct)).Codice })));
+            Esegui(async () => Results.Ok(new { stato = (await s.Forza(id, r.StatoId, r.Motivo, u.Identity?.Name ?? "staff", ct, assegnaA: AssegnazioneService.AccountStaff(u))).Codice })));
+
+        // "Prendo in carico": assegna la pratica a chi la chiede, senza altre azioni. Idempotente se è già sua.
+        g.MapPost("/{id:guid}/presa-in-carico", async (Guid id, ClaimsPrincipal u, AssoAsteDbContext db, AssegnazioneService assegnazione, CancellationToken ct) =>
+        {
+            if (AssegnazioneService.AccountStaff(u) is not { } account) return Results.StatusCode(StatusCodes.Status403Forbidden);
+            var incident = await db.Incidenti.FirstOrDefaultAsync(i => i.Id == id, ct);
+            if (incident is null) return Results.NotFound();
+            await assegnazione.Assegna(incident, account, ct);
+            await db.SaveChangesAsync(ct);
+            return Results.Ok(new { assegnatoA = incident.AssegnatoA, assegnatoNome = AssegnazioneService.NomeMostrato(account, await assegnazione.NomeDi(account, ct)) });
+        });
     }
 
     static async Task<IResult> Esegui(Func<Task<IResult>> azione)
