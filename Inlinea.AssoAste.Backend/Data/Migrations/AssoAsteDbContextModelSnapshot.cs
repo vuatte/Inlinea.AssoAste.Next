@@ -1237,6 +1237,172 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                     b.ToTable("UtenteRuolo", "accessi");
                 });
 
+            modelBuilder.Entity("Inlinea.AssoAste.Backend.Features.AccountSito.AnagraficaPwdLegacy", b =>
+                {
+                    b.Property<int>("IdAnagrafica")
+                        .HasColumnType("int")
+                        .HasColumnName("idAnagrafica");
+
+                    b.Property<DateTime?>("DataUltimoCambioPassword")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("dataUltimoCambioPassword");
+
+                    b.Property<byte[]>("Password")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varbinary(64)")
+                        .HasColumnName("password");
+
+                    b.HasKey("IdAnagrafica");
+
+                    b.ToTable("Anagrafica_pwd", "dbo", t =>
+                        {
+                            t.ExcludeFromMigrations();
+                        });
+                });
+
+            modelBuilder.Entity("Inlinea.AssoAste.Backend.Features.AccountSito.CredenzialeSito", b =>
+                {
+                    b.Property<int>("AnagraficaId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("AggiornatoIl")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("BloccatoFino")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("CambioLegacyIl")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Hash")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("Stamp")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("TentativiFalliti")
+                        .HasColumnType("int");
+
+                    b.HasKey("AnagraficaId");
+
+                    b.ToTable("CredenzialeSito", "crm");
+                });
+
+            modelBuilder.Entity("Inlinea.AssoAste.Backend.Features.AccountSito.TipoConsensoLegacy", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Descrizione")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(1000)")
+                        .HasColumnName("descrizione");
+
+                    b.Property<int>("IdVersione")
+                        .HasColumnType("int")
+                        .HasColumnName("idVersione");
+
+                    b.Property<bool>("Newsletter")
+                        .HasColumnType("bit")
+                        .HasColumnName("newsletter");
+
+                    b.Property<bool>("Obbligatorio")
+                        .HasColumnType("bit")
+                        .HasColumnName("obbligatorio");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TipoConsenso", "dbo", t =>
+                        {
+                            t.ExcludeFromMigrations();
+                        });
+                });
+
+            modelBuilder.Entity("Inlinea.AssoAste.Backend.Features.AccountSito.TokenAccesso", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("AnagraficaId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatoIl")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte[]>("HashToken")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varbinary(32)");
+
+                    b.Property<DateTime>("ScadeIl")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Scopo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime?>("UsatoIl")
+                        .IsConcurrencyToken()
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HashToken")
+                        .IsUnique();
+
+                    b.HasIndex("AnagraficaId", "Scopo");
+
+                    b.ToTable("TokenAccesso", "crm");
+                });
+
+            modelBuilder.Entity("Inlinea.AssoAste.Backend.Features.AccountSito.UserPrivacyLegacy", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Attivo")
+                        .HasColumnType("bit")
+                        .HasColumnName("attivo");
+
+                    b.Property<DateTime>("DataFine")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("dataFine");
+
+                    b.Property<DateTime>("DataInizio")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("dataInizio");
+
+                    b.Property<Guid>("IdAnagrafica")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("idAnagrafica");
+
+                    b.Property<int>("IdConsenso")
+                        .HasColumnType("int")
+                        .HasColumnName("idConsenso");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("UserPrivacy", "dbo", t =>
+                        {
+                            t.ExcludeFromMigrations();
+                        });
+                });
+
             modelBuilder.Entity("Inlinea.AssoAste.Backend.Features.RicercheSalvate.AnagraficaLegacy", b =>
                 {
                     b.Property<int>("Id")
@@ -1249,25 +1415,44 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("CodiceFiscale")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
 
                     b.Property<string>("Cognome")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<Guid?>("ContactId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime?>("DataCreazione")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("DataUltimoAggiornamento")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Email")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(100)");
 
                     b.Property<Guid?>("GlobalId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<byte?>("IdTipoUtente")
+                        .HasColumnType("tinyint");
+
                     b.Property<string>("Nome")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(100)");
 
                     b.Property<string>("Username")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(50)");
 
                     b.HasKey("Id");
 

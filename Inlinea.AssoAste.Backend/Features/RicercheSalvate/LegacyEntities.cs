@@ -1,17 +1,14 @@
 namespace Inlinea.AssoAste.Backend.Features.RicercheSalvate;
 
-// Tabelle del vecchio sito (schema dbo), SOLA LETTURA: usare solo con AsNoTracking, mai Add/Update/Remove/SaveChanges.
-// Escluse dalle migration (ExcludeFromMigrations): le possiede ancora il vecchio sito.
+// Tabelle del vecchio sito (schema dbo), escluse dalle migration (ExcludeFromMigrations): le possiede ancora il vecchio sito.
+// AnagraficaLegacy e' SCRIVIBILE dal Backend solo tramite AccountSitoService (account del sito); gli altri usi
+// (Clienti, RicercheSalvate) restano di sola lettura con AsNoTracking. RicercaSalvataLegacy resta SOLA LETTURA.
 //
-// Colonne: NON VERIFICATO sul DB di sviluppo (SQL Server locale non raggiungibile il 2026-11-12);
-// nomi e tipi ricavati da Inlinea.AssoAste.BL (Anagrafica, RicercaSalvata), dai mapper e dalle query di
-// Inlinea.AssoAste.DAL. Da riverificare con INFORMATION_SCHEMA.COLUMNS prima del primo uso reale.
+// Schema di dbo.Anagrafica verificato sul DB reale (collation Latin1_General_CI_AS, varchar non Unicode).
+// RicercaSalvataLegacy: colonne NON VERIFICATE (da BL/DAL), mappate solo quelle che un endpoint restituisce o filtra.
+// Le proprieta' restano nullable (il vecchio mapper tollerava i NULL); il mapping non impone IsRequired (i test InMemory e le letture tollerano righe parziali).
 //
-// Mappate SOLO le colonne che un endpoint restituisce o filtra (le altre, es. IdTipoUtente, ContactId,
-// DataUltimoAggiornamento, dataUltimaNotificaMail, non servono). Tutte nullable salvo la PK: il vecchio mapper
-// tollerava i NULL (GetValueOrDefault) e un solo NULL farebbe fallire l'intera pagina.
-//
-// dbo.Anagrafica (PK Id, NON VERIFICATO): Id int, Nome string, Cognome string, CodiceFiscale string(16), Email string(100),
+// dbo.Anagrafica (PK Id): Id int, Nome string, Cognome string, CodiceFiscale string(16), Email string(100),
 //   Username string(50), Attivo bit (unico flag di stato: non c'e' flag di cancellazione), GlobalId uniqueidentifier null,
 //   DataCreazione datetime.
 // dbo.AnagraficaRicercaSalvata (NON VERIFICATO): la PK si chiama idRicerca (non idRicercaSalvata: vedi
@@ -29,6 +26,9 @@ public class AnagraficaLegacy
     public bool? Attivo { get; set; }
     public Guid? GlobalId { get; set; }
     public DateTime? DataCreazione { get; set; }
+    public Guid? ContactId { get; set; }
+    public byte? IdTipoUtente { get; set; }
+    public DateTime? DataUltimoAggiornamento { get; set; }
 }
 
 public class RicercaSalvataLegacy

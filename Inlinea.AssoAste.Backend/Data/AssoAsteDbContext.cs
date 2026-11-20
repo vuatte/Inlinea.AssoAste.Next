@@ -1,4 +1,5 @@
 using Inlinea.AssoAste.Backend.Features.Accessi;
+using Inlinea.AssoAste.Backend.Features.AccountSito;
 using Inlinea.AssoAste.Backend.Features.RicercheSalvate;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
@@ -29,8 +30,13 @@ public class AssoAsteDbContext(DbContextOptions<AssoAsteDbContext> options) : Db
     public DbSet<UtenteApp> UtentiApp => Set<UtenteApp>();
     public DbSet<UtenteRuolo> UtentiRuoli => Set<UtenteRuolo>();
 
-    // Tabelle legacy dbo: sola lettura, solo AsNoTracking (vedi LegacyEntities.cs).
+    // Tabelle legacy dbo (vedi LegacyEntities.cs): sola lettura con AsNoTracking, salvo le scritture di AccountSitoService.
     public DbSet<AnagraficaLegacy> AnagraficheLegacy => Set<AnagraficaLegacy>();
+    public DbSet<AnagraficaPwdLegacy> PasswordLegacy => Set<AnagraficaPwdLegacy>();
+    public DbSet<UserPrivacyLegacy> ConsensiUtente => Set<UserPrivacyLegacy>();
+    public DbSet<TipoConsensoLegacy> TipiConsenso => Set<TipoConsensoLegacy>();
+    public DbSet<CredenzialeSito> CredenzialiSito => Set<CredenzialeSito>();
+    public DbSet<TokenAccesso> TokenAccesso => Set<TokenAccesso>();
     public DbSet<RicercaSalvataLegacy> RicercheLegacy => Set<RicercaSalvataLegacy>();
 
     protected override void OnModelCreating(ModelBuilder b)
@@ -234,6 +240,62 @@ public class AssoAsteDbContext(DbContextOptions<AssoAsteDbContext> options) : Db
         {
             e.ToTable("Anagrafica", "dbo", t => t.ExcludeFromMigrations());
             e.HasKey(x => x.Id);
+            e.Property(x => x.Nome).HasMaxLength(100).IsUnicode(false);
+            e.Property(x => x.Cognome).HasMaxLength(100).IsUnicode(false);
+            e.Property(x => x.CodiceFiscale).HasMaxLength(16).IsUnicode(false);
+            e.Property(x => x.Email).HasMaxLength(100).IsUnicode(false);
+            e.Property(x => x.Username).HasMaxLength(50).IsUnicode(false);
+        });
+
+        b.Entity<AnagraficaPwdLegacy>(e =>
+        {
+            e.ToTable("Anagrafica_pwd", "dbo", t => t.ExcludeFromMigrations());
+            e.HasKey(x => x.IdAnagrafica);
+            e.Property(x => x.IdAnagrafica).HasColumnName("idAnagrafica").ValueGeneratedNever();
+            e.Property(x => x.Password).HasColumnName("password").HasMaxLength(64);
+            e.Property(x => x.DataUltimoCambioPassword).HasColumnName("dataUltimoCambioPassword");
+        });
+
+        // id di UserPrivacy e TipoConsenso: si assumono IDENTITY (spInsertUserPrivacy restituisce l'id generato), quindi ValueGeneratedOnAdd.
+        b.Entity<UserPrivacyLegacy>(e =>
+        {
+            e.ToTable("UserPrivacy", "dbo", t => t.ExcludeFromMigrations());
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.IdAnagrafica).HasColumnName("idAnagrafica");
+            e.Property(x => x.IdConsenso).HasColumnName("idConsenso");
+            e.Property(x => x.Attivo).HasColumnName("attivo");
+            e.Property(x => x.DataInizio).HasColumnName("dataInizio");
+            e.Property(x => x.DataFine).HasColumnName("dataFine");
+        });
+
+        b.Entity<TipoConsensoLegacy>(e =>
+        {
+            e.ToTable("TipoConsenso", "dbo", t => t.ExcludeFromMigrations());
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.Descrizione).HasColumnName("descrizione").HasMaxLength(1000).IsUnicode(false);
+            e.Property(x => x.IdVersione).HasColumnName("idVersione");
+            e.Property(x => x.Obbligatorio).HasColumnName("obbligatorio");
+            e.Property(x => x.Newsletter).HasColumnName("newsletter");
+        });
+
+        b.Entity<CredenzialeSito>(e =>
+        {
+            e.ToTable("CredenzialeSito");
+            e.HasKey(x => x.AnagraficaId);
+            e.Property(x => x.AnagraficaId).ValueGeneratedNever();
+            e.Property(x => x.Hash).HasMaxLength(200);
+        });
+
+        b.Entity<TokenAccesso>(e =>
+        {
+            e.ToTable("TokenAccesso");
+            e.Property(x => x.Scopo).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.HashToken).HasMaxLength(32); // SHA-256
+            e.Property(x => x.UsatoIl).IsConcurrencyToken(); // monouso anche sotto concorrenza
+            e.HasIndex(x => x.HashToken).IsUnique();
+            e.HasIndex(x => new { x.AnagraficaId, x.Scopo });
         });
 
         b.Entity<RicercaSalvataLegacy>(e =>
