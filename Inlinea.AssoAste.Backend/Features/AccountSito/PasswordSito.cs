@@ -42,6 +42,18 @@ public class PasswordSito(AssoAsteDbContext db, TimeProvider clock)
 
     public static byte[] HashLegacy(string password) => SHA512.HashData(Cp1252.GetBytes(password));
 
+    static readonly string HashFittizio = Hasher.HashPassword(new AnagraficaLegacy(), "fittizia");
+
+    /// <summary>Contatore per i test: quante verifiche fittizie sono state eseguite.</summary>
+    public int ProveFittizie { get; private set; }
+
+    /// <summary>Un PBKDF2 di confronto, risultato scartato: pareggia i tempi dei rami "utente inesistente" e "esistente" (anti enumerazione).</summary>
+    public void ProvaFittizia(string? password)
+    {
+        Hasher.VerifyHashedPassword(new AnagraficaLegacy(), HashFittizio, password ?? "");
+        ProveFittizie++;
+    }
+
     public async Task<EsitoPassword> Verifica(AnagraficaLegacy u, string password, CancellationToken ct)
     {
         if (u.Attivo != true) return EsitoPassword.NonAttivo;

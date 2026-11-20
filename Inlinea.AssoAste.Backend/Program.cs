@@ -65,8 +65,11 @@ builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.Email.GestioneModel
 builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.Contratto.ContrattoService>();
 builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.AccountSito.PasswordSito>();
 builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.AccountSito.TokenAccessoService>();
-builder.Services.Configure<Inlinea.AssoAste.Backend.Features.AccountSito.AccountSitoOptions>(builder.Configuration.GetSection("Sito"));
+builder.Services.AddOptions<Inlinea.AssoAste.Backend.Features.AccountSito.AccountSitoOptions>().Bind(builder.Configuration.GetSection("Sito"))
+    .Validate(o => Inlinea.AssoAste.Backend.Features.AccountSito.AccountSitoOptions.UrlValido(o.UrlBase), "Sito:UrlBase deve essere un URL https assoluto.").ValidateOnStart();
 builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.AccountSito.AccountSitoService>();
+builder.Services.AddSingleton<Inlinea.AssoAste.Backend.Features.AccountSito.CodaEmailAccesso>();
+builder.Services.AddHostedService<Inlinea.AssoAste.Backend.Features.AccountSito.EmailAccessoWorker>();
 // Firma i token dei link di firma simulata (chiavi nel profilo utente / del pool IIS).
 builder.Services.AddDataProtection();
 // Gli enum dell'API staff (es. tipo di attivita') escono come stringhe; i DTO di compatibilita' col CRM usano int e non cambiano.
@@ -103,6 +106,7 @@ Inlinea.AssoAste.Backend.Features.Email.ModelliEmailEndpoints.Map(app);
 Inlinea.AssoAste.Backend.Features.Prodotti.ProdottiEndpoints.Map(app);
 Inlinea.AssoAste.Backend.Features.Acquisto.AcquistoEndpoints.Map(app);
 Inlinea.AssoAste.Backend.Features.Contratto.ContrattoEndpoints.Map(app);
+Inlinea.AssoAste.Backend.Features.AccountSito.AccountSitoEndpoints.Map(app);
 app.MapGet("/health",() => Results.Ok(new { status = "ok" })).AllowAnonymous();
 
 // Avviso se nessuno puo' amministrare gli accessi (ne' Admin in DB ne' Auth:BootstrapAdmins).

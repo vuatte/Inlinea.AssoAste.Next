@@ -4,4 +4,8 @@ namespace Inlinea.AssoAste.Backend.Features.AccountSito;
 public class AccountSitoOptions
 {
     public string UrlBase { get; set; } = "";
+
+    public static bool UrlValido(string? u) => Uri.TryCreate(u, UriKind.Absolute, out var x) && x.Scheme == Uri.UriSchemeHttps;
+
+    public string Link(string percorso, string token) => $"{UrlBase.TrimEnd('/')}/Account/{percorso}?token={token}";
 }

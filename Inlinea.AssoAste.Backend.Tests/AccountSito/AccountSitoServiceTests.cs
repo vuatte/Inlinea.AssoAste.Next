@@ -43,6 +43,11 @@ public sealed class AccountSitoServiceTests : IDisposable
     readonly Orologio _clock = new();
     AssoAsteDbContext _db = null!;
     AccountSitoService _svc = null!;
+    EmailService _email = null!;
+    PasswordSito _pwd = null!;
+    TokenAccessoService _tok = null!;
+    readonly CodaEmailAccesso _coda = new();
+    readonly AccountSitoOptions _opz = new() { UrlBase = "https://sito.test/" };
 
     async Task Setup(string? ccn = null)
     {
@@ -52,10 +57,17 @@ public sealed class AccountSitoServiceTests : IDisposable
             new TipoConsensoLegacy { Id = 1, Descrizione = "Privacy", Obbligatorio = true },
             new TipoConsensoLegacy { Id = 2, Descrizione = "Newsletter", Newsletter = true });
         await _db.SaveChangesAsync();
-        var email = new EmailService(_db, _trasporto, new FileSystemAllegatoStorage(_radice),
+        _email = new EmailService(_db, _trasporto, new FileSystemAllegatoStorage(_radice),
             Options.Create(new EmailOptions { Test = new TestOptions { Attivo = false }, CcnGenerale = ccn }), new Ambiente());
-        _svc = new AccountSitoService(_db, new PasswordSito(_db, _clock), new TokenAccessoService(_db, _clock), email,
-            Options.Create(new AccountSitoOptions { UrlBase = "https://sito.test/" }), _clock);
+        _tok = new TokenAccessoService(_db, _clock);
+        _pwd = new PasswordSito(_db, _clock);
+        _svc = new AccountSitoService(_db, _pwd, _tok, _coda, _clock);
+    }
+
+    // Elabora la coda come farebbe il worker in background.
+    async Task Svolgi()
+    {
+        while (_coda.Lettore.TryRead(out var r)) await EmailAccessoWorker.Elabora(r, _db, _tok, _email, _opz, _clock, default);
     }
 
     async Task<AnagraficaLegacy> Utente(string email = "mario@example.com", bool attivo = true, string password = Pwd)
@@ -99,7 +111,7 @@ public sealed class AccountSitoServiceTests : IDisposable
     public async Task MagicLink_UtenteInesistente_NessunaEmailNessunErrore()
     {
         await Setup();
-        await _svc.RichiediMagicLink("nessuno@example.com", default);
+        await _svc.RichiediMagicLink("nessuno@example.com", default); await Svolgi();
         Assert.Empty(_trasporto.Inviati);
     }
 
@@ -108,7 +120,7 @@ public sealed class AccountSitoServiceTests : IDisposable
     {
         await Setup();
         await Utente();
-        await _svc.RichiediMagicLink("Mario@example.com", default);
+        await _svc.RichiediMagicLink("Mario@example.com", default); await Svolgi();
         var m = Assert.Single(_trasporto.Inviati).Email;
         Assert.Equal(["mario@example.com"], m.A);
         Assert.Matches(@"https://sito\.test/Account/Accedi\?token=[A-Za-z0-9_-]{40,}", m.Html);
@@ -119,10 +131,10 @@ public sealed class AccountSitoServiceTests : IDisposable
     {
         await Setup();
         await Utente();
-        for (var i = 0; i < 4; i++) await _svc.RichiediMagicLink("mario@example.com", default);
+        for (var i = 0; i < 4; i++) { await _svc.RichiediMagicLink("mario@example.com", default); await Svolgi(); }
         Assert.Equal(3, _trasporto.Inviati.Count);
         _clock.Ora = _clock.Ora.AddMinutes(16);
-        await _svc.RichiediMagicLink("mario@example.com", default);
+        await _svc.RichiediMagicLink("mario@example.com", default); await Svolgi();
         Assert.Equal(4, _trasporto.Inviati.Count);
     }
 
@@ -131,7 +143,7 @@ public sealed class AccountSitoServiceTests : IDisposable
     {
         await Setup();
         var u = await Utente(attivo: false);
-        await _svc.RichiediMagicLink("mario@example.com", default);
+        await _svc.RichiediMagicLink("mario@example.com", default); await Svolgi();
         var r = await _svc.ConsumaToken(TokenInviato(), ScopoToken.MagicLink, null, default);
         Assert.Equal(u.Id, r!.Id);
         Assert.True((await _db.AnagraficheLegacy.AsNoTracking().SingleAsync()).Attivo);
@@ -143,7 +155,7 @@ public sealed class AccountSitoServiceTests : IDisposable
     {
         await Setup();
         await Utente(attivo: false);
-        await _svc.RichiediReset("mario@example.com", default);
+        await _svc.RichiediReset("mario@example.com", default); await Svolgi();
         Assert.Contains("/Account/ResetPassword?token=", _trasporto.Inviati[0].Email.Html);
         await _svc.ConsumaToken(TokenInviato(), ScopoToken.Reset, "NuovaPassword99", default);
         Assert.NotNull(await _svc.Login("mario@example.com", "NuovaPassword99", default));
@@ -153,7 +165,7 @@ public sealed class AccountSitoServiceTests : IDisposable
     public async Task Registra_EmailNuova_AnagraficaNonAttivaContattoCollegatoConsensiEmailAttivazione()
     {
         await Setup();
-        await _svc.Registra(Dati("  Nuovo@Example.com "), default);
+        await _svc.Registra(Dati("  Nuovo@Example.com "), default); await Svolgi();
         var a = await _db.AnagraficheLegacy.SingleAsync();
         Assert.False(a.Attivo);
         Assert.Equal("nuovo@example.com", a.Username);
@@ -179,7 +191,7 @@ public sealed class AccountSitoServiceTests : IDisposable
     {
         await Setup();
         await Utente("mario@example.com");
-        await _svc.Registra(Dati("Mario@example.com"), default);
+        await _svc.Registra(Dati("Mario@example.com"), default); await Svolgi();
         Assert.Single(await _db.AnagraficheLegacy.ToListAsync());
         Assert.Equal("Hai già un account AssoAste", Assert.Single(_trasporto.Inviati).Email.Oggetto);
         Assert.Empty(_db.ConsensiUtente); // dati dell'utente esistente intatti
@@ -209,7 +221,7 @@ public sealed class AccountSitoServiceTests : IDisposable
         var esistente = new Contatto { Email = "Nuovo@example.com", Nome = "Luca" };
         _db.Contatti.Add(esistente);
         await _db.SaveChangesAsync();
-        await _svc.Registra(Dati(), default);
+        await _svc.Registra(Dati(), default); await Svolgi();
         var c = await _db.Contatti.SingleAsync();
         var a = await _db.AnagraficheLegacy.SingleAsync();
         Assert.Equal(esistente.Id, a.ContactId);
@@ -221,7 +233,7 @@ public sealed class AccountSitoServiceTests : IDisposable
     {
         await Setup();
         await Utente();
-        await _svc.RichiediReset("mario@example.com", default);
+        await _svc.RichiediReset("mario@example.com", default); await Svolgi();
         var t = TokenInviato();
         await Assert.ThrowsAsync<AccountNonValidoException>(() => _svc.ConsumaToken(t, ScopoToken.Reset, "corta", default));
         Assert.NotNull(await _svc.ConsumaToken(t, ScopoToken.Reset, "NuovaPassword99", default));
@@ -233,8 +245,8 @@ public sealed class AccountSitoServiceTests : IDisposable
         await Setup();
         await Utente();
         var prima = (await _svc.Login("mario@example.com", Pwd, default))!.Stamp;
-        await _svc.RichiediMagicLink("mario@example.com", default);
-        await _svc.RichiediReset("mario@example.com", default);
+        await _svc.RichiediMagicLink("mario@example.com", default); await Svolgi();
+        await _svc.RichiediReset("mario@example.com", default); await Svolgi();
         var r = await _svc.ConsumaToken(TokenInviato(), ScopoToken.Reset, "NuovaPassword99", default);
         Assert.NotEqual(prima, r!.Stamp);
         Assert.Null(await _svc.ConsumaToken(TokenInviato(0), ScopoToken.MagicLink, null, default));
@@ -244,7 +256,7 @@ public sealed class AccountSitoServiceTests : IDisposable
     public async Task AggiornaProfilo_AggiornaAnagraficaContattoEConsensi()
     {
         await Setup();
-        await _svc.Registra(Dati(), default);
+        await _svc.Registra(Dati(), default); await Svolgi();
         var id = (await _db.AnagraficheLegacy.SingleAsync()).Id;
         await _svc.AggiornaProfilo(id, new DatiProfilo("Gigi", "Verdi", "444", "VRDGGI80A01H501Z", new Dictionary<int, bool> { [2] = true }), default);
         var p = (await _svc.Profilo(id, default))!;
@@ -269,7 +281,144 @@ public sealed class AccountSitoServiceTests : IDisposable
     {
         await Setup(ccn: "ccn@x.it");
         await Utente();
-        await _svc.RichiediMagicLink("mario@example.com", default);
+        await _svc.RichiediMagicLink("mario@example.com", default); await Svolgi();
         Assert.Empty(Assert.Single(_trasporto.Inviati).Email.Ccn);
+    }
+
+    [Fact]
+    public async Task EmailDuplicata_SiUsaLaRigaAttiva_LaNonAttivaRestaTale()
+    {
+        await Setup();
+        var inattiva = await Utente(attivo: false);
+        var attiva = await Utente();
+        Assert.Equal(attiva.Id, (await _svc.Login("mario@example.com", Pwd, default))!.Id);
+        await _svc.RichiediMagicLink("mario@example.com", default); await Svolgi();
+        Assert.Equal(attiva.Id, (await _svc.ConsumaToken(TokenInviato(), ScopoToken.MagicLink, null, default))!.Id);
+        Assert.False((await _db.AnagraficheLegacy.AsNoTracking().SingleAsync(a => a.Id == inattiva.Id)).Attivo);
+    }
+
+    [Fact]
+    public async Task Richieste_UtenteEsistenteEInesistente_NonInvianoNeScrivonoInModoSincrono()
+    {
+        await Setup();
+        await Utente();
+        foreach (var e in new[] { "mario@example.com", "nessuno@example.com" })
+        {
+            await _svc.RichiediMagicLink(e, default);
+            await _svc.RichiediReset(e, default);
+        }
+        await _svc.Registra(Dati("mario@example.com"), default);
+        Assert.Empty(_trasporto.Inviati);
+        Assert.Empty(_db.TokenAccesso);
+        Assert.Single(_db.AnagraficheLegacy);
+        Assert.Equal(5, _coda.Lettore.Count);
+    }
+
+    [Fact]
+    public async Task Worker_ElaboraLaCoda_EmetteTokenEInvia()
+    {
+        await Setup();
+        await Utente();
+        await _svc.RichiediReset("mario@example.com", default);
+        Assert.Empty(_trasporto.Inviati);
+        await Svolgi();
+        Assert.Single(_db.TokenAccesso);
+        Assert.Contains("https://sito.test/Account/ResetPassword?token=", Assert.Single(_trasporto.Inviati).Email.Html);
+    }
+
+    [Fact]
+    public async Task Registra_EmailEsistente_LinkDiAccessoConUrlBase()
+    {
+        await Setup();
+        await Utente();
+        await _svc.Registra(Dati("mario@example.com"), default); await Svolgi();
+        Assert.Contains("https://sito.test/Account/Accedi?token=", Assert.Single(_trasporto.Inviati).Email.Html);
+    }
+
+    [Theory]
+    [InlineData("nome")] [InlineData("cognome")] [InlineData("cf")] [InlineData("tel")]
+    public async Task Lunghezze_OltreIlLimite_Lanciano(string campo)
+    {
+        await Setup();
+        var lungo = new string('x', 101);
+        var d = campo switch
+        {
+            "nome" => Dati() with { Nome = lungo },
+            "cognome" => Dati() with { Cognome = lungo },
+            "cf" => Dati() with { CodiceFiscale = new string('A', 17) },
+            _ => Dati() with { Telefono = new string('1', 51) },
+        };
+        await Assert.ThrowsAsync<AccountNonValidoException>(() => _svc.Registra(d, default));
+        await _svc.Registra(Dati(), default);
+        var id = (await _db.AnagraficheLegacy.SingleAsync()).Id;
+        var p = new DatiProfilo("Gigi", "Verdi", "444", "VRDGGI80A01H501Z", new Dictionary<int, bool>());
+        p = campo switch { "nome" => p with { Nome = lungo }, "cognome" => p with { Cognome = lungo }, "cf" => p with { CodiceFiscale = new string('A', 17) }, _ => p with { Telefono = new string('1', 51) } };
+        await Assert.ThrowsAsync<AccountNonValidoException>(() => _svc.AggiornaProfilo(id, p, default));
+    }
+
+    [Fact]
+    public async Task AggiornaProfilo_SenzaContactId_CollegaIlContattoEsistente()
+    {
+        await Setup();
+        var u = await Utente();
+        var c = new Contatto { Email = "MARIO@example.com" };
+        _db.Contatti.Add(c);
+        await _db.SaveChangesAsync();
+        await _svc.AggiornaProfilo(u.Id, new DatiProfilo("Mario", "Rossi", "1", null, new Dictionary<int, bool> { [1] = true }), default);
+        Assert.Equal(c.Id, (await _db.AnagraficheLegacy.AsNoTracking().SingleAsync()).ContactId);
+        Assert.Single(_db.Contatti);
+        Assert.Equal(u.GlobalId, (await _db.Contatti.AsNoTracking().SingleAsync()).AnagraficaGlobalId);
+    }
+
+    [Fact]
+    public async Task Contatto_GiaCollegatoAdAltraAnagrafica_NonSiRubaECreaNuovo()
+    {
+        await Setup();
+        var altro = Guid.NewGuid();
+        _db.Contatti.Add(new Contatto { Email = "nuovo@example.com", AnagraficaGlobalId = altro });
+        await _db.SaveChangesAsync();
+        await _svc.Registra(Dati(), default);
+        Assert.Equal(2, await _db.Contatti.CountAsync());
+        Assert.Contains(await _db.Contatti.ToListAsync(), c => c.AnagraficaGlobalId == altro);
+    }
+
+    [Fact]
+    public async Task Profilo_NonCreaRigheSegnaposto()
+    {
+        await Setup();
+        var u = await Utente();
+        Assert.NotNull(await _svc.Profilo(u.Id, default));
+        Assert.Empty(_db.CredenzialiSito);
+    }
+
+    [Fact]
+    public async Task Login_UtenteInesistente_EseguePbkdf2Fittizio_UtenteEsistenteNo()
+    {
+        await Setup();
+        await Utente();
+        await _svc.Login("mario@example.com", "Sbagliata123", default);
+        Assert.Equal(0, _pwd.ProveFittizie);
+        Assert.Null(await _svc.Login("nessuno@example.com", Pwd, default));
+        Assert.Equal(1, _pwd.ProveFittizie);
+    }
+
+    [Fact]
+    public async Task Registra_EmailEsistente_EseguePbkdf2Fittizio_NuovaNo()
+    {
+        await Setup();
+        await Utente();
+        await _svc.Registra(Dati(), default);
+        Assert.Equal(0, _pwd.ProveFittizie);
+        await _svc.Registra(Dati("mario@example.com"), default);
+        Assert.Equal(1, _pwd.ProveFittizie);
+    }
+
+    [Fact]
+    public async Task Login_UtenteNonAttivo_EseguePbkdf2Fittizio()
+    {
+        await Setup();
+        await Utente(attivo: false);
+        Assert.Null(await _svc.Login("mario@example.com", Pwd, default));
+        Assert.Equal(1, _pwd.ProveFittizie);
     }
 }

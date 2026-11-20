@@ -1,9 +1,6 @@
 using Inlinea.AssoAste.Backend.Data;
-using Inlinea.AssoAste.Backend.Features.Email;
 using Inlinea.AssoAste.Backend.Features.RicercheSalvate;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
-using Serilog;
 
 namespace Inlinea.AssoAste.Backend.Features.AccountSito;
 
@@ -20,21 +17,26 @@ public class AccountNonValidoException(string message) : Exception(message);
 /// Utenti del sito. Il vecchio sito e' ancora in produzione sullo stesso DB: le righe dbo hanno lo stesso formato del legacy
 /// (Username = Email normalizzata, date in ora locale come GETDATE(), consensi delete+insert su GlobalId, DataFine 9999-12-31).
 /// </summary>
-public class AccountSitoService(AssoAsteDbContext db, PasswordSito password, TokenAccessoService token, EmailService email,
-    IOptions<AccountSitoOptions> opzioni, TimeProvider clock)
+public class AccountSitoService(AssoAsteDbContext db, PasswordSito password, TokenAccessoService token, CodaEmailAccesso coda, TimeProvider clock)
 {
     const int MaxEmail = 50; // dbo.Anagrafica.Username varchar(50)
-    const int MaxInvii = 3;
-    static readonly TimeSpan FinestraInvii = TimeSpan.FromMinutes(15);
+    const int MaxNome = 100, MaxCognome = 100, MaxCodiceFiscale = 16, MaxTelefono = 50; // Contatto.Cellulare non ha limite nel mapping: tetto di buon senso
     static readonly DateTime FineConsenso = new(9999, 12, 31);
 
     static string Normalizza(string? e) => (e ?? "").Trim().ToLowerInvariant();
     DateTime Locale => clock.GetLocalNow().DateTime;
 
-    Task<AnagraficaLegacy?> Trova(string emailNorm, CancellationToken ct) =>
-        db.AnagraficheLegacy.FirstOrDefaultAsync(a => a.Username!.ToLower() == emailNorm || a.Email!.ToLower() == emailNorm, ct);
+    /// <summary>Con email duplicate (il legacy non ha vincoli di unicita'): prima la riga attiva, poi Username = email, poi Id piu' basso.</summary>
+    public static Task<AnagraficaLegacy?> Trova(AssoAsteDbContext db, string emailNorm, CancellationToken ct) =>
+        db.AnagraficheLegacy.Where(a => a.Username!.ToLower() == emailNorm || a.Email!.ToLower() == emailNorm)
+            .OrderByDescending(a => a.Attivo == true).ThenByDescending(a => a.Username!.ToLower() == emailNorm).ThenBy(a => a.Id)
+            .FirstOrDefaultAsync(ct);
 
-    static string Indirizzo(AnagraficaLegacy u) => u.Email ?? u.Username ?? "";
+    public static string Indirizzo(AnagraficaLegacy u) => u.Email ?? u.Username ?? "";
+
+    // Sola lettura: senza credenziale lo stamp e' Guid.Empty (il primo Imposta/conversione lo cambia: la sessione cade una volta).
+    async Task<Guid> StampLettura(int id, CancellationToken ct) =>
+        await db.CredenzialiSito.Where(x => x.AnagraficaId == id).Select(x => (Guid?)x.Stamp).FirstOrDefaultAsync(ct) ?? Guid.Empty;
 
     async Task<Guid> Stamp(int id, CancellationToken ct)
     {
@@ -49,48 +51,29 @@ public class AccountSitoService(AssoAsteDbContext db, PasswordSito password, Tok
 
     async Task<UtenteSito> Utente(AnagraficaLegacy u, CancellationToken ct) => new(u.Id, u.Nome, u.Cognome, Indirizzo(u), await Stamp(u.Id, ct));
 
-    string Link(string percorso, string t)
-    {
-        var baseUrl = opzioni.Value.UrlBase.TrimEnd('/');
-        if (baseUrl.Length == 0) throw new InvalidOperationException("Sito:UrlBase non configurato.");
-        return $"{baseUrl}/Account/{percorso}?token={t}";
-    }
-
-    Task Invia(string codice, string destinatario, string chiaveLink, string link, CancellationToken ct) =>
-        email.Invia(codice, new ContestoEmail(
-            new Dictionary<string, string?> { ["Utente.Email"] = destinatario, [chiaveLink] = link },
-            new Dictionary<string, IReadOnlyList<RigaElenco>>()), ct);
-
-    // Limite di invii per indirizzo; false = limite raggiunto (silenzioso verso il chiamante).
-    async Task<bool> PuoInviare(AnagraficaLegacy u, CancellationToken ct) =>
-        await token.EmessiDal(u.Id, clock.GetUtcNow().UtcDateTime - FinestraInvii, ct) < MaxInvii;
-
-    // Risposte identiche se l'utente esiste o no: un errore di invio viene solo loggato (mai token o link nel log).
-    async Task InviaSenzaRivelare(AnagraficaLegacy u, ScopoToken scopo, string codice, string percorso, string chiave, CancellationToken ct)
-    {
-        if (!await PuoInviare(u, ct)) return;
-        var t = await token.Emetti(u.Id, scopo, ct);
-        try { await Invia(codice, Indirizzo(u), chiave, Link(percorso, t), ct); }
-        catch (Exception ex) when (ex is not OperationCanceledException) { Log.Error(ex, "Invio email {Codice} non riuscito", codice); }
-    }
+    // Token ed email li fa il worker in background: la richiesta fa lo stesso lavoro con utente esistente o no.
+    void Accoda(string emailNorm, ScopoToken scopo, string codice, string percorso, string chiave) =>
+        coda.Accoda(new RichiestaEmailAccesso(emailNorm, scopo, codice, percorso, chiave));
 
     public async Task<UtenteSito?> Login(string emailUtente, string pwd, CancellationToken ct)
     {
-        var u = await Trova(Normalizza(emailUtente), ct);
-        if (u is null) return null;
-        return await password.Verifica(u, pwd, ct) == EsitoPassword.Ok ? await Utente(u, ct) : null;
+        var u = await Trova(db, Normalizza(emailUtente), ct);
+        if (u is null) { password.ProvaFittizia(pwd); return null; }
+        var esito = await password.Verifica(u, pwd, ct);
+        if (esito == EsitoPassword.NonAttivo) password.ProvaFittizia(pwd); // Verifica esce subito: pareggia i tempi con l'utente inesistente
+        return esito == EsitoPassword.Ok ? await Utente(u, ct) : null;
     }
 
-    public async Task RichiediMagicLink(string emailUtente, CancellationToken ct)
+    public Task RichiediMagicLink(string emailUtente, CancellationToken ct)
     {
-        var u = await Trova(Normalizza(emailUtente), ct);
-        if (u is not null) await InviaSenzaRivelare(u, ScopoToken.MagicLink, "accesso-magic-link", "Accedi", "Link.Accesso", ct);
+        Accoda(Normalizza(emailUtente), ScopoToken.MagicLink, "accesso-magic-link", "Accedi", "Link.Accesso");
+        return Task.CompletedTask;
     }
 
-    public async Task RichiediReset(string emailUtente, CancellationToken ct)
+    public Task RichiediReset(string emailUtente, CancellationToken ct)
     {
-        var u = await Trova(Normalizza(emailUtente), ct);
-        if (u is not null) await InviaSenzaRivelare(u, ScopoToken.Reset, "password-reset", "ResetPassword", "Link.Reset", ct);
+        Accoda(Normalizza(emailUtente), ScopoToken.Reset, "password-reset", "ResetPassword", "Link.Reset");
+        return Task.CompletedTask;
     }
 
     async Task<List<TipoConsensoLegacy>> TipiConsenso(CancellationToken ct) => await db.TipiConsenso.AsNoTracking().ToListAsync(ct);
@@ -100,9 +83,29 @@ public class AccountSitoService(AssoAsteDbContext db, PasswordSito password, Tok
         if (tipi.Any(t => t.Obbligatorio && !concesso(t.Id))) throw new AccountNonValidoException("Devi accettare i consensi obbligatori.");
     }
 
-    static void VerificaNominativo(string? cognome)
+    // Controllo unico dei dati anagrafici (Registra e AggiornaProfilo); restituisce i valori puliti.
+    static (string? Nome, string Cognome, string? Cf, string? Tel) VerificaDati(string? nome, string? cognome, string? cf, string? tel)
     {
-        if (string.IsNullOrWhiteSpace(cognome)) throw new AccountNonValidoException("Il cognome e' obbligatorio.");
+        static string? Pulisci(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+        var (n, c, f, t) = (Pulisci(nome), Pulisci(cognome), Pulisci(cf)?.ToUpperInvariant(), Pulisci(tel));
+        if (c is null) throw new AccountNonValidoException("Il cognome e' obbligatorio.");
+        if (n?.Length > MaxNome) throw new AccountNonValidoException($"Il nome non puo' superare {MaxNome} caratteri.");
+        if (c.Length > MaxCognome) throw new AccountNonValidoException($"Il cognome non puo' superare {MaxCognome} caratteri.");
+        if (f?.Length > MaxCodiceFiscale) throw new AccountNonValidoException($"Il codice fiscale non puo' superare {MaxCodiceFiscale} caratteri.");
+        if (t?.Length > MaxTelefono) throw new AccountNonValidoException($"Il telefono non puo' superare {MaxTelefono} caratteri.");
+        return (n, c, f, t);
+    }
+
+    // Cerca il contatto per email; lo collega solo se libero o gia' di questo utente, altrimenti ne crea uno nuovo. I campi vuoti si completano.
+    async Task<Contatto> CollegaContatto(string emailNorm, Guid gid, string? nome, string cognome, string? cf, string? tel, CancellationToken ct)
+    {
+        var c = await db.Contatti.Where(x => x.Email!.ToLower() == emailNorm && (x.AnagraficaGlobalId == null || x.AnagraficaGlobalId == gid))
+            .OrderByDescending(x => x.AnagraficaGlobalId == gid).ThenBy(x => x.Id).FirstOrDefaultAsync(ct);
+        if (c is null)
+            return db.Contatti.Add(new Contatto { Email = emailNorm, Nome = nome, Cognome = cognome, Cellulare = tel, CodiceFiscale = cf, AnagraficaGlobalId = gid }).Entity;
+        c.AnagraficaGlobalId ??= gid;
+        c.Nome ??= nome; c.Cognome ??= cognome; c.Cellulare ??= tel; c.CodiceFiscale ??= cf;
+        return c;
     }
 
     public async Task Registra(DatiRegistrazione d, CancellationToken ct)
@@ -110,34 +113,20 @@ public class AccountSitoService(AssoAsteDbContext db, PasswordSito password, Tok
         var e = Normalizza(d.Email);
         if (e.Length == 0 || !e.Contains('@') || e.Contains(' ')) throw new AccountNonValidoException("Indirizzo email non valido.");
         if (e.Length > MaxEmail) throw new AccountNonValidoException($"L'indirizzo email non puo' superare {MaxEmail} caratteri.");
-        VerificaNominativo(d.Cognome);
+        var (nome, cognome, cf, tel) = VerificaDati(d.Nome, d.Cognome, d.CodiceFiscale, d.Telefono);
         if (PasswordSito.Valida(d.Password) is { } errore) throw new AccountNonValidoException(errore);
         var tipi = await TipiConsenso(ct);
         VerificaObbligatori(tipi, id => d.Consensi.TryGetValue(id, out var v) && v);
 
-        var esistente = await Trova(e, ct);
-        if (esistente is not null)
+        if (await Trova(db, e, ct) is not null)
         {
-            // Nessuna modifica ai dati esistenti e risposta identica a una registrazione nuova.
-            await InviaSenzaRivelare(esistente, ScopoToken.MagicLink, "account-gia-registrato", "Accedi", "Link.Accesso", ct);
+            password.ProvaFittizia(d.Password); // stesso costo (PBKDF2) del ramo "email nuova": i tempi non rivelano se l'email esiste
+            Accoda(e, ScopoToken.MagicLink, "account-gia-registrato", "Accedi", "Link.Accesso");
             return;
         }
 
         var gid = Guid.NewGuid();
-        var nome = string.IsNullOrWhiteSpace(d.Nome) ? null : d.Nome.Trim();
-        var cognome = d.Cognome.Trim();
-        var cf = string.IsNullOrWhiteSpace(d.CodiceFiscale) ? null : d.CodiceFiscale.Trim().ToUpperInvariant();
-        var tel = string.IsNullOrWhiteSpace(d.Telefono) ? null : d.Telefono.Trim();
-
-        var contatto = await db.Contatti.FirstOrDefaultAsync(c => c.Email!.ToLower() == e, ct);
-        if (contatto is null)
-            db.Contatti.Add(contatto = new Contatto { Email = e, Nome = nome, Cognome = cognome, Cellulare = tel, CodiceFiscale = cf, AnagraficaGlobalId = gid });
-        else
-        {
-            contatto.AnagraficaGlobalId ??= gid; // se e' gia' collegato a un'altra anagrafica non lo si toglie
-            contatto.Nome ??= nome; contatto.Cognome ??= cognome; contatto.Cellulare ??= tel; contatto.CodiceFiscale ??= cf;
-        }
-
+        var contatto = await CollegaContatto(e, gid, nome, cognome, cf, tel, ct);
         var a = db.AnagraficheLegacy.Add(new AnagraficaLegacy
         {
             Nome = nome, Cognome = cognome, Email = e, Username = e, CodiceFiscale = cf, Attivo = false,
@@ -148,8 +137,7 @@ public class AccountSitoService(AssoAsteDbContext db, PasswordSito password, Tok
 
         // Se Imposta fallisce resta un account non attivo senza credenziali: l'utente puo' usare reset o magic link.
         await password.Imposta(a, d.Password, ct);
-        var t = await token.Emetti(a.Id, ScopoToken.Attivazione, ct);
-        await Invia("account-attivazione", e, "Link.Attivazione", Link("ConfermaRegistrazione", t), ct);
+        Accoda(e, ScopoToken.Attivazione, "account-attivazione", "ConfermaRegistrazione", "Link.Attivazione");
     }
 
     // Come il legacy: delete + insert per idAnagrafica = GlobalId. Non salva. Gli id non noti sono ignorati.
@@ -187,21 +175,17 @@ public class AccountSitoService(AssoAsteDbContext db, PasswordSito password, Tok
             ? (await db.ConsensiUtente.AsNoTracking().Where(c => c.IdAnagrafica == g && c.Attivo).Select(c => c.IdConsenso).ToListAsync(ct)).ToHashSet()
             : [];
         var consensi = (await TipiConsenso(ct)).OrderBy(t => t.Id).Select(t => new ConsensoSito(t.Id, t.Descrizione, t.Obbligatorio, attivi.Contains(t.Id))).ToList();
-        return new ProfiloSito(u.Id, u.Nome, u.Cognome, Indirizzo(u), contatto?.Cellulare, u.CodiceFiscale, consensi, await Stamp(id, ct), u.Attivo == true);
+        return new ProfiloSito(u.Id, u.Nome, u.Cognome, Indirizzo(u), contatto?.Cellulare, u.CodiceFiscale, consensi, await StampLettura(id, ct), u.Attivo == true);
     }
 
     public async Task AggiornaProfilo(int id, DatiProfilo d, CancellationToken ct)
     {
-        VerificaNominativo(d.Cognome);
+        var (nome, cognome, cf, tel) = VerificaDati(d.Nome, d.Cognome, d.CodiceFiscale, d.Telefono);
         var u = await db.AnagraficheLegacy.FirstOrDefaultAsync(a => a.Id == id, ct) ?? throw new AccountNonValidoException("Utente non trovato.");
-        var nome = string.IsNullOrWhiteSpace(d.Nome) ? null : d.Nome.Trim();
-        var cognome = d.Cognome.Trim();
-        var cf = string.IsNullOrWhiteSpace(d.CodiceFiscale) ? null : d.CodiceFiscale.Trim().ToUpperInvariant();
-        var tel = string.IsNullOrWhiteSpace(d.Telefono) ? null : d.Telefono.Trim();
+        var gid = u.GlobalId ?? throw new AccountNonValidoException("Utente senza identificativo.");
 
         // Consensi non indicati restano come sono: parte dallo stato attuale e applica le modifiche.
         var tipi = await TipiConsenso(ct);
-        var gid = u.GlobalId ?? throw new AccountNonValidoException("Utente senza identificativo.");
         var attuali = (await db.ConsensiUtente.Where(c => c.IdAnagrafica == gid && c.Attivo).Select(c => c.IdConsenso).ToListAsync(ct)).ToHashSet();
         bool Finale(int tid) => d.Consensi.TryGetValue(tid, out var v) ? v : attuali.Contains(tid);
         VerificaObbligatori(tipi, Finale);
@@ -210,7 +194,7 @@ public class AccountSitoService(AssoAsteDbContext db, PasswordSito password, Tok
         var contatto = u.ContactId is { } cid ? await db.Contatti.FirstOrDefaultAsync(c => c.Id == cid, ct) : null;
         if (contatto is null)
         {
-            db.Contatti.Add(contatto = new Contatto { Email = Indirizzo(u), AnagraficaGlobalId = gid });
+            contatto = await CollegaContatto(Normalizza(Indirizzo(u)), gid, nome, cognome, cf, tel, ct);
             u.ContactId = contatto.Id;
         }
         contatto.Nome = nome; contatto.Cognome = cognome; contatto.Cellulare = tel; contatto.CodiceFiscale = cf;
