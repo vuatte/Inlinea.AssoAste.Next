@@ -7,7 +7,7 @@ public class CatalogoEmailTests
 {
     static readonly string[] Codici =
     [
-        "account-attivazione", "password-reset", "contatti-staff", "affidaci-vendita-staff", "acquisto-conferma",
+        "account-attivazione", "password-reset", "accesso-magic-link", "account-gia-registrato", "contatti-staff", "affidaci-vendita-staff", "acquisto-conferma",
         "acquisto-notifica-staff", "preistruttoria-autologin", "preistruttoria-consulente", "firma-digitale-riconoscimento",
         "firma-spid-3anni", "firma-spid-1ora", "firma-spid-1mese", "videoriconoscimento", "docusign-busta",
         "contratto-firma", "contabile-respinta",
@@ -19,7 +19,7 @@ public class CatalogoEmailTests
         s is null ? [] : Regex.Matches(s, @"\{\{([A-Za-z0-9_.]+)\}\}").Select(m => m.Groups[1].Value);
 
     [Fact]
-    public void Codici_SonoI16Attesi_EUnici()
+    public void Codici_Sono18Attesi_EUnici()
     {
         var reali = CatalogoEmail.Tutti.Select(d => d.Codice).ToList();
         Assert.Equal(reali.Count, reali.Distinct().Count());
@@ -65,8 +65,12 @@ public class CatalogoEmailTests
     }
 
     [Fact]
-    public void CcnGenerale_SoloModelliDelSito() =>
-        Assert.All(CatalogoEmail.Tutti, d => Assert.Equal(d.Area == AreaEmail.Sito, d.Originale.CcnGenerale));
+    public void CcnGenerale_SoloModelliDelSito_EMaiQuelliDiAccesso()
+    {
+        Assert.All(CatalogoEmail.Tutti.Where(d => d.Originale.CcnGenerale), d => Assert.Equal(AreaEmail.Sito, d.Area));
+        string[] accesso = ["account-attivazione", "password-reset", "accesso-magic-link", "account-gia-registrato"];
+        Assert.All(accesso, c => Assert.False(CatalogoEmail.Trova(c)!.Originale.CcnGenerale));
+    }
 
     [Fact]
     public void Trova_CodiceSconosciuto_Null() => Assert.Null(CatalogoEmail.Trova("boh"));

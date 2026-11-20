@@ -65,6 +65,8 @@ builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.Email.GestioneModel
 builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.Contratto.ContrattoService>();
 builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.AccountSito.PasswordSito>();
 builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.AccountSito.TokenAccessoService>();
+builder.Services.Configure<Inlinea.AssoAste.Backend.Features.AccountSito.AccountSitoOptions>(builder.Configuration.GetSection("Sito"));
+builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.AccountSito.AccountSitoService>();
 // Firma i token dei link di firma simulata (chiavi nel profilo utente / del pool IIS).
 builder.Services.AddDataProtection();
 // Gli enum dell'API staff (es. tipo di attivita') escono come stringhe; i DTO di compatibilita' col CRM usano int e non cambiano.

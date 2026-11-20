@@ -27,8 +27,8 @@ public static partial class CatalogoEmail
     static CampoEmail Ticket => T("Richiesta.Ticket", "Numero pratica", "CAS-02066-A1B2C3");
 
     static TestoEmail Testo(string mittenteNome, string a, string oggetto, string corpo, bool sito,
-        string mittente = NoReply, string? rispondiA = null, bool unaPerDestinatario = false) =>
-        new(mittente, mittenteNome, rispondiA, a, null, null, sito, unaPerDestinatario, oggetto, corpo);
+        string mittente = NoReply, string? rispondiA = null, bool unaPerDestinatario = false, bool? ccnGenerale = null) =>
+        new(mittente, mittenteNome, rispondiA, a, null, null, ccnGenerale ?? sito, unaPerDestinatario, oggetto, corpo);
 
     static IEnumerable<DefinizioneEmail> ModelliSito()
     {
@@ -42,7 +42,7 @@ public static partial class CatalogoEmail
             [utenteEmail, L("Link.Attivazione", "Link di attivazione")],
             Testo("Supporto AssoAste", "{{Utente.Email}}", "Attiva il tuo account AssoAste",
                 SalutoSito + "<p>Grazie per esserti registrato su AssoAste!</p><p>Per attivare il tuo account, clicca sul seguente link:</p>" +
-                "<p><a href=\"{{Link.Attivazione}}\">Attiva account</a></p>" + Chiusura, sito: true));
+                "<p><a href=\"{{Link.Attivazione}}\">Attiva account</a></p>" + Chiusura, sito: true, ccnGenerale: false));
 
         yield return new("password-reset", "Reimpostazione password",
             "Quando parte: un utente chiede di reimpostare la password dal sito.",
@@ -50,7 +50,25 @@ public static partial class CatalogoEmail
             [utenteEmail, L("Link.Reset", "Link di reimpostazione")],
             Testo("Supporto AssoAste", "{{Utente.Email}}", "Reset della password",
                 SalutoSito + "<p>Per reimpostare la tua password, clicca sul seguente link:</p><p><a href=\"{{Link.Reset}}\">Reset Password</a></p>" + Chiusura,
-                sito: true));
+                sito: true, ccnGenerale: false));
+
+        yield return new("accesso-magic-link", "Link di accesso",
+            "Quando parte: un utente chiede di accedere al sito con un link via email.",
+            AreaEmail.Sito, Impaginazione.Cliente,
+            [utenteEmail, L("Link.Accesso", "Link di accesso")],
+            Testo("Supporto AssoAste", "{{Utente.Email}}", "Il tuo link di accesso ad AssoAste",
+                SalutoSito + "<p>Per accedere ad AssoAste, clicca sul seguente link (valido 15 minuti):</p>" +
+                "<p><a href=\"{{Link.Accesso}}\">Accedi ad AssoAste</a></p>" +
+                "<p>Se non hai richiesto tu l'accesso, ignora questa email.</p>" + Chiusura, sito: true, ccnGenerale: false));
+
+        yield return new("account-gia-registrato", "Account già registrato",
+            "Quando parte: qualcuno tenta di registrarsi con un indirizzo che ha già un account. Contiene il link per accedere.",
+            AreaEmail.Sito, Impaginazione.Cliente,
+            [utenteEmail, L("Link.Accesso", "Link di accesso")],
+            Testo("Supporto AssoAste", "{{Utente.Email}}", "Hai già un account AssoAste",
+                SalutoSito + "<p>Questo indirizzo email risulta già registrato su AssoAste.</p>" +
+                "<p>Per accedere, clicca sul seguente link (valido 15 minuti):</p><p><a href=\"{{Link.Accesso}}\">Accedi ad AssoAste</a></p>" +
+                "<p>Se non sei stato tu, ignora questa email.</p>" + Chiusura, sito: true, ccnGenerale: false));
 
         yield return new("contatti-staff", "Messaggio dal form Contatti",
             "Quando parte: un visitatore invia il form Contatti del sito. Va allo staff; \"Rispondi a\" è l'utente.",
