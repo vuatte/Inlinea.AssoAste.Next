@@ -138,6 +138,7 @@ export interface SchedaUtente {
 export interface Annuncio {
   id: number | null; lotto: string | null; tribunale: string | null; numeroProcedura: string | null; annoProcedura: string | null
   tipologiaBene: string | null; descrizione: string | null; prezzoBase: number | null; dataVendita: string | null; comune: string | null
+  link: string | null
 }
 export interface Simulazione { total: number; rows: Annuncio[] }
 

@@ -46,8 +46,53 @@ public static class SimulaEndpoint
         }
     }
 
+    public const string ClientAstegiudiziarie = "astegiudiziarie";
+
+    /// <summary>
+    /// Risposta di Search/GetUrlFromIdEsperimentoVenditaPVP come la legge il sito (SearchController.GetUrlAnnuncio):
+    /// stringa JSON, percorso/URL nudo o oggetto con "url"; il percorso diventa https://astegiudiziarie.it/...
+    /// </summary>
+    public static string? UrlDaRisposta(string? contenuto)
+    {
+        var c = contenuto?.Trim();
+        if (string.IsNullOrEmpty(c)) return null;
+        string? percorso = null;
+        try
+        {
+            if (c.StartsWith('"')) percorso = JsonSerializer.Deserialize<string>(c);
+            else if (c.StartsWith('/') || c.StartsWith("http", StringComparison.OrdinalIgnoreCase)) percorso = c;
+            else if (c.StartsWith('{'))
+                using (var doc = JsonDocument.Parse(c))
+                    percorso = doc.RootElement.EnumerateObject().FirstOrDefault(p => p.Name.Equals("url", StringComparison.OrdinalIgnoreCase)).Value is { ValueKind: JsonValueKind.String } v ? v.GetString() : null;
+        }
+        catch (JsonException) { return null; }
+        if (string.IsNullOrWhiteSpace(percorso)) return null;
+        // Solo pagine di astegiudiziarie.it: un URL assoluto altrove non viene riproposto al browser.
+        if (percorso.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+            return Uri.TryCreate(percorso, UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttps
+                && (u.Host == "astegiudiziarie.it" || u.Host.EndsWith(".astegiudiziarie.it")) ? u.ToString() : null;
+        return "https://astegiudiziarie.it" + (percorso.StartsWith('/') ? percorso : "/" + percorso);
+    }
+
     public static void MapSimula(this IEndpointRouteBuilder app)
     {
+        // Pagina pubblica dell'annuncio su astegiudiziarie.it (come il pulsante dei risultati sul sito). Null = il Client usa il link di OpenCluster.
+        app.MapGet("/api/ricerche-salvate/url-annuncio", async (string? id, [Microsoft.AspNetCore.Mvc.FromServices] IHttpClientFactory http, CancellationToken ct) =>
+        {
+            if (string.IsNullOrWhiteSpace(id)) return Results.Ok(new { url = (string?)null });
+            try
+            {
+                using var r = await http.CreateClient(ClientAstegiudiziarie)
+                    .GetAsync("Search/GetUrlFromIdEsperimentoVenditaPVP?idEsperimentoVenditaPVP=" + Uri.EscapeDataString(id), ct);
+                return Results.Ok(new { url = r.IsSuccessStatusCode ? UrlDaRisposta(await r.Content.ReadAsStringAsync(ct)) : null });
+            }
+            catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
+            {
+                Log.Warning("Url annuncio {Id} da astegiudiziarie non disponibile: {Motivo}", id, e.Message);
+                return Results.Ok(new { url = (string?)null });
+            }
+        }).RequireAuthorization(Permessi.RicercheSimula);
+
         // Gruppo/endpoint separato dal gruppo .../utenti (RicercheVisualizza): qui serve solo RicercheSimula.
         app.MapPost("/api/ricerche-salvate/{idRicerca:int}/simula",
                 (int idRicerca, HttpContext http, AssoAsteDbContext db, IOpenClusterClient client, TimeProvider clock, CancellationToken ct) =>

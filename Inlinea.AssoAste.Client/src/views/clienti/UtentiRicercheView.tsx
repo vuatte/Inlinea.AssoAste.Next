@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table'
-import { Bell, BellOff, CalendarDays, Eye, List, LoaderCircle, Mail, Phone, Play, Search, User, X } from 'lucide-react'
+import { Bell, BellOff, CalendarDays, ExternalLink, Eye, List, LoaderCircle, Mail, Phone, Play, Search, User, X } from 'lucide-react'
 import { api, type Annuncio, type ElencoUtentiRicerche, type RicercaSalvata, type SchedaUtente, type Simulazione, type UtenteRicerche } from '@/api'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -218,7 +218,24 @@ function Filtro({ onRimuovi, children }: { onRimuovi: () => void; children: Reac
   )
 }
 
-const iniziali = (nome?: string | null, cognome?: string | null) =>
+/**
+ * Come il pulsante dei risultati sul sito (risultati.js apriLink): URL della scheda su astegiudiziarie.it dall'idAnnuncio del link,
+ * altrimenti il link di OpenCluster. La scheda si apre subito (vuota) per non farla bloccare dal browser dopo l'attesa.
+ */
+async function apriAnnuncio(a: Annuncio) {
+  if (!a.link) return
+  const finestra = window.open('', '_blank')
+  if (finestra) finestra.opener = null
+  let url = a.link
+  try {
+    const id = new URL(a.link).searchParams.get('idAnnuncio') ?? (a.id != null ? String(a.id) : null)
+    if (id) url = (await api<{ url: string | null }>(`/api/ricerche-salvate/url-annuncio?id=${encodeURIComponent(id)}`)).url ?? a.link
+  } catch { /* si apre il link di OpenCluster */ }
+  if (finestra) finestra.location.href = url
+  else window.open(url, '_blank', 'noopener,noreferrer')
+}
+
+const iniziali =(nome?: string | null, cognome?: string | null) =>
   ((nome?.[0] ?? '') + (cognome?.[0] ?? '')).toUpperCase() || '?'
 
 function Sezione({ titolo, children }: { titolo: string; children: ReactNode }) {
@@ -397,15 +414,22 @@ function SchedaUtenteSheet({ selezionato, onChiudi, onTab }: {
                     <TableHeader>
                       <TableRow>
                         <TableHead>Lotto</TableHead><TableHead>Tipologia</TableHead><TableHead>Comune</TableHead>
-                        <TableHead className="text-right">Prezzo base</TableHead><TableHead>Data vendita</TableHead>
+                        <TableHead className="text-right">Prezzo base</TableHead><TableHead>Data vendita</TableHead><TableHead><span className="sr-only">Apri</span></TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {sim.data.rows.length === 0 && <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground">Nessun annuncio.</TableCell></TableRow>}
+                      {sim.data.rows.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground">Nessun annuncio.</TableCell></TableRow>}
                       {sim.data.rows.map((a, i) => (
                         <TableRow key={a.id ?? i}>
                           <TableCell className="whitespace-normal">{lottoDi(a)}</TableCell><TableCell>{val(a.tipologiaBene)}</TableCell><TableCell>{val(a.comune)}</TableCell>
                           <TableCell className="text-right">{euro(a.prezzoBase)}</TableCell><TableCell>{data(a.dataVendita)}</TableCell>
+                          <TableCell className="text-right">
+                            {a.link && (
+                              <Button size="icon-sm" variant="ghost" aria-label="Apri l'annuncio su astegiudiziarie.it" title="Apri l'annuncio su astegiudiziarie.it" onClick={() => apriAnnuncio(a)}>
+                                <ExternalLink />
+                              </Button>
+                            )}
+                          </TableCell>
                         </TableRow>
                       ))}
                     </TableBody>

@@ -50,6 +50,12 @@ builder.Services.AddScoped<GestioneAccessi>();
 builder.Services.Configure<Inlinea.AssoAste.Backend.Features.RicercheSalvate.OpenCluster.OpenClusterOptions>(builder.Configuration.GetSection("OpenCluster"));
 builder.Services.AddHttpClient<Inlinea.AssoAste.Backend.Features.RicercheSalvate.OpenCluster.IOpenClusterClient,
     Inlinea.AssoAste.Backend.Features.RicercheSalvate.OpenCluster.OpenClusterClient>(c => c.Timeout = TimeSpan.FromSeconds(15));
+// WebAPI pubblica di astegiudiziarie (URL della scheda annuncio), come AstegiudiziarieWebAPI nel Web.config del sito.
+builder.Services.AddHttpClient(Inlinea.AssoAste.Backend.Features.RicercheSalvate.SimulaEndpoint.ClientAstegiudiziarie, c =>
+{
+    c.BaseAddress = new Uri(builder.Configuration["Astegiudiziarie:WebApi"] ?? "https://sviluppowebapi.astegiudiziarie.it/api/");
+    c.Timeout = TimeSpan.FromSeconds(10);
+});
 // Email: cartella pickup in sviluppo, SMTP in produzione (Email:Smtp:*); credenziali e Email:Test:A da user-secrets.
 builder.Services.Configure<Inlinea.AssoAste.Backend.Features.Email.EmailOptions>(builder.Configuration.GetSection("Email"));
 builder.Services.AddSingleton(sp => Inlinea.AssoAste.Backend.Features.Email.EmailTrasporto.Crea(
