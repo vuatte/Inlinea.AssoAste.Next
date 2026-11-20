@@ -58,12 +58,14 @@ export async function api<T>(path: string, init: RequestInit = {}, retry = true)
 
 /** POST multipart (caricamento file): niente Content-Type, lo imposta il browser con il boundary. */
 export async function apiForm<T>(path: string, form: FormData): Promise<T> {
-  return (await (await chiama(path, { method: 'POST', body: form }, true)).json()) as T
+  const r = await chiama(path, { method: 'POST', body: form }, true)
+  return (r.status === 204 ? undefined : await r.json()) as T
 }
 
-/** GET di un file con il token (per scaricarlo o mostrarlo). */
-export async function apiBlob(path: string): Promise<Blob> {
-  return (await chiama(path, {}, true)).blob()
+/** File con il token (per scaricarlo o mostrarlo): GET, oppure POST JSON se c'è `body` (es. anteprima di un testo non salvato). */
+export async function apiBlob(path: string, body?: unknown): Promise<Blob> {
+  const init: RequestInit = body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+  return (await chiama(path, init, true)).blob()
 }
 
 async function chiama(path: string, init: RequestInit, retry: boolean): Promise<Response> {
@@ -100,9 +102,11 @@ export interface RichiestaRiga {
 /** Conteggi per le schede: tutte/perStato con il filtro testo e assegnatario correnti (non lo stato); mie = assegnate a me. */
 export interface Elenco { total: number; items: RichiestaRiga[]; conteggi: { tutte: number; mie: number; perStato: { statoId: number; n: number }[] } }
 export interface Assegnatario { account: string; nome: string }
+export interface AllegatoAttivita { id: string; nomeFile: string; mime: string | null; dimensione: number }
 export interface Attivita {
   id: string; tipo: string; direzione: string | null; autore: string | null
   data: string; oggetto: string | null; corpo: string | null; origine: string
+  allegati: AllegatoAttivita[]
 }
 export interface Dettaglio {
   id: string; ticket: string; titolo: string | null; descrizione: string | null; statoId: number; stato: string; creatoIl: string

@@ -19,14 +19,15 @@ Push-Location $backend
 try {
     if ($SoloScript) {
         $out = Join-Path $env:TEMP 'migrazioni-assoaste.sql'
-        dotnet ef migrations script --idempotent -o $out
+        dotnet ef migrations script --idempotent -o $out --configuration Release
         if ($LASTEXITCODE -ne 0) { throw 'Generazione dello script fallita.' }
         Write-Host "Script generato: $out"
     }
     else {
         Write-Host "Applico le migration a $Server / $Database con l'account Windows corrente..."
         $conn = "Server=$Server;Database=$Database;Integrated Security=true;TrustServerCertificate=true"
-        dotnet ef database update --connection $conn
+        # Release: la build Debug fallisce se il Backend è avviato (DLL bloccata).
+        dotnet ef database update --connection $conn --configuration Release
         if ($LASTEXITCODE -ne 0) { throw 'dotnet ef database update fallito (vedi errore sopra).' }
         Write-Host 'Migration applicate.'
     }

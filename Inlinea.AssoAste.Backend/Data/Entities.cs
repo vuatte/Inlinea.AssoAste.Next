@@ -317,6 +317,15 @@ public class ModelloEmail
     public List<ModelloEmailAllegato> Allegati { get; set; } = [];
 }
 
+/// <summary>Testo HTML modificato di un documento generato (es. "contratto"). Nessuna riga = testo originale del codice.</summary>
+public class ModelloDocumento
+{
+    public required string Codice { get; set; }
+    public required string Corpo { get; set; }
+    public string? ModificatoDa { get; set; }
+    public DateTime? ModificatoIl { get; set; }
+}
+
 public class ModelloEmailAllegato
 {
     public Guid Id { get; set; } = Guid.NewGuid();

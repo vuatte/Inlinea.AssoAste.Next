@@ -1,19 +1,18 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table'
-import { ChevronDown, List, LoaderCircle, Play, Search, User, X } from 'lucide-react'
+import { Bell, BellOff, CalendarDays, Eye, List, LoaderCircle, Mail, Phone, Play, Search, User, X } from 'lucide-react'
 import { api, type Annuncio, type ElencoUtentiRicerche, type RicercaSalvata, type SchedaUtente, type Simulazione, type UtenteRicerche } from '@/api'
-import { Campo } from '@/components/Scheda'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Slider } from '@/components/ui/slider'
 import { DataTable } from '@/components/DataTable'
 import { IntestazioneOrdinabile } from '@/components/IntestazioneOrdinabile'
@@ -201,7 +200,7 @@ export function UtentiRicercheView() {
   )
 }
 
-function BottoneIcona({ etichetta, onClick, children }: { etichetta: string; onClick: () => void; children: React.ReactNode }) {
+function BottoneIcona({ etichetta, onClick, children }: { etichetta: string; onClick: () => void; children: ReactNode }) {
   return (
     <Tooltip>
       <TooltipTrigger render={<Button variant="outline" size="icon-sm" aria-label={etichetta} onClick={e => { e.stopPropagation(); onClick() }} />}>{children}</TooltipTrigger>
@@ -210,12 +209,38 @@ function BottoneIcona({ etichetta, onClick, children }: { etichetta: string; onC
   )
 }
 
-function Filtro({ onRimuovi, children }: { onRimuovi: () => void; children: React.ReactNode }) {
+function Filtro({ onRimuovi, children }: { onRimuovi: () => void; children: ReactNode }) {
   return (
     <Badge variant="secondary" className="gap-1 pr-1">
       {children}
       <button type="button" aria-label="Rimuovi filtro" className="rounded-sm p-0.5 hover:bg-foreground/10" onClick={onRimuovi}><X className="size-3" /></button>
     </Badge>
+  )
+}
+
+const iniziali = (nome?: string | null, cognome?: string | null) =>
+  ((nome?.[0] ?? '') + (cognome?.[0] ?? '')).toUpperCase() || '?'
+
+function Sezione({ titolo, children }: { titolo: string; children: ReactNode }) {
+  return (
+    <section className="rounded-lg border">
+      <h3 className="border-b bg-muted/40 px-3 py-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{titolo}</h3>
+      <div className="space-y-2.5 p-3 text-sm">{children}</div>
+    </section>
+  )
+}
+
+function Dato({ label, children }: { label: string; children: ReactNode }) {
+  return <div className="min-w-0"><div className="text-xs text-muted-foreground">{label}</div><div className="wrap-anywhere">{children}</div></div>
+}
+
+function RigaIcona({ icona, label, children }: { icona: ReactNode; label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-center gap-2.5">
+      <span className="text-muted-foreground [&_svg]:size-4" title={label}>{icona}</span>
+      <span className="sr-only">{label}: </span>
+      <span className="min-w-0 wrap-anywhere">{children ?? <span className="text-muted-foreground">—</span>}</span>
+    </div>
   )
 }
 
@@ -225,7 +250,7 @@ function SchedaUtenteSheet({ selezionato, onChiudi, onTab }: {
   const can = usePermessi()
   const id = selezionato?.utente.idAnagrafica
   const scheda = useQuery({ queryKey: ['utente-ricerche', id], queryFn: () => api<SchedaUtente>(`/api/ricerche-salvate/utenti/${id}`), enabled: id != null })
-  const [aperta, setAperta] = useState<number | null>(null)
+  const [filtro, setFiltro] = useState('')
   const [simRicerca, setSimRicerca] = useState<RicercaSalvata | null>(null)
   // POST ma in sola lettura: 404 / 422 / 502 arrivano con un messaggio già in italiano dal Backend
   const sim = useMutation({ mutationFn: (r: RicercaSalvata) => api<Simulazione>(`/api/ricerche-salvate/${r.id}/simula`, { method: 'POST' }) })
@@ -238,62 +263,115 @@ function SchedaUtenteSheet({ selezionato, onChiudi, onTab }: {
 
   const u = selezionato?.utente
   const s = scheda.data
+  const nome = u ? `${u.nome ?? ''} ${u.cognome ?? ''}`.trim() : ''
+  const f = filtro.trim().toLowerCase()
+  // filtro su descrizione e valori dei parametri (es. un comune o una tipologia)
+  const ricerche = (s?.ricerche ?? []).filter(r => !f || [r.descrizione, ...(r.parametri ?? []).map(p => p.valore)].some(x => x?.toLowerCase().includes(f)))
+
+  const pulsanteSimula = (r: RicercaSalvata) => motivoNoSimula(r)
+    ? (
+      <Tooltip>
+        {/* span: un pulsante disabilitato non riceve il passaggio del mouse */}
+        <TooltipTrigger render={<span className="inline-block" tabIndex={0} />}>
+          <Button size="sm" variant="outline" disabled><Play />Simula</Button>
+        </TooltipTrigger>
+        <TooltipContent>{motivoNoSimula(r)}</TooltipContent>
+      </Tooltip>
+    )
+    : <Button size="sm" variant="outline" onClick={() => simula(r)}><Play />Simula</Button>
+
   return (
     <>
-      <Sheet open={!!selezionato} onOpenChange={o => !o && onChiudi()}>
-        <SheetContent side="right" className="w-full data-[side=right]:sm:max-w-160">
-          <SheetHeader><SheetTitle>{u ? `${u.nome ?? ''} ${u.cognome}`.trim() : ''}</SheetTitle></SheetHeader>
-          <div className="flex-1 overflow-auto px-4 pb-4">
+      <Sheet open={!!selezionato} onOpenChange={o => { if (!o) { onChiudi(); setFiltro('') } }}>
+        <SheetContent side="right" className="w-full gap-0 data-[side=right]:sm:max-w-160">
+          <SheetHeader className="border-b bg-muted/60">
+            <div className="flex items-center gap-3 pr-8">
+              <Avatar className="size-11"><AvatarFallback className="bg-primary/10 font-semibold text-primary">{iniziali(u?.nome, u?.cognome)}</AvatarFallback></Avatar>
+              <div className="min-w-0">
+                <SheetTitle className="truncate text-lg">{nome || '—'}</SheetTitle>
+                <SheetDescription className="truncate">{s?.email ?? u?.email ?? ''}</SheetDescription>
+              </div>
+              {s && (
+                <Badge className={cn('ml-auto shrink-0 border-transparent', s.attivo ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-500/15 dark:text-emerald-300' : 'bg-muted text-muted-foreground')}>
+                  {s.attivo ? 'Attivo' : 'Non attivo'}
+                </Badge>
+              )}
+            </div>
+          </SheetHeader>
+          <div className="flex-1 overflow-auto p-4">
             {scheda.isFetching && !s && <LoaderCircle className="mx-auto mt-8 size-6 animate-spin text-muted-foreground" aria-label="Caricamento" />}
             {scheda.isError && <Alert variant="destructive"><AlertDescription>{scheda.error.message}</AlertDescription></Alert>}
             {s && selezionato && (
               <Tabs value={selezionato.tab} onValueChange={v => onTab(String(v))}>
-                <TabsList>
-                  <TabsTrigger value="anagrafica">Anagrafica</TabsTrigger>
-                  <TabsTrigger value="ricerche">Ricerche salvate ({s.ricerche.length})</TabsTrigger>
+                <TabsList className="w-full">
+                  <TabsTrigger value="anagrafica"><User />Anagrafica</TabsTrigger>
+                  <TabsTrigger value="ricerche"><List />Ricerche salvate <Badge variant="secondary" className="ml-1">{s.ricerche.length}</Badge></TabsTrigger>
                 </TabsList>
-                <TabsContent value="anagrafica" className="pt-3">
-                  <dl className="grid grid-cols-[10rem_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
-                    <Campo label="Nome">{val(s.nome)}</Campo>
-                    <Campo label="Cognome">{val(s.cognome)}</Campo>
-                    <Campo label="Email">{s.email ? <a className="underline" href={`mailto:${encodeURIComponent(s.email)}`}>{s.email}</a> : '—'}</Campo>
-                    <Campo label="Telefono">{s.telefono ? <a className="underline" href={`tel:${s.telefono}`}>{s.telefono}</a> : '—'}</Campo>
-                    <Campo label="Codice fiscale">{val(s.codiceFiscale)}</Campo>
-                    <Campo label="Username">{val(s.username)}</Campo>
-                    <Campo label="Attivo">{s.attivo ? 'Sì' : 'No'}</Campo>
-                    <Campo label="Data creazione">{data(s.dataCreazione)}</Campo>
-                  </dl>
+
+                <TabsContent value="anagrafica" className="space-y-4 pt-4">
+                  <Sezione titolo="Contatti">
+                    <RigaIcona icona={<Mail />} label="Email">
+                      {s.email ? <a className="hover:underline" href={`mailto:${encodeURIComponent(s.email)}`}>{s.email}</a> : null}
+                    </RigaIcona>
+                    <RigaIcona icona={<Phone />} label="Telefono">
+                      {s.telefono ? <a className="hover:underline" href={`tel:${s.telefono}`}>{s.telefono}</a> : null}
+                    </RigaIcona>
+                  </Sezione>
+                  <Sezione titolo="Dati personali">
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <Dato label="Nome">{val(s.nome)}</Dato>
+                      <Dato label="Cognome">{val(s.cognome)}</Dato>
+                      <Dato label="Codice fiscale"><span className="font-mono">{val(s.codiceFiscale)}</span></Dato>
+                    </div>
+                  </Sezione>
+                  <Sezione titolo="Account sul sito">
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <Dato label="Username">{val(s.username)}</Dato>
+                      <Dato label="Registrato il">{data(s.dataCreazione)}</Dato>
+                    </div>
+                  </Sezione>
                 </TabsContent>
-                <TabsContent value="ricerche" className="space-y-2 pt-3">
+
+                <TabsContent value="ricerche" className="space-y-3 pt-4">
+                  {s.ricerche.length > 3 && (
+                    <div className="relative">
+                      <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+                      <Input value={filtro} onChange={e => setFiltro(e.target.value)} placeholder="Filtra per descrizione, comune, tipologia…" className="pl-8" aria-label="Filtra ricerche" />
+                    </div>
+                  )}
                   {s.ricerche.length === 0 && <p className="py-6 text-center text-muted-foreground">Nessuna ricerca salvata.</p>}
-                  {s.ricerche.map(r => (
-                    // una sola ricerca aperta alla volta (come el-collapse accordion)
-                    <Collapsible key={r.id} open={aperta === r.id} onOpenChange={o => setAperta(o ? r.id : null)} className="rounded-lg border">
-                      <CollapsibleTrigger className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm font-medium">
-                        {r.descrizione || `Ricerca #${r.id}`}
-                        <ChevronDown className={cn('size-4 shrink-0 transition-transform', aperta === r.id && 'rotate-180')} />
-                      </CollapsibleTrigger>
-                      <CollapsibleContent className="space-y-3 border-t px-3 py-3">
-                        <dl className="grid grid-cols-[10rem_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
-                          <Campo label="Data inserimento">{data(r.dataInserimento)}</Campo>
-                          <Campo label="Ultima visualizzazione">{data(r.ultimaVisualizzazione)}</Campo>
-                          <Campo label="Notifiche e-mail">{r.notificheMail ? 'Attive' : 'Non attive'}</Campo>
-                          {r.parametri?.map((p, i) => <Campo key={i} label={p.etichetta}>{p.valore}</Campo>)}
-                        </dl>
-                        {r.parametri === null && <Alert><AlertDescription>Parametri non leggibili</AlertDescription></Alert>}
-                        {motivoNoSimula(r)
-                          ? (
-                            <Tooltip>
-                              {/* span: un pulsante disabilitato non riceve il passaggio del mouse */}
-                              <TooltipTrigger render={<span className="inline-block" tabIndex={0} />}>
-                                <Button size="sm" disabled><Play />Simula ricerca</Button>
-                              </TooltipTrigger>
-                              <TooltipContent>{motivoNoSimula(r)}</TooltipContent>
-                            </Tooltip>
-                          )
-                          : <Button size="sm" onClick={() => simula(r)}><Play />Simula ricerca</Button>}
-                      </CollapsibleContent>
-                    </Collapsible>
+                  {s.ricerche.length > 0 && ricerche.length === 0 && <p className="py-6 text-center text-muted-foreground">Nessuna ricerca corrisponde al filtro.</p>}
+                  {ricerche.map(r => (
+                    <div key={r.id} className="rounded-lg border bg-card">
+                      <div className="flex items-start justify-between gap-3 border-b bg-muted/40 px-3 py-2.5">
+                        <div className="min-w-0">
+                          <div className="font-medium wrap-anywhere">{r.descrizione || `Ricerca #${r.id}`}</div>
+                          <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+                            <span className="inline-flex items-center gap-1"><CalendarDays className="size-3.5" />Salvata il {data(r.dataInserimento)}</span>
+                            <span className="inline-flex items-center gap-1"><Eye className="size-3.5" />Vista il {data(r.ultimaVisualizzazione)}</span>
+                            <span className={cn('inline-flex items-center gap-1', r.notificheMail && 'text-emerald-700 dark:text-emerald-400')}>
+                              {r.notificheMail ? <Bell className="size-3.5" /> : <BellOff className="size-3.5" />}
+                              {r.notificheMail ? 'Notifiche attive' : 'Notifiche spente'}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="shrink-0">{pulsanteSimula(r)}</div>
+                      </div>
+                      <div className="px-3 py-2.5">
+                        {r.parametri === null && <p className="text-sm text-muted-foreground">Parametri non leggibili.</p>}
+                        {r.parametri?.length === 0 && <p className="text-sm text-muted-foreground">Nessun filtro: tutti gli annunci.</p>}
+                        {!!r.parametri?.length && (
+                          <div className="flex flex-wrap gap-1.5">
+                            {r.parametri.map((p, i) => (
+                              <span key={i} className="inline-flex max-w-full items-baseline gap-1 rounded-md bg-muted px-2 py-0.5 text-xs">
+                                <span className="text-muted-foreground">{p.etichetta}:</span>
+                                <span className="font-medium wrap-anywhere">{p.valore}</span>
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
                   ))}
                 </TabsContent>
               </Tabs>

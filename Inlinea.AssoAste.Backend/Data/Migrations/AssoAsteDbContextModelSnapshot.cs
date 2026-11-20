@@ -354,6 +354,28 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                     b.ToTable("IncidentRighe", "crm");
                 });
 
+            modelBuilder.Entity("Inlinea.AssoAste.Backend.Data.ModelloDocumento", b =>
+                {
+                    b.Property<string>("Codice")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Corpo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModificatoDa")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime?>("ModificatoIl")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Codice");
+
+                    b.ToTable("ModelloDocumento", "crm");
+                });
+
             modelBuilder.Entity("Inlinea.AssoAste.Backend.Data.ModelloEmail", b =>
                 {
                     b.Property<string>("Codice")

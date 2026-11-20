@@ -1,6 +1,7 @@
 using Inlinea.AssoAste.Backend.Features.Accessi;
 using Inlinea.AssoAste.Backend.Features.RicercheSalvate;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Inlinea.AssoAste.Backend.Data;
 
@@ -21,6 +22,7 @@ public class AssoAsteDbContext(DbContextOptions<AssoAsteDbContext> options) : Db
     public DbSet<AttivitaAllegato> AttivitaAllegati => Set<AttivitaAllegato>();
     public DbSet<ModelloEmail> ModelliEmail => Set<ModelloEmail>();
     public DbSet<ModelloEmailAllegato> ModelliEmailAllegati => Set<ModelloEmailAllegato>();
+    public DbSet<ModelloDocumento> ModelliDocumento => Set<ModelloDocumento>();
 
     public DbSet<Ruolo> Ruoli => Set<Ruolo>();
     public DbSet<RuoloPermesso> RuoliPermessi => Set<RuoloPermesso>();
@@ -180,6 +182,14 @@ public class AssoAsteDbContext(DbContextOptions<AssoAsteDbContext> options) : Db
             e.Property(x => x.CaricatoDa).HasMaxLength(256);
         });
 
+        b.Entity<ModelloDocumento>(e =>
+        {
+            e.ToTable("ModelloDocumento");
+            e.HasKey(x => x.Codice);
+            e.Property(x => x.Codice).HasMaxLength(64);
+            e.Property(x => x.ModificatoDa).HasMaxLength(256);
+        });
+
         // Schema separato `accessi`: utenti, ruoli e permessi del back-office.
         const string accessi = "accessi";
         b.Entity<Ruolo>(e =>
@@ -238,5 +248,21 @@ public class AssoAsteDbContext(DbContextOptions<AssoAsteDbContext> options) : Db
             e.Property(x => x.JsonParameters).HasColumnName("jsonParameters");
             e.Property(x => x.NotificheMail).HasColumnName("notificheMail");
         });
+
+        DateInUtc(b);
+    }
+
+    /// <summary>
+    /// Le nostre tabelle salvano UTC, ma SQL Server restituisce datetime2 senza Kind: senza questo il JSON esce senza "Z" e il browser
+    /// lo legge come ora locale (1-2 ore di scarto). Le tabelle legacy (escluse dalle migration) le scrive il vecchio sito: restano come sono.
+    /// </summary>
+    static void DateInUtc(ModelBuilder b)
+    {
+        var utc = new ValueConverter<DateTime, DateTime>(v => v, v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
+        var utcNullable = new ValueConverter<DateTime?, DateTime?>(v => v, v => v.HasValue ? DateTime.SpecifyKind(v.Value, DateTimeKind.Utc) : v);
+        foreach (var entita in b.Model.GetEntityTypes().Where(t => !t.IsTableExcludedFromMigrations()))
+            foreach (var p in entita.GetProperties())
+                if (p.ClrType == typeof(DateTime)) p.SetValueConverter(utc);
+                else if (p.ClrType == typeof(DateTime?)) p.SetValueConverter(utcNullable);
     }
 }

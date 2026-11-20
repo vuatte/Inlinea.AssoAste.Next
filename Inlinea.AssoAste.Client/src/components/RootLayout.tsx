@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, Outlet, useLocation, useRouter } from '@tanstack/react-router'
-import { LoaderCircle, LogOut, Mail, Moon, Package, Search, ShieldCheck, Sun, Ticket, Users } from 'lucide-react'
+import { FileText, LoaderCircle, LogOut, Mail, Moon, Package, Search, ShieldCheck, Sun, Ticket, Users } from 'lucide-react'
 import { ApiError, logout, staImpersonando, terminaImpersonificazione } from '@/api'
 import { dopoCambioUtente, meQuery, puo } from '@/lib/auth'
 import { impostaTema, useTema } from '@/lib/tema'
@@ -104,6 +104,7 @@ export function RootLayout() {
               <SidebarGroupLabel>Configurazione</SidebarGroupLabel>
               <SidebarMenu>
                 {puo(profilo, 'email.modelli.gestisci') && <VoceMenu to="/configurazione/modelli-email" icona={<Mail />} etichetta="Modelli email" />}
+                {puo(profilo, 'email.modelli.gestisci') && <VoceMenu to="/configurazione/modello-contratto" icona={<FileText />} etichetta="Modello contratto" />}
                 {puo(profilo, 'prodotti.gestisci') && <VoceMenu to="/configurazione/prodotti" icona={<Package />} etichetta="Prodotti" />}
               </SidebarMenu>
             </SidebarGroup>
@@ -141,7 +142,7 @@ export function RootLayout() {
   )
 }
 
-type Destinazione = '/' | '/clienti/utenti-ricerche' | '/accessi/utenti' | '/accessi/ruoli' | '/configurazione/modelli-email' | '/configurazione/prodotti'
+type Destinazione = '/' | '/clienti/utenti-ricerche' | '/accessi/utenti' | '/accessi/ruoli' | '/configurazione/modelli-email' | '/configurazione/modello-contratto' | '/configurazione/prodotti'
 
 /** Voce attiva: per default la pagina e le sue sotto-pagine (es. un modello email dentro "Modelli email"). */
 function VoceMenu({ to, icona, etichetta, attiva = p => p.startsWith(to) }: { to: Destinazione; icona: React.ReactNode; etichetta: string; attiva?: (path: string) => boolean }) {

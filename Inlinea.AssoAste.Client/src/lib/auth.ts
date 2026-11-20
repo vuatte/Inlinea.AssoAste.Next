@@ -33,7 +33,8 @@ export async function guardiaHome({ context }: { context: { queryClient: QueryCl
 
 /** Dopo impersonificazione o ritorno al proprio utente i permessi sono altri: si butta la cache e si riparte dalla home (le guardie rivalutano). */
 export async function dopoCambioUtente(queryClient: QueryClient, router: AnyRouter) {
-  queryClient.clear()
+  // reset, non clear: clear() stacca le query dai componenti montati (il layout non si ridisegna e resta col profilo vecchio, senza banner)
+  await queryClient.resetQueries()
   await router.navigate({ to: '/' })
   await router.invalidate()
 }

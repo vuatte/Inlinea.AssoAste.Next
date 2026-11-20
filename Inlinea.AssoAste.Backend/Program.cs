@@ -56,6 +56,9 @@ builder.Services.AddSingleton(sp => Inlinea.AssoAste.Backend.Features.Email.Emai
     sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<Inlinea.AssoAste.Backend.Features.Email.EmailOptions>>().Value.Smtp));
 builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.Email.EmailService>();
 builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.Email.GestioneModelliEmail>();
+builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.Contratto.ContrattoService>();
+// Firma i token dei link di firma simulata (chiavi nel profilo utente / del pool IIS).
+builder.Services.AddDataProtection();
 // Gli enum dell'API staff (es. tipo di attivita') escono come stringhe; i DTO di compatibilita' col CRM usano int e non cambiano.
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
 // CORS solo in sviluppo (Vite su :5173); in produzione Client e backend stanno sullo stesso dominio.
@@ -65,6 +68,8 @@ if (builder.Environment.IsDevelopment())
 var app = builder.Build();
 // Configurazione email mancante: meglio fermarsi all'avvio che al primo invio.
 app.Services.GetRequiredService<Inlinea.AssoAste.Backend.Features.Email.IEmailTrasporto>();
+Inlinea.AssoAste.Backend.Features.Contratto.ContrattoService.ImpostaLicenza(
+    app.Configuration["Aspose:LicenzaWords"] is { Length: > 0 } lic ? Path.Combine(app.Environment.ContentRootPath, lic) : null, app.Logger);
 
 app.UseSerilogRequestLogging();
 if (app.Environment.IsDevelopment()) app.MapOpenApi();
@@ -87,6 +92,7 @@ Inlinea.AssoAste.Backend.Features.RicercheSalvate.SimulaEndpoint.MapSimula(app);
 Inlinea.AssoAste.Backend.Features.Email.ModelliEmailEndpoints.Map(app);
 Inlinea.AssoAste.Backend.Features.Prodotti.ProdottiEndpoints.Map(app);
 Inlinea.AssoAste.Backend.Features.Acquisto.AcquistoEndpoints.Map(app);
+Inlinea.AssoAste.Backend.Features.Contratto.ContrattoEndpoints.Map(app);
 app.MapGet("/health",() => Results.Ok(new { status = "ok" })).AllowAnonymous();
 
 // Avviso se nessuno puo' amministrare gli accessi (ne' Admin in DB ne' Auth:BootstrapAdmins).

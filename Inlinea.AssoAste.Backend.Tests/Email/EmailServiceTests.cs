@@ -51,10 +51,10 @@ public sealed class EmailServiceTests : IDisposable
         new() { ["Cliente.Email"] = email, ["Link.Preistruttoria"] = "https://e.it/p" };
 
     [Fact]
-    public async Task Seed_CreaI14_EUnSecondoGiroNonTocca()
+    public async Task Seed_CreaI16_EUnSecondoGiroNonTocca()
     {
         await Setup();
-        Assert.Equal(14, await _db.ModelliEmail.CountAsync());
+        Assert.Equal(16, await _db.ModelliEmail.CountAsync());
         var m = await _db.ModelliEmail.FindAsync("password-reset");
         m!.Oggetto = "Cambiato";
         await _db.SaveChangesAsync();
@@ -160,6 +160,7 @@ public sealed class EmailServiceTests : IDisposable
         Assert.Equal(OrigineAttivita.Sistema, a.Origine);
         Assert.Equal("DOM\\operatore", a.Autore);
         Assert.Equal("Attivazione del servizio – Documentazione richiesta", a.Oggetto);
+        Assert.StartsWith(m.Email.Html, a.Corpo);
         Assert.Contains("cliente@example.com", a.Corpo);
         var all = Assert.Single(a.Allegati);
         Assert.True(storage.Esiste(all.Percorso, 3));

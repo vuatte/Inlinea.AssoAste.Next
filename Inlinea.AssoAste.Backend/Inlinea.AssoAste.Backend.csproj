@@ -9,8 +9,14 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Features\Email\Impaginazioni\*.*" LogicalName="Impaginazioni.%(Filename)%(Extension)" />
+    <!-- Modello Word del contratto: letto dalla ContentRoot, va pubblicato con l'app -->
+    <None Update="Modelli\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Stessa versione del legacy: la licenza aziendale copre le versioni uscite fino al 14/07/2022 -->
+    <PackageReference Include="Aspose.Words" Version="22.7.0" />
+    <!-- Override della dipendenza transitiva di Aspose 2.80.1 (GHSA-j7hp-h8jx-5ppr) -->
+    <PackageReference Include="SkiaSharp" Version="2.88.9" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
     <PackageReference Include="HtmlSanitizer" Version="11.0.26" />
     <PackageReference Include="MailKit" Version="5.0.0" />

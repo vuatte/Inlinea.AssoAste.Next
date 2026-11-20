@@ -10,6 +10,17 @@ public record ForzaRequest(int StatoId, string Motivo);
 
 public static class IncidentEndpoints
 {
+    /// <summary>Null se l'allegato non esiste, è di un'altra richiesta o il file manca nello storage.</summary>
+    public static async Task<Email.AllegatoAperto?> ApriAllegato(AssoAsteDbContext db, Storage.IAllegatoStorage storage, Guid incidentId, Guid allegatoId, CancellationToken ct)
+    {
+        var a = await db.AttivitaAllegati.AsNoTracking()
+            .Where(x => x.Id == allegatoId && db.Attivita.Any(t => t.Id == x.AttivitaId && t.IncidentId == incidentId))
+            .FirstOrDefaultAsync(ct);
+        if (a is null) return null;
+        try { return new Email.AllegatoAperto(storage.Apri(a.Percorso), a.NomeFile, a.Mime); }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return null; }
+    }
+
     public static void MapIncidenti(this IEndpointRouteBuilder app)
     {
         var g = app.MapGroup("/incidenti").RequireAuthorization()
@@ -40,16 +51,25 @@ public static class IncidentEndpoints
                 Contatto = new { i.Contatto!.Id, i.Contatto.Nome, i.Contatto.Cognome, i.Contatto.RagioneSociale, i.Contatto.Email, i.Contatto.Cellulare, i.Contatto.Pec },
                 Righe = i.Righe.Select(r => new { r.Nome, r.Prezzo, r.AliquotaIva, r.Sconto, r.Quantita }),
                 Azioni = azioni,
-                i.AssegnatoA, AssegnatoNome = assegnatoNome,
-                AssegnatoIl = i.AssegnatoIl is { } il ? DateTime.SpecifyKind(il, DateTimeKind.Utc) : (DateTime?)null,
+                i.AssegnatoA, AssegnatoNome = assegnatoNome, i.AssegnatoIl,
             });
         });
 
         g.MapGet("/{id:guid}/timeline", async (Guid id, AssoAsteDbContext db, CancellationToken ct) =>
             await db.Incidenti.AnyAsync(i => i.Id == id, ct)
                 ? Results.Ok(await db.Attivita.Where(a => a.IncidentId == id).OrderByDescending(a => a.Data)
-                    .Select(a => new { a.Id, a.Tipo, a.Direzione, a.Autore, a.Data, a.Oggetto, a.Corpo, a.Origine }).ToListAsync(ct))
+                    .Select(a => new
+                    {
+                        a.Id, a.Tipo, a.Direzione, a.Autore, a.Data, a.Oggetto, a.Corpo, a.Origine,
+                        Allegati = a.Allegati.OrderBy(x => x.NomeFile).Select(x => new { x.Id, x.NomeFile, x.Mime, x.Dimensione }).ToList(),
+                    }).ToListAsync(ct))
                 : Results.NotFound());
+
+        // Allegato di un'attività in timeline (es. il PDF del contratto inviato), solo se appartiene a questa richiesta.
+        g.MapGet("/{id:guid}/allegati/{allegatoId:guid}", async (Guid id, Guid allegatoId, AssoAsteDbContext db, Storage.IAllegatoStorage storage, CancellationToken ct) =>
+            await ApriAllegato(db, storage, id, allegatoId, ct) is { } a
+                ? Results.File(a.Stream, a.Mime ?? "application/octet-stream", a.NomeFile)
+                : Results.NotFound(new { message = "Allegato non trovato." }));
 
         // Ogni azione dello staff sulla pratica la assegna a chi agisce (AssegnazioneService.Assegna prima del SaveChanges).
         g.MapPost("/{id:guid}/note", async (Guid id, NotaRequest r, ClaimsPrincipal u, AssoAsteDbContext db, AssegnazioneService assegnazione, CancellationToken ct) =>

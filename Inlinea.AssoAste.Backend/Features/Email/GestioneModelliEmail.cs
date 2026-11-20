@@ -24,7 +24,6 @@ public class GestioneModelliEmail(AssoAsteDbContext db, IAllegatoStorage storage
 {
     public const long MaxAllegato = 10L * 1024 * 1024;
 
-    static DateTime? Utc(DateTime? d) => d is { } x ? DateTime.SpecifyKind(x, DateTimeKind.Utc) : null;
 
     static bool Modificato(DefinizioneEmail d, ModelloEmail m)
     {
@@ -38,7 +37,7 @@ public class GestioneModelliEmail(AssoAsteDbContext db, IAllegatoStorage storage
         return CatalogoEmail.Tutti.Where(d => modelli.ContainsKey(d.Codice)).Select(d =>
         {
             var m = modelli[d.Codice];
-            return new ModelloEmailRiga(d.Codice, d.Nome, d.Descrizione, d.Area, m.Attivo, Utc(m.ModificatoIl), m.ModificatoDa, Modificato(d, m));
+            return new ModelloEmailRiga(d.Codice, d.Nome, d.Descrizione, d.Area, m.Attivo, m.ModificatoIl, m.ModificatoDa, Modificato(d, m));
         }).ToList();
     }
 
@@ -49,8 +48,8 @@ public class GestioneModelliEmail(AssoAsteDbContext db, IAllegatoStorage storage
         return new ModelloEmailDettaglio(d.Codice, d.Nome, d.Descrizione, d.Area, d.Impaginazione,
             d.Campi.Select(c => new CampoEmailDto(c.Chiave, c.Etichetta, c.Tipo, c.Esempio, c.Obbligatorio)).ToList(),
             EmailService.TestoDa(m), m.Attivo,
-            m.Allegati.OrderBy(a => a.NomeFile).Select(a => new AllegatoModelloDto(a.Id, a.NomeFile, a.Mime, a.Dimensione, Utc(a.CaricatoIl)!.Value)).ToList(),
-            Utc(m.ModificatoIl), m.ModificatoDa);
+            m.Allegati.OrderBy(a => a.NomeFile).Select(a => new AllegatoModelloDto(a.Id, a.NomeFile, a.Mime, a.Dimensione, a.CaricatoIl)).ToList(),
+            m.ModificatoIl, m.ModificatoDa);
     }
 
     public async Task<Esito> Salva(string codice, SalvaModelloRequest req, string? utente, CancellationToken ct = default)

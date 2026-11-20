@@ -27,15 +27,22 @@ public static partial class MotoreEmail
         if (string.IsNullOrWhiteSpace(t.Oggetto)) errori.Add("L'oggetto è obbligatorio.");
         if (string.IsNullOrWhiteSpace(t.A)) errori.Add("Il destinatario (A) è obbligatorio.");
         if (string.IsNullOrWhiteSpace(t.MittenteIndirizzo)) errori.Add("L'indirizzo del mittente è obbligatorio.");
-        var usate = Tutto(t).SelectMany(Chiavi).ToHashSet();
-        var note = d.Campi.ToDictionary(c => c.Chiave);
-        errori.AddRange(usate.Where(k => !note.ContainsKey(k)).Select(k => $"Il campo «{k}» non esiste per questo modello."));
-        errori.AddRange(d.Campi.Where(c => c.Obbligatorio && !usate.Contains(c.Chiave)).Select(c => $"Manca il campo obbligatorio «{c.Etichetta}»."));
+        errori.AddRange(ValidaCampi(d.Campi, Tutto(t)));
         // Indirizzi scritti a mano (i segnaposto si controllano all'invio): un indirizzo sbagliato romperebbe ogni invio del modello.
         foreach (var (nome, valore) in Indirizzabili(t))
             foreach (var x in Indirizzi(valore).Where(x => !Segnaposto().IsMatch(x) && !IndirizzoValido(x)))
                 errori.Add($"Indirizzo «{x}» non valido nel campo {nome}.");
         return errori;
+    }
+
+    /// <summary>Segnaposto sconosciuti e obbligatori mancanti nei testi dati (anche per i documenti, es. il contratto).</summary>
+    public static IEnumerable<string> ValidaCampi(IReadOnlyList<CampoEmail> campi, IEnumerable<string?> testi)
+    {
+        var usate = testi.SelectMany(Chiavi).ToHashSet();
+        var note = campi.Select(c => c.Chiave).ToHashSet();
+        return usate.Where(k => !note.Contains(k)).Select(k => $"Il campo «{k}» non esiste per questo modello.")
+            .Concat(campi.Where(c => c.Obbligatorio && !usate.Contains(c.Chiave)).Select(c => $"Manca il campo obbligatorio «{c.Etichetta}»."))
+            .ToList();
     }
 
     static IEnumerable<(string Nome, string? Valore)> Indirizzabili(TestoEmail t) =>
@@ -78,16 +85,7 @@ public static partial class MotoreEmail
         string InTesto(string? s) => s is null ? "" : Segnaposto().Replace(s, m =>
             campi.TryGetValue(m.Groups[1].Value, out var x) && x.Tipo != TipoCampo.Blocco ? Valore(x.Chiave) : "");
 
-        var blocchi = d.Campi.Where(x => x.Tipo == TipoCampo.Blocco).Select(x => Regex.Escape(x.Chiave)).ToList();
-        var corpo = blocchi.Count == 0 ? t.Corpo
-            : Regex.Replace(t.Corpo, @"<p>\s*(\{\{(?:" + string.Join("|", blocchi) + @")\}\})\s*</p>", "$1");
-        corpo = Segnaposto().Replace(corpo, m => campi.TryGetValue(m.Groups[1].Value, out var x) ? x.Tipo switch
-        {
-            TipoCampo.Blocco => x.Blocco!(c),
-            TipoCampo.Testo => WebUtility.HtmlEncode(Valore(x.Chiave)).Replace("\r\n", "\n").Replace("\n", "<br>"),
-            _ => WebUtility.HtmlEncode(Valore(x.Chiave)),
-        } : "");
-
+        var corpo = CompilaCorpo(d.Campi, t.Corpo, c);
         var oggetto = InTesto(t.Oggetto).Trim();
         var html = d.Impaginazione switch
         {
@@ -104,6 +102,21 @@ public static partial class MotoreEmail
             if (lista.FirstOrDefault(x => !IndirizzoValido(x)) is { } errato)
                 throw new InvalidOperationException($"Indirizzo «{errato}» non valido nel campo {nome} del modello «{d.Codice}».");
         return e;
+    }
+
+    /// <summary>Sostituisce i segnaposto di un corpo HTML: testi con escape, blocchi come HTML. Un blocco da solo nel paragrafo lo sostituisce.</summary>
+    public static string CompilaCorpo(IReadOnlyList<CampoEmail> campi, string corpo, ContestoEmail c)
+    {
+        var perChiave = campi.ToDictionary(x => x.Chiave);
+        string Valore(string k) => c.Valori.TryGetValue(k, out var v) ? v ?? "" : "";
+        var blocchi = campi.Where(x => x.Tipo == TipoCampo.Blocco).Select(x => Regex.Escape(x.Chiave)).ToList();
+        if (blocchi.Count > 0) corpo = Regex.Replace(corpo, @"<p>\s*(\{\{(?:" + string.Join("|", blocchi) + @")\}\})\s*</p>", "$1");
+        return Segnaposto().Replace(corpo, m => perChiave.TryGetValue(m.Groups[1].Value, out var x) ? x.Tipo switch
+        {
+            TipoCampo.Blocco => x.Blocco!(c),
+            TipoCampo.Testo => WebUtility.HtmlEncode(Valore(x.Chiave)).Replace("\r\n", "\n").Replace("\n", "<br>"),
+            _ => WebUtility.HtmlEncode(Valore(x.Chiave)),
+        } : "");
     }
 
     static string? NullSeVuoto(string s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();

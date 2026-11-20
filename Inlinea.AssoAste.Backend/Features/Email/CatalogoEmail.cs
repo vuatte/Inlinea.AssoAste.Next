@@ -42,7 +42,9 @@ public static partial class CatalogoEmail
     public static DefinizioneEmail? Trova(string codice) => Tutti.FirstOrDefault(d => d.Codice == codice);
 
     /// <summary>Valori ed elenchi di esempio: per anteprima e invio di prova.</summary>
-    public static ContestoEmail Esempio(DefinizioneEmail d) => new(
-        d.Campi.Where(c => c.Tipo != TipoCampo.Blocco).ToDictionary(c => c.Chiave, c => (string?)c.Esempio),
-        d.Campi.Where(c => c.EsempioElenco is not null).ToDictionary(c => c.Chiave, c => c.EsempioElenco!));
+    public static ContestoEmail Esempio(DefinizioneEmail d) => Esempio(d.Campi);
+
+    public static ContestoEmail Esempio(IReadOnlyList<CampoEmail> campi) => new(
+        campi.Where(c => c.Tipo != TipoCampo.Blocco).ToDictionary(c => c.Chiave, c => (string?)c.Esempio),
+        campi.Where(c => c.EsempioElenco is not null).ToDictionary(c => c.Chiave, c => c.EsempioElenco!));
 }

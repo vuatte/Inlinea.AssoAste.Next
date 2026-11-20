@@ -64,7 +64,9 @@ public class EmailService(AssoAsteDbContext db, IEmailTrasporto trasporto, IAlle
         await Registra(c.IncidentId, i => new Attivita
         {
             IncidentId = i.Id, Tipo = TipoAttivita.Email, Direzione = DirezioneAttivita.Uscita, Origine = OrigineAttivita.Sistema,
-            Autore = c.Autore ?? "Sistema", Oggetto = e.Oggetto, Corpo = e.Testo + "\n\nDestinatari: " + string.Join(", ", destinatari),
+            // HTML del modello: la scheda lo mostra formattato (iframe isolato); l'anteprima in timeline ne estrae il testo.
+            Autore = c.Autore ?? "Sistema", Oggetto = e.Oggetto,
+            Corpo = e.Html + "<hr><p>Destinatari: " + System.Net.WebUtility.HtmlEncode(string.Join(", ", destinatari)) + "</p>",
         }, allegati, ct);
         return new EsitoInvio(true, null, destinatari);
     }

@@ -76,8 +76,7 @@ public static class IncidentiElenco
         }).ToListAsync(ct);
         var perId = righe.ToDictionary(r => r.Id);
         var items = idPagina.Where(perId.ContainsKey).Select(id => perId[id]).Select(r => new RigaElenco(
-            // datetime2 torna senza Kind: è UTC (DateTime.UtcNow alla creazione), va dichiarato perché il JSON abbia la "Z"
-            r.Id, r.TicketNumberCrm ?? $"CAS-{r.Numero:D5}", r.Titolo, r.StatoId, r.Stato, DateTime.SpecifyKind(r.CreatoIl, DateTimeKind.Utc), r.StatoPagamento.ToString(), r.Contratto?.ToString(),
+            r.Id, r.TicketNumberCrm ?? $"CAS-{r.Numero:D5}", r.Titolo, r.StatoId, r.Stato, r.CreatoIl, r.StatoPagamento.ToString(), r.Contratto?.ToString(),
             r.Contatto, r.ContattoId, r.Email, r.AssegnatoA, r.AssegnatoA is null ? null : AssegnazioneService.NomeMostrato(r.AssegnatoA, r.NomeUtente))).ToList();
 
         return new RisultatoElenco(total, items, new ConteggiElenco(perStato.Sum(p => p.N), mie, perStato));

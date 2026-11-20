@@ -166,6 +166,32 @@ public static partial class CatalogoEmail
             Testo("AssoAste", "{{Cliente.Email}}", "Modulo Ordine {{Richiesta.Ticket}}",
                 "<p>Gentile {{Cliente.Nome}} {{Cliente.Cognome}},</p><p>La invitiamo a firmare il documento relativo al Modulo Ordine {{Richiesta.Ticket}}.</p>",
                 sito: false));
+
+        // shortcut: sostituisce la busta DocuSign finché non ci sono le credenziali; il link registra la firma senza valore legale.
+        yield return new("contratto-firma", "Contratto da firmare (firma simulata)",
+            "Quando parte: lo staff invia il contratto alla firma. Allega il Modulo Ordine in PDF e contiene il link di firma simulata (solo ambienti di prova).",
+            AreaEmail.Firma, Impaginazione.Cliente,
+            [clienteEmail, ClienteNome, ClienteCognome, T("Richiesta.Ticket", "Numero pratica", "CAS-02066-A1B2C3", o: true),
+             L("Link.FirmaContratto", "Link di firma del contratto")],
+            Testo("Contratto AssoAste", "{{Cliente.Email}}", "Modulo Ordine {{Richiesta.Ticket}} – firma del contratto",
+                "<p>Gentile {{Cliente.Nome}} {{Cliente.Cognome}},</p>" +
+                "<p>in allegato trova il Modulo Ordine relativo alla pratica {{Richiesta.Ticket}}.</p>" +
+                "<p>Dopo averlo letto, per sottoscriverlo clicchi sul pulsante qui sotto:</p>" +
+                "<p><a href=\"{{Link.FirmaContratto}}\"><strong>Firma il contratto</strong></a></p>" +
+                "<p>Il servizio sarà attivato dopo la firma del contratto e il pagamento.</p>" + Chiusura,
+                sito: false));
+
+        yield return new("contabile-respinta", "Contabile del bonifico respinta",
+            "Quando parte: lo staff respinge la contabile del bonifico caricata dal cliente. Riporta il motivo scritto dallo staff.",
+            AreaEmail.Firma, Impaginazione.Cliente,
+            [clienteEmail, ClienteNome, ClienteCognome, T("Richiesta.Ticket", "Numero pratica", "CAS-02066-A1B2C3", o: true),
+             T("Contabile.Motivo", "Motivo del rifiuto", "L'importo del bonifico non corrisponde al totale del contratto.", o: true)],
+            Testo("AssoAste", "{{Cliente.Email}}", "Pratica {{Richiesta.Ticket}} – contabile del bonifico non accettata",
+                "<p>Gentile {{Cliente.Nome}} {{Cliente.Cognome}},</p>" +
+                "<p>non abbiamo potuto accettare la contabile del bonifico caricata per la pratica {{Richiesta.Ticket}}, per questo motivo:</p>" +
+                "<p>{{Contabile.Motivo}}</p>" +
+                "<p>La invitiamo a caricare una nuova contabile dalla sua area riservata sul sito.</p>" + Chiusura,
+                sito: false));
     }
 
     static string RiferimentiPratica(ContestoEmail c)

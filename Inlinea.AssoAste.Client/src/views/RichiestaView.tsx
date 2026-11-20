@@ -1,30 +1,35 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
+import { conferma } from '@/components/conferma'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getRouteApi, Link } from '@tanstack/react-router'
-import { ArrowLeft, LoaderCircle } from 'lucide-react'
-import { api, etichetta, type Attivita, type Dettaglio, type Stato } from '@/api'
+import { ArrowLeft, AtSign, History, Ticket, CalendarDays, CreditCard, FilePen, Gavel, LoaderCircle, Mail, Package, Paperclip, Phone, UserRound } from 'lucide-react'
+import { toast } from 'sonner'
+import { api, apiBlob, apiForm, etichetta, type AllegatoAttivita, type Attivita, type Dettaglio, type Stato } from '@/api'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
 import { meQuery, usePermessi } from '@/lib/auth'
 import { dataOra, euro, val } from '@/lib/formato'
-import { classiStato } from '@/lib/stati'
-import { Campo, Scheda } from '@/components/Scheda'
+import { classiEsito, classiStato, classiTipoAttivita } from '@/lib/stati'
+import { anteprimaContrattoRichiesta, apriPdf, testoContrattoRichiesta } from '@/lib/contratto'
+import type { CampoEmail } from '@/lib/modelliEmail'
 
 const route = getRouteApi('/richieste/$id')
+// Tiptap fuori dal bundle iniziale (la scheda richiesta ci sta): l'editor si carica solo se si modifica il testo del contratto.
+const EditorEmail = lazy(() => import('@/components/email/EditorEmail').then(m => ({ default: m.EditorEmail })))
 
 // Etichette leggibili per gli eventi staff (i nomi tecnici sono quelli della tabella TransizioneStato).
 const etichette: Record<string, string> = { LavorazioneIniziata: 'Inizia lavorazione', Completata: 'Segna come completata', Annullata: 'Annulla richiesta' }
 // Colore in timeline per tipo di attività (TipoAttivita del Backend).
 const coloreTipo: Record<string, string> = {
-  Email: 'bg-blue-500', Nota: 'bg-amber-500', Telefonata: 'bg-emerald-500', CambioStato: 'bg-slate-400', Sistema: 'bg-slate-400',
+  Email: 'bg-orange-500', Nota: 'bg-amber-500', Telefonata: 'bg-emerald-500', CambioStato: 'bg-violet-500', Sistema: 'bg-slate-400',
 }
 const nomeTipo = (tipo: string) => (tipo === 'CambioStato' ? 'Cambio stato' : tipo)
 const eHtml = (corpo: string | null) => !!corpo && /<[a-z!/]/i.test(corpo)
@@ -43,6 +48,55 @@ const conFontBase = (html: string) => `<style>body{margin:12px;font-family:syste
 const eMia = (assegnatoA: string | null, account: string | undefined) =>
   !!assegnatoA && !!account && assegnatoA.toUpperCase() === account.toUpperCase()
 
+/** Totali come ContrattoService.Calcola: prezzi IVA esclusa, IVA arrotondata al centesimo per riga, sconto ignorato. */
+function totali(righe: Dettaglio['righe']) {
+  return righe.reduce((t, r) => {
+    const imp = r.prezzo * r.quantita
+    return { imponibile: t.imponibile + imp, iva: t.iva + Math.round(imp * r.aliquotaIva) / 100 }
+  }, { imponibile: 0, iva: 0 })
+}
+
+/** Titolo di card: icona colorata, testo marcato e linea di separazione dal contenuto. */
+function TitoloCard({ icona, children }: { icona: ReactNode; children: ReactNode }) {
+  return (
+    // -mt annulla il padding superiore della Card: lo sfondo arriva fino al bordo
+    <CardHeader className="-mt-(--card-spacing) border-b bg-muted/60 pt-(--card-spacing)">
+      <CardTitle className="flex flex-wrap items-center gap-2 font-semibold">
+        <span className="flex size-7 items-center justify-center rounded-md bg-primary/10 text-primary [&_svg]:size-4">{icona}</span>
+        {children}
+      </CardTitle>
+    </CardHeader>
+  )
+}
+
+/** Etichetta piccola sopra, valore sotto: per card strette (mezza colonna). */
+function Info({ label, children }: { label: string; children: ReactNode }) {
+  return <div className="min-w-0"><div className="text-xs text-muted-foreground">{label}</div><div className="wrap-anywhere">{children}</div></div>
+}
+
+/** Riquadro di stato (contratto o pagamento) con badge colorato. */
+function Esito({ icona, label, valore }: { icona: ReactNode; label: string; valore: string | null }) {
+  return (
+    <div className="flex items-center gap-3 rounded-lg border p-3">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground [&_svg]:size-4.5">{icona}</span>
+      <div className="min-w-0">
+        <div className="text-xs text-muted-foreground">{label}</div>
+        <Badge className={cn('mt-0.5 border-transparent', classiEsito(valore))}>{etichetta(valore)}</Badge>
+      </div>
+    </div>
+  )
+}
+
+function Contatto({ icona, label, valore, href }: { icona: ReactNode; label: string; valore: string | null; href: string }) {
+  return (
+    <div className="flex items-center gap-2.5 text-sm">
+      <span className="text-muted-foreground [&_svg]:size-4" title={label}>{icona}</span>
+      <span className="sr-only">{label}: </span>
+      {valore ? <a className="min-w-0 wrap-anywhere hover:underline" href={href}>{valore}</a> : <span className="text-muted-foreground">—</span>}
+    </div>
+  )
+}
+
 type AttivitaVista = Attivita & { testo: string }
 const BLOCCO = 20
 
@@ -58,7 +112,9 @@ export function RichiestaView() {
   // Scritture: dopo il successo si ricaricano scheda, timeline ed elenco (l'azione può aver cambiato stato e assegnatario);
   // gli errori (es. 409 transizione non ammessa) restano visibili sopra la scheda.
   const scrivi = useMutation({
-    mutationFn: ({ path, body }: { path: string; body: unknown }) => api(path, { method: 'POST', body: JSON.stringify(body) }),
+    // FormData = caricamento di un file (es. contabile del bonifico)
+    mutationFn: ({ path, body }: { path: string; body: unknown }) =>
+      body instanceof FormData ? apiForm(path, body) : api(path, { method: 'POST', body: JSON.stringify(body) }),
     onSuccess: () => Promise.all([
       queryClient.invalidateQueries({ queryKey: ['richiesta', id] }),
       queryClient.invalidateQueries({ queryKey: ['richieste'] }),
@@ -69,6 +125,9 @@ export function RichiestaView() {
   const [visibili, setVisibili] = useState(BLOCCO)
   const [selezionata, setSelezionata] = useState<AttivitaVista | null>(null)
   const [forzaAperta, setForzaAperta] = useState(false)
+  const [invioAperto, setInvioAperto] = useState(false)
+  const [motivoAperto, setMotivoAperto] = useState<'pagato' | 'respingi' | null>(null)
+  const [scaricando, setScaricando] = useState(false)
 
   const d = dettaglio.data
   if (dettaglio.isPending) return <LoaderCircle className="mx-auto mt-16 size-6 animate-spin text-muted-foreground" aria-label="Caricamento" />
@@ -90,55 +149,137 @@ export function RichiestaView() {
 
       {d && (
         <>
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <h1 className="flex items-center gap-2 text-2xl font-semibold">
-                {d.ticket}
-                <span className={cn('rounded-full px-2.5 py-0.5 text-sm font-medium', classiStato(d.statoId))}>{d.stato}</span>
-              </h1>
-              <p className="text-muted-foreground">{d.titolo ?? 'Senza titolo'} · creata il {dataOra(d.creatoIl)}</p>
-              <p className="text-sm">{d.assegnatoNome ? <>Assegnata a: <strong>{d.assegnatoNome}</strong></> : <span className="text-muted-foreground">Non assegnata</span>}</p>
+          <Card>
+            <TitoloCard icona={<Ticket />}>
+              <h1 className="text-lg font-semibold">Richiesta {d.ticket}</h1>
+              <Badge className={cn('border-transparent', classiStato(d.statoId))}>{d.stato}</Badge>
+            </TitoloCard>
+            <CardContent className="flex flex-wrap items-start justify-between gap-4">
+            <div className="min-w-0 space-y-1.5">
+              <p className="text-base">{d.titolo ?? <span className="text-muted-foreground">Senza titolo</span>}</p>
+              <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5"><CalendarDays className="size-4" />Creata il {dataOra(d.creatoIl)}</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <UserRound className="size-4" />
+                  {d.assegnatoNome ? <>Assegnata a <strong className="font-medium text-foreground">{d.assegnatoNome}</strong></> : 'Non assegnata'}
+                </span>
+              </div>
             </div>
             <div className="flex flex-wrap gap-2">
               {!eMia(d.assegnatoA, me.data?.account) && (
                 <Button variant="secondary" disabled={scrivi.isPending} onClick={() => scrivi.mutate({ path: `/incidenti/${id}/presa-in-carico`, body: {} })}>Prendo in carico</Button>
               )}
               {d.azioni.map(a => (
-                <Button key={a} disabled={scrivi.isPending} onClick={() => scrivi.mutate({ path: `/incidenti/${id}/stato`, body: { evento: a } })}>{etichette[a] ?? a}</Button>
+                <Button key={a} disabled={scrivi.isPending} onClick={async () => {
+                  if (a === 'Annullata' && !(await conferma({ titolo: 'Annulla richiesta', testo: `Annullare la richiesta ${d.ticket}?`, conferma: 'Annulla richiesta', pericolosa: true }))) return
+                  scrivi.mutate({ path: `/incidenti/${id}/stato`, body: { evento: a } })
+                }}>{etichette[a] ?? a}</Button>
               ))}
               <Button variant="outline" disabled={scrivi.isPending} onClick={() => setForzaAperta(true)}>Forza stato…</Button>
             </div>
-          </div>
-          {d.descrizione && <p className="rounded-lg border bg-card px-4 py-3 whitespace-pre-wrap">{d.descrizione}</p>}
+            </CardContent>
+            {d.descrizione && (
+              <CardContent className="border-t pt-4">
+                <div className="mb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">Descrizione</div>
+                <p className="whitespace-pre-wrap">{d.descrizione}</p>
+              </CardContent>
+            )}
+          </Card>
 
           <div className="grid items-start gap-4 min-[1100px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <div className="flex flex-col gap-4">
-              <Scheda titolo="Cliente">
-                <Campo label="Nominativo">{can('clienti.visualizza') ? <Link to="/clienti/$id" params={{ id: d.contatto.id }} className="underline">{val(cliente)}</Link> : val(cliente)}</Campo>
-                <Campo label="Email">{d.contatto.email ? <a className="underline" href={`mailto:${d.contatto.email}`}>{d.contatto.email}</a> : '—'}</Campo>
-                <Campo label="PEC">{d.contatto.pec ? <a className="underline" href={`mailto:${d.contatto.pec}`}>{d.contatto.pec}</a> : '—'}</Campo>
-                <Campo label="Cellulare">{d.contatto.cellulare ? <a className="underline" href={`tel:${d.contatto.cellulare}`}>{d.contatto.cellulare}</a> : '—'}</Campo>
-              </Scheda>
-              <Scheda titolo="Procedura">
-                <Campo label="Numero / anno">{val(d.numeroProcedura)} / {val(d.annoProcedura)}</Campo>
-                <Campo label="Lotto">{val(d.lotto)}</Campo>
-                <Campo label="Id asta">{val(d.idAsta)}</Campo>
-              </Scheda>
-              <Scheda titolo="Contratto e pagamento">
-                <Campo label="Contratto">{etichetta(d.contratto)}</Campo>
-                <Campo label="Preferenza cliente">{etichetta(d.preferenzaPagamento)}</Campo>
-                <Campo label="Metodo">{etichetta(d.metodoPagamento)}</Campo>
-                <Campo label="Pagamento">{etichetta(d.pagamento)}</Campo>
-                <Campo label="Notifica post-firma">{val(d.notificaPostFirma)}</Campo>
-              </Scheda>
               <Card>
-                <CardHeader><CardTitle>Prodotti</CardTitle></CardHeader>
+                <TitoloCard icona={<FilePen />}>Contratto e pagamento</TitoloCard>
+                <CardContent className="space-y-4">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <Esito icona={<FilePen />} label="Contratto" valore={d.contratto} />
+                    <Esito icona={<CreditCard />} label="Pagamento" valore={d.pagamento} />
+                  </div>
+                  {d.pagamento === 'ContabileDaVerificare' && (
+                    <Alert className="border-amber-500/50 text-amber-900 dark:text-amber-200">
+                      <AlertDescription className="text-inherit">Il cliente ha caricato la contabile del bonifico: aprila dalla timeline (graffetta), poi conferma il pagamento o respingi la contabile.</AlertDescription>
+                    </Alert>
+                  )}
+                  <div className="grid gap-x-4 gap-y-3 sm:grid-cols-3">
+                    <Info label="Preferenza cliente">{etichetta(d.preferenzaPagamento)}</Info>
+                    <Info label="Metodo">{etichetta(d.metodoPagamento)}</Info>
+                    <Info label="Notifica post-firma">{val(d.notificaPostFirma)}</Info>
+                  </div>
+                </CardContent>
+                {can('richieste.gestisci') && (
+                <CardFooter className="flex-wrap gap-2">
+                  <Button variant="outline" size="sm" disabled={scaricando} onClick={() => {
+                    setScaricando(true)
+                    mostraContratto(id, d.ticket).catch((e: Error) => toast.error(e.message)).finally(() => setScaricando(false))
+                  }}>
+                    {scaricando && <LoaderCircle className="animate-spin" aria-hidden />}
+                    {scaricando ? 'Preparazione…' : 'Anteprima contratto'}
+                  </Button>
+                  {d.statoId === IN_ATTESA_ATTIVAZIONE && d.contratto !== 'Firmato' && (
+                    <Button size="sm" disabled={scrivi.isPending} onClick={() => setInvioAperto(true)}>{d.contratto === 'Inviato' ? 'Reinvia per la firma' : 'Invia per la firma'}</Button>
+                  )}
+                  {d.pagamento === 'ContabileDaVerificare' && (
+                    <>
+                      <Button size="sm" disabled={scrivi.isPending} onClick={async () => {
+                        if (await conferma({ titolo: 'Conferma pagamento', testo: 'La contabile è corretta? Il pagamento risulterà ricevuto e, con il contratto firmato, la richiesta si attiva.', conferma: 'Conferma pagamento' }))
+                          scrivi.mutate({ path: `/incidenti/${id}/pagamento/conferma-contabile`, body: {} })
+                      }}>Conferma pagamento</Button>
+                      <Button size="sm" variant="outline" className="text-destructive" disabled={scrivi.isPending} onClick={() => setMotivoAperto('respingi')}>Respingi contabile</Button>
+                    </>
+                  )}
+                  {d.contratto === 'Firmato' && d.pagamento !== 'Pagato' && (
+                    <>
+                      {d.metodoPagamento === 'Bonifico' && <Button size="sm" variant="outline" disabled={scrivi.isPending} nativeButton={false} render={<label />} className="cursor-pointer">
+                        Carica contabile
+                        <input type="file" accept=".pdf,.jpg,.jpeg,.png" className="sr-only" onChange={e => {
+                          const file = e.target.files?.[0]
+                          e.target.value = ''
+                          if (!file) return
+                          if (file.size > 5 * 1024 * 1024) { toast.error('Il file non può superare 5 MB.'); return }
+                          const form = new FormData()
+                          form.append('file', file)
+                          scrivi.mutate({ path: `/incidenti/${id}/pagamento/contabile`, body: form }, { onSuccess: () => toast.success('Contabile caricata: ora è da verificare.') })
+                        }} />
+                      </Button>}
+                      {d.pagamento !== 'ContabileDaVerificare' && (
+                        <Button size="sm" variant="outline" disabled={scrivi.isPending} onClick={() => setMotivoAperto('pagato')}>Segna come pagato</Button>
+                      )}
+                    </>
+                  )}
+                </CardFooter>
+                )}
+              </Card>
+
+              <div className="grid items-start gap-4 md:grid-cols-2">
+                <Card>
+                  <TitoloCard icona={<UserRound />}>Cliente</TitoloCard>
+                  <CardContent className="space-y-3">
+                    <p className="text-base font-medium">
+                      {can('clienti.visualizza') ? <Link to="/clienti/$id" params={{ id: d.contatto.id }} className="hover:underline">{val(cliente)}</Link> : val(cliente)}
+                    </p>
+                    <Contatto icona={<Mail />} label="Email" valore={d.contatto.email} href={`mailto:${d.contatto.email}`} />
+                    <Contatto icona={<AtSign />} label="PEC" valore={d.contatto.pec} href={`mailto:${d.contatto.pec}`} />
+                    <Contatto icona={<Phone />} label="Cellulare" valore={d.contatto.cellulare} href={`tel:${d.contatto.cellulare}`} />
+                  </CardContent>
+                </Card>
+                <Card>
+                  <TitoloCard icona={<Gavel />}>Procedura</TitoloCard>
+                  <CardContent className="grid grid-cols-2 gap-x-4 gap-y-3">
+                    <Info label="Numero / anno">{val(d.numeroProcedura)} / {val(d.annoProcedura)}</Info>
+                    <Info label="Lotto">{val(d.lotto)}</Info>
+                    <Info label="Id asta">{val(d.idAsta)}</Info>
+                  </CardContent>
+                </Card>
+              </div>
+
+              <Card>
+                <TitoloCard icona={<Package />}>Prodotti</TitoloCard>
                 <CardContent>
                   <Table>
                     <TableHeader>
                       <TableRow>
                         <TableHead>Prodotto</TableHead><TableHead className="text-right">Q.tà</TableHead><TableHead className="text-right">Prezzo</TableHead>
-                        <TableHead className="text-right">Sconto</TableHead><TableHead className="text-right">IVA</TableHead>
+                        <TableHead className="text-right">IVA</TableHead><TableHead className="text-right">Importo</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -146,29 +287,41 @@ export function RichiestaView() {
                       {d.righe.map((r, i) => (
                         <TableRow key={i}>
                           <TableCell>{r.nome}</TableCell><TableCell className="text-right">{r.quantita}</TableCell><TableCell className="text-right">{euro(r.prezzo)}</TableCell>
-                          <TableCell className="text-right">{r.sconto ? r.sconto.toLocaleString('it-IT') : '—'}</TableCell><TableCell className="text-right">{r.aliquotaIva}%</TableCell>
+                          <TableCell className="text-right">{r.aliquotaIva}%</TableCell><TableCell className="text-right">{euro(r.prezzo * r.quantita)}</TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
+                    {d.righe.length > 0 && (() => {
+                      const t = totali(d.righe)
+                      return (
+                        <TableFooter>
+                          <TableRow><TableCell colSpan={4} className="text-right font-normal text-muted-foreground">Imponibile</TableCell><TableCell className="text-right">{euro(t.imponibile)}</TableCell></TableRow>
+                          <TableRow><TableCell colSpan={4} className="text-right font-normal text-muted-foreground">IVA</TableCell><TableCell className="text-right">{euro(t.iva)}</TableCell></TableRow>
+                          <TableRow><TableCell colSpan={4} className="text-right">Totale</TableCell><TableCell className="text-right">{euro(t.imponibile + t.iva)}</TableCell></TableRow>
+                        </TableFooter>
+                      )
+                    })()}
                   </Table>
                 </CardContent>
               </Card>
             </div>
 
             <Card>
-              <CardHeader><CardTitle>Timeline</CardTitle></CardHeader>
+              <TitoloCard icona={<History />}>Timeline</TitoloCard>
               <CardContent className="space-y-4">
                 <Textarea value={nota} onChange={e => setNota(e.target.value)} placeholder="Aggiungi una nota interna" rows={3} aria-label="Nota interna" />
                 <div className="flex justify-end">
                   <Button disabled={scrivi.isPending || !nota.trim()} onClick={aggiungiNota}>Aggiungi nota</Button>
                 </div>
                 {attivita.length === 0 && !timeline.isPending && <p className="py-6 text-center text-muted-foreground">Nessuna attività.</p>}
+                {/* scorrimento interno: la pagina non si allunga con la storia della richiesta; pl/pt per non tagliare pallini e anello */}
+                <div className="max-h-[65vh] overflow-y-auto pt-1 pl-1 pr-2">
                 <ol className="relative ml-1.5 border-l">
                   {vista.map(a => (
                     <li key={a.id} className="mb-5 ml-4">
                       <span className={cn('absolute -left-1.5 mt-1.5 size-3 rounded-full ring-4 ring-card', coloreTipo[a.tipo] ?? 'bg-slate-400')} />
                       <time className="text-xs text-muted-foreground">{dataOra(a.data)}</time>
-                      <ContenutoAttivita a={a} onApri={a.testo ? () => setSelezionata(a) : undefined} />
+                      <ContenutoAttivita a={a} onApri={a.testo || a.allegati.length > 0 ? () => setSelezionata(a) : undefined} />
                     </li>
                   ))}
                 </ol>
@@ -177,12 +330,14 @@ export function RichiestaView() {
                     <Button variant="outline" onClick={() => setVisibili(v => v + BLOCCO)}>Mostra altre attività ({attivita.length - visibili})</Button>
                   </div>
                 )}
+                </div>
               </CardContent>
             </Card>
           </div>
 
           <Sheet open={!!selezionata} onOpenChange={o => !o && setSelezionata(null)}>
-            <SheetContent side="right" className="w-full data-[side=right]:sm:max-w-[50vw]">
+            {/* larghezza sulle email: i template sono larghi al massimo 600px (+ margini iframe e scrollbar) */}
+            <SheetContent side="right" className="w-full data-[side=right]:sm:max-w-170">
               {selezionata && (
                 <>
                   <SheetHeader>
@@ -195,12 +350,36 @@ export function RichiestaView() {
                       ? <iframe className="h-full min-h-[60vh] w-full rounded-md border bg-white" srcDoc={conFontBase(selezionata.corpo!)} sandbox="" title="Contenuto dell'attività" />
                       : <p className="whitespace-pre-wrap wrap-anywhere">{selezionata.testo}</p>}
                   </div>
+                  {selezionata.allegati.length > 0 && (
+                    <div className="border-t px-4 py-3">
+                      <p className="mb-1 text-sm font-medium">Allegati</p>
+                      <ul>
+                        {selezionata.allegati.map(x => (
+                          <li key={x.id}>
+                            <Button variant="link" className="h-auto p-0" onClick={() => apriAllegato(id, x).catch((e: Error) => toast.error(e.message))}>
+                              <Paperclip />{x.nomeFile}
+                            </Button>
+                            <span className="ml-2 text-sm text-muted-foreground">{dimensione(x.dimensione)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </>
               )}
             </SheetContent>
           </Sheet>
 
           <ForzaStato id={id} statoAttuale={d.statoId} aperto={forzaAperta} onChiudi={() => setForzaAperta(false)} scrivi={scrivi} />
+          <InviaContratto id={id} ticket={d.ticket} preferenza={d.preferenzaPagamento} aperto={invioAperto} onChiudi={() => setInvioAperto(false)} scrivi={scrivi} />
+          <DialogMotivo aperto={motivoAperto === 'pagato'} onChiudi={() => setMotivoAperto(null)} scrivi={scrivi}
+            path={`/incidenti/${id}/pagamento/segna-pagato`} titolo="Segna come pagato" pulsante="Conferma pagamento"
+            descrizione="Registra un pagamento arrivato per altre vie (es. bonifico senza contabile). Con contratto firmato e pagamento registrato la richiesta si attiva."
+            segnaposto="Motivo (obbligatorio), es. bonifico ricevuto il…" />
+          <DialogMotivo aperto={motivoAperto === 'respingi'} onChiudi={() => setMotivoAperto(null)} scrivi={scrivi}
+            path={`/incidenti/${id}/pagamento/respingi-contabile`} titolo="Respingi la contabile" pulsante="Respingi e avvisa il cliente" pericolosa
+            descrizione="Il cliente riceve un'email con il motivo e l'invito a caricare una nuova contabile."
+            segnaposto="Motivo (obbligatorio, lo legge il cliente), es. l'importo non corrisponde al totale" />
         </>
       )}
     </div>
@@ -210,11 +389,27 @@ export function RichiestaView() {
 function Meta({ a, conData }: { a: Attivita; conData?: boolean }) {
   return (
     <span className="flex flex-wrap items-center gap-1.5">
-      <Badge variant="outline">{nomeTipo(a.tipo)}</Badge>
+      <Badge variant="outline" className={cn('border-transparent', classiTipoAttivita(a.tipo))}>{nomeTipo(a.tipo)}</Badge>
       {a.direzione && <Badge variant="secondary">{a.direzione}</Badge>}
       <span className="text-sm text-muted-foreground">{a.autore ?? 'sistema'}{conData && ` · ${dataOra(a.data)}`}</span>
+      {a.allegati.length > 0 && (
+        <span className="inline-flex items-center gap-0.5 text-sm text-muted-foreground" title={a.allegati.map(x => x.nomeFile).join(', ')}>
+          <Paperclip className="size-3.5" aria-label="Allegati" />{a.allegati.length}
+        </span>
+      )}
     </span>
   )
+}
+
+const dimensione = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.ceil(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`)
+
+/** PDF e immagini si aprono in una nuova scheda, il resto si scarica. */
+async function apriAllegato(id: string, x: AllegatoAttivita) {
+  const file = await apiBlob(`/incidenti/${id}/allegati/${x.id}`)
+  if (/^(application\/pdf|image\/)/.test(x.mime ?? '')) { apriPdf(file, x.nomeFile); return }
+  const url = URL.createObjectURL(file)
+  Object.assign(document.createElement('a'), { href: url, download: x.nomeFile }).click()
+  setTimeout(() => URL.revokeObjectURL(url), 60000)
 }
 
 /** Anteprima in timeline: 3 righe di testo; se c'è un corpo, il dettaglio completo si apre nel pannello laterale. */
@@ -235,6 +430,124 @@ function ContenutoAttivita({ a, onApri }: { a: AttivitaVista; onApri?: () => voi
 }
 
 type Scrittura = ReturnType<typeof useMutation<unknown, Error, { path: string; body: unknown }>>
+
+const IN_ATTESA_ATTIVAZIONE = 2
+
+/** Apre il PDF del contratto compilato con i dati attuali, eventualmente con il testo modificato (non cambia lo stato). */
+async function mostraContratto(id: string, ticket: string, corpo?: string) {
+  apriPdf(await anteprimaContrattoRichiesta(id, corpo), `Modulo Ordine ${ticket} (anteprima).pdf`)
+}
+
+function InviaContratto({ id, ticket, preferenza, aperto, onChiudi, scrivi }: {
+  id: string; ticket: string; preferenza: string | null; aperto: boolean; onChiudi: () => void; scrivi: Scrittura
+}) {
+  const [metodo, setMetodo] = useState<string | null>(null)
+  // Testo modificato solo per questa richiesta: null = si usa il modello di Configurazione.
+  const [corpo, setCorpo] = useState<string | null>(null)
+  const [campi, setCampi] = useState<CampoEmail[]>([])
+  const [attesa, setAttesa] = useState(false)
+  const scelto = metodo ?? preferenza
+  const opzioni = [{ value: 'Carta', label: 'Carta (pagamento insieme alla firma)' }, { value: 'Bonifico', label: 'Bonifico' }]
+  // Come nel modello: avviso subito, il Backend ricontrolla comunque.
+  const mancanti = corpo === null ? [] : campi.filter(c => c.obbligatorio && !corpo.includes(`{{${c.chiave}}}`)).map(c => c.etichetta)
+
+  function chiudi() {
+    setMetodo(null)
+    setCorpo(null)
+    onChiudi()
+  }
+
+  async function conAttesa(azione: () => Promise<void>) {
+    setAttesa(true)
+    try { await azione() } catch (e) { toast.error(e instanceof Error ? e.message : 'Operazione non riuscita.') } finally { setAttesa(false) }
+  }
+
+  const modifica = () => conAttesa(async () => {
+    const t = await testoContrattoRichiesta(id)
+    setCampi(t.campi)
+    setCorpo(t.corpo)
+  })
+
+  async function invia() {
+    if (!scelto) return
+    await scrivi.mutateAsync({ path: `/incidenti/${id}/contratto/invia`, body: { metodo: scelto, corpo } }).then(chiudi, () => {})
+  }
+
+  return (
+    <Dialog open={aperto} onOpenChange={o => !o && chiudi()}>
+      <DialogContent className={corpo === null ? 'sm:max-w-md' : 'sm:max-w-4xl'}>
+        <DialogHeader>
+          <DialogTitle>Invia il contratto per la firma</DialogTitle>
+          <DialogDescription>
+            Il cliente riceve il Modulo Ordine in PDF e un link di firma simulata (ambiente di prova, al posto di DocuSign).
+            Preferenza del cliente: {etichetta(preferenza)}.
+          </DialogDescription>
+        </DialogHeader>
+        <Select items={opzioni} value={scelto} onValueChange={v => setMetodo(v)}>
+          <SelectTrigger className="w-full" aria-label="Metodo di pagamento"><SelectValue placeholder="Metodo di pagamento" /></SelectTrigger>
+          <SelectContent>{opzioni.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
+        </Select>
+        {corpo === null ? (
+          <Button variant="link" className="h-auto w-fit p-0" disabled={attesa} onClick={modifica}>
+            {attesa && <LoaderCircle className="animate-spin" />}Modifica il testo solo per questa richiesta
+          </Button>
+        ) : (
+          <div className="min-w-0 space-y-2">
+            <p className="text-sm text-muted-foreground">Le modifiche valgono solo per questo invio: il modello in Configurazione non cambia.</p>
+            <Suspense fallback={<LoaderCircle className="mx-auto size-5 animate-spin text-muted-foreground" aria-label="Caricamento" />}>
+              <div className="max-h-[50vh] overflow-y-auto"><EditorEmail value={corpo} onChange={setCorpo} campi={campi} /></div>
+            </Suspense>
+            <div className="flex gap-2">
+              <Button size="sm" variant="outline" disabled={attesa} onClick={() => conAttesa(() => mostraContratto(id, ticket, corpo))}>
+                {attesa && <LoaderCircle className="animate-spin" />}Anteprima PDF
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setCorpo(null)}>Torna al testo del modello</Button>
+            </div>
+            {mancanti.length > 0 && <Alert variant="destructive"><AlertDescription>Mancano campi obbligatori: {mancanti.join(', ')}.</AlertDescription></Alert>}
+          </div>
+        )}
+        {scrivi.error && <Alert variant="destructive"><AlertDescription>{scrivi.error.message}</AlertDescription></Alert>}
+        <DialogFooter>
+          <Button variant="outline" onClick={chiudi}>Annulla</Button>
+          <Button disabled={scrivi.isPending || !scelto || mancanti.length > 0} onClick={invia}>{scrivi.isPending && <LoaderCircle className="animate-spin" />}Invia</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+/** Azione che richiede un motivo scritto (segna pagato, respingi contabile): POST { motivo } su `path`. */
+function DialogMotivo({ aperto, onChiudi, scrivi, path, titolo, descrizione, segnaposto, pulsante, pericolosa }: {
+  aperto: boolean; onChiudi: () => void; scrivi: Scrittura; path: string
+  titolo: string; descrizione: string; segnaposto: string; pulsante: string; pericolosa?: boolean
+}) {
+  const [motivo, setMotivo] = useState('')
+
+  async function conferma() {
+    if (!motivo.trim()) return
+    await scrivi.mutateAsync({ path, body: { motivo } }).then(() => {
+      setMotivo('')
+      onChiudi()
+    }, () => {})
+  }
+
+  return (
+    <Dialog open={aperto} onOpenChange={o => !o && onChiudi()}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{titolo}</DialogTitle>
+          <DialogDescription>{descrizione}</DialogDescription>
+        </DialogHeader>
+        <Textarea value={motivo} onChange={e => setMotivo(e.target.value)} rows={3} placeholder={segnaposto} aria-label="Motivo" />
+        {scrivi.error && <Alert variant="destructive"><AlertDescription>{scrivi.error.message}</AlertDescription></Alert>}
+        <DialogFooter>
+          <Button variant="outline" onClick={onChiudi}>Annulla</Button>
+          <Button variant={pericolosa ? 'destructive' : 'default'} disabled={scrivi.isPending || !motivo.trim()} onClick={conferma}>{pulsante}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
 
 function ForzaStato({ id, statoAttuale, aperto, onChiudi, scrivi }: { id: string; statoAttuale: number; aperto: boolean; onChiudi: () => void; scrivi: Scrittura }) {
   const stati = useQuery({ queryKey: ['stati'], queryFn: () => api<Stato[]>('/incidenti/stati'), staleTime: Infinity, enabled: aperto })
