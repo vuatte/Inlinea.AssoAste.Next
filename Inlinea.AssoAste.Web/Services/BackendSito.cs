@@ -85,7 +85,7 @@ public class BackendSito : IBackendSito
     /// Backend spento, lento, risposta non JSON o URL non configurato diventano BackendSitoException, così il form gestisce il guasto.
     /// Il messaggio non riporta quello originale: potrebbe contenere l'URL con l'email cercata.
     /// </summary>
-    static async Task<T> Esegui<T>(string operazione, Func<Task<T>> chiamata, CancellationToken ct)
+    internal static async Task<T> Esegui<T>(string operazione, Func<Task<T>> chiamata, CancellationToken ct)
     {
         try { return await chiamata(); }
         catch (Exception e) when (e is HttpRequestException or System.Text.Json.JsonException or InvalidOperationException or NotSupportedException
@@ -95,7 +95,7 @@ public class BackendSito : IBackendSito
         }
     }
 
-    static void Verifica(HttpResponseMessage r, string operazione)
+    internal static void Verifica(HttpResponseMessage r, string operazione)
     {
         if (!r.IsSuccessStatusCode) throw new BackendSitoException($"Backend: {operazione} non riuscita ({(int)r.StatusCode}).");
     }

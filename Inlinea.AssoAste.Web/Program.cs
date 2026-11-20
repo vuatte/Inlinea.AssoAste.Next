@@ -1,6 +1,8 @@
 using Inlinea.AssoAste.Code;
 using Inlinea.AssoAste.Services;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Rewrite;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Net.Http.Headers;
 using Serilog;
 
@@ -11,6 +13,10 @@ builder.Services.AddControllersWithViews();
 // Backend (contatto, richiesta, email): URL base in configurazione, token di servizio solo da user-secrets/variabili d'ambiente.
 builder.Services.Configure<BackendOptions>(builder.Configuration.GetSection("Backend"));
 builder.Services.AddHttpClient<IBackendSito, BackendSito>(c => c.Timeout = TimeSpan.FromSeconds(15));
+builder.Services.AddHttpClient<IAccountSito, AccountSito>(c => c.Timeout = TimeSpan.FromSeconds(15));
+builder.Services.TryAddSingleton(TimeProvider.System);
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(SessioneSito.Configura);
+builder.Services.AddAuthorization();
 builder.Services.Configure<RecaptchaOptions>(builder.Configuration.GetSection("Recaptcha"));
 builder.Services.AddHttpClient<IRecaptcha, Recaptcha>(c => c.Timeout = TimeSpan.FromSeconds(10));
 
@@ -40,6 +46,8 @@ app.UseStaticFiles(new StaticFileOptions
 });
 
 app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
 app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
 

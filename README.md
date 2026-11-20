@@ -220,11 +220,13 @@ npm run build        # -> wwwroot/assets/dist (min.js, min.css) usati dal layout
 
 `Backend:BaseUrl` è già in `appsettings.Development.json` (`https://localhost:7064/api/`).
 
+`Sito:UrlBase` (Backend, lato server): URL https assoluto del sito, usato nei link delle email di accesso (magic link, attivazione, reset); in produzione è obbligatorio.
+
 **Token di servizio**: lo emette il Backend a un utente elencato in `Auth:ServiceTokenAdmins` (user-secrets del Backend), con login Windows:
 
 ```powershell
 $t = Invoke-RestMethod https://localhost:7064/auth/service-token -Method Post -UseDefaultCredentials -ContentType application/json `
-  -Body '{"client":"sito-dev","controllers":["contact","incident","email"],"networks":["127.0.0.1","::1"],"giorni":90}'
+  -Body '{"client":"sito-dev","controllers":["contact","incident","email","account"],"networks":["127.0.0.1","::1"],"giorni":90}'
 dotnet user-secrets set "Backend:Token" $t.access_token --project Inlinea.AssoAste.Web
 ```
 
