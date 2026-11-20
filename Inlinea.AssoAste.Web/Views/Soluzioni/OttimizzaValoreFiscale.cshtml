@@ -1,0 +1,566 @@
+﻿@model Inlinea.AssoAste.Models.TicketModel
+@using Inlinea.AssoAste.Models;
+@using Inlinea.AssoAste.Code
+
+@section metatags{
+    <title>@ViewBag.SeoTitle</title>
+    <meta name="description" content="@ViewBag.SeoDescription">
+    <meta name="keywords" content="@ViewBag.SeoKeyWords">
+}
+
+@{
+    ViewBag.heroPage = "true";
+    ViewBag.Title = "Ottimizza il valore fiscale";
+    ViewBag.HeroImage = "/soluzionivendi/ottimizzavalorefiscale/hero-ottimizza-valore-fiscale";
+
+    List<BreadcrumbItem> breadCrumb = new List<BreadcrumbItem>();
+    breadCrumb.Add(new BreadcrumbItem("Home", "/"));
+    breadCrumb.Add(new BreadcrumbItem("Ottimizza il valore fiscale", ""));
+
+    ViewBag.Breadcrumb = breadCrumb;
+
+    var acquistaButtonModel = new Inlinea.AssoAste.Models.AcquistaButtonModel
+    {
+        ActionName = "CreateTicket",
+        ControllerName = "AcquistoProdotti",
+        Products = new List<Product> { },
+
+    };
+}
+
+<div class="container py-8">
+    <div class="row g-5">
+        <div class="col-12 col-lg-8">
+            <div class="mb-5">
+                <h2 class="fw-bold mb-4">
+                    Strategia fiscale su misura per massimizzare il ricavo
+                </h2>
+                <p class="mb-0">
+                    Quando si vende un immobile o un’azienda, o si gestiscono operazioni straordinarie, il fattore fiscale può fare una differenza enorme sul ricavo finale. Il pacchetto “Ottimizza il valore fiscale” di Asso Aste è stato pensato proprio per questo: fornirti una strategia chiara che ti permetta di massimizzare i benefici fiscali disponibili.
+                </p>
+            </div>
+        </div>
+        <div class="col-12 col-lg-4">
+            <div>
+                @Html.Partial("cards/_panelSoluzione-statico")
+            </div>
+            <div id="panelSoluzione" class="sticky-top sticky-top-compensate-sidebar card-panelSoluzione">
+                @Html.Partial("cards/_panelSoluzione", acquistaButtonModel)
+            </div>
+        </div>
+    </div>
+</div>
+
+<section id="package">
+    <div>
+        <div class="bannerPlusBase position-relative" style="background-image:url('@CacheHelper.CacheFile("/assets/images/soluzionivendi/bg-pacchetto-vendi.jpg")');">
+            <div class="container position-relative z-1">
+                <div class="py-5">
+                    <div class="text-center mb-5">
+                        <h2 class="text-white fw-bold">Cosa include il pacchetto “Ottimizza il valore fiscale”</h2>
+                        <p class="text-white">
+                            Il nostro team di commercialisti esperti è al tuo fianco per analizzare ogni dettaglio e suggerirti le soluzioni più efficienti:
+                            @*<br><strong>Dai un’occhiata alle opzioni disponibili e scegli almeno un servizio per iniziare:</strong>*@
+                        </p>
+                    </div>
+
+                    <div class="p-5 bg-white shadow">
+                        <div class="d-flex flex-column gap-4 flex-nowrap">
+                            <div class="d-flex flex-nowrap align-items-start gap-3">
+                                <div>
+                                    <span class="material-symbols-outlined md-50 text-primary">
+                                        search_insights
+                                    </span>
+                                </div>
+                                <div class="border-bottom">
+                                    <h3 class="fw-bold text-primary">
+                                        Analisi del regime fiscale applicabile
+                                    </h3>
+                                    <p>
+                                        I nostri commercialisti esamineranno attentamente la natura del bene o dell’operazione, la tua situazione specifica (privato, azienda, investitore) e le normative vigenti. L’obiettivo è identificare il regime fiscale più vantaggioso e le imposte che dovrai affrontare, fornendoti un quadro chiaro fin dall’inizio.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-nowrap align-items-start gap-3">
+                                <div>
+                                    <span class="material-symbols-outlined md-50 text-primary">
+                                        percent_discount
+                                    </span>
+                                </div>
+                                <div class="border-bottom">
+                                    <h3 class="fw-bold text-primary">
+                                        Ottimizzazione delle imposte
+                                    </h3>
+                                    <p>
+                                        Non si tratta solo di calcolare le imposte, ma di trovare il modo più efficiente per gestirle. Valuteremo strategie legali e fiscali per minimizzare il carico tributario sulla tua operazione, assicurandoti che tu possa sfruttare le opportunità offerte dalla normativa fiscale.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-nowrap align-items-start gap-3">
+                                <div>
+                                    <span class="material-symbols-outlined md-50 text-primary">
+                                        calculate
+                                    </span>
+                                </div>
+                                <div class="border-bottom">
+                                    <h3 class="fw-bold text-primary">
+                                        Calcolo della plusvalenza e delle eventuali esenzioni
+                                    </h3>
+                                    <p>
+                                        La plusvalenza (il guadagno derivante dalla vendita) è un aspetto fondamentale. I nostri commercialisti calcoleranno con precisione l’importo della plusvalenza imponibile e verificheranno la possibilità di applicare eventuali esenzioni o agevolazioni fiscali previste dalla legge, contribuendo così alla corretta determinazione delle imposte dovute in caso di vendita di beni patrimoniali.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-nowrap align-items-start gap-3">
+                                <div>
+                                    <span class="material-symbols-outlined md-50 text-primary">
+                                        volunteer_activism
+                                    </span>
+                                </div>
+                                <div>
+                                    <h3 class="fw-bold text-primary">
+                                        Valutazione del valore fiscale per operazioni straordinarie
+                                    </h3>
+                                    <p>
+                                        Che si tratti di cessioni, donazioni, conferimenti aziendali, fusioni, scissioni o passaggi generazionali, ogni operazione straordinaria ha specifiche implicazioni fiscali. Forniamo una valutazione dettagliata del valore fiscale di queste operazioni, suggerendo gli strumenti più efficienti per ottimizzare l’impatto tributario e assicurare la corretta gestione.
+                                    </p>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="d-flex gap-3 align-items-end justify-content-end">
+                                    <div>Costo del servizio: <span class="fw-bold text-primary">a preventivo</span> </div>
+                                    <a href="#" class="btn btn-outline-primary">Richiedi servizio</a>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    @*<div class="row row row-cols-1 row-cols-md-2 g-3">
+                            <div class="col">
+                                <div role="button" class="checkPlus checkPlus_vendi bg-white border border-4 border-secondary-subtle h-100"
+                                     data-action="add"
+                                     data-product='{"Id":"35ecb435-1142-f011-877a-7c1e5220dbd0","Name":"Analisi del regime fiscale applicabile","Price":150}'>
+                                    <div class="d-flex flex-column justify-content-between h-100">
+                                        <div>
+                                            <div class="d-flex justify-content-end ps-4">
+                                                <div class="checkPlus_Txt pb-4 fw-bold d-flex align-items-center">
+                                                    Aggiungi servizio
+                                                    <span class="material-symbols-outlined md-24">
+                                                        arrow_right
+                                                    </span>
+                                                </div>
+                                                <div class="checkPlus_icon checkSol position-relative">
+                                                    <span class="material-symbols-outlined md-36 position-absolute">
+                                                        add
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div class="px-4">
+                                                <h3 class="fw-bold text-primary mb-3 h4">Analisi del regime fiscale applicabile</h3>
+                                                <p>
+                                                    I nostri commercialisti esamineranno attentamente la natura del bene o dell’operazione, la tua situazione specifica (privato, azienda, investitore) e le normative vigenti. L’obiettivo è identificare il regime fiscale più vantaggioso e le imposte che dovrai affrontare, fornendoti un quadro chiaro fin dall’inizio.
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="px-4 mt-3 mb-4">
+                                            <div>
+                                                <div>Consulenza telefonica + due diligence completa:</div>
+                                                <div>
+                                                    <span>a preventivo</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+
+                                </div>
+                            </div>
+
+                            <div class="col">
+                                <div role="button" class="checkPlus checkPlus_vendi bg-white border border-4 border-secondary-subtle h-100"
+                                     data-action="add"
+                                     data-product='{"Id":"d6cd6374-f141-f011-877a-7c1e5277c7eb","Name":"Ottimizzazione delle imposte","Price":150}'>
+                                    <div class="d-flex flex-column justify-content-between h-100">
+                                        <div>
+                                            <div class="d-flex justify-content-end ps-4">
+                                                <div class="checkPlus_Txt pb-4 fw-bold d-flex align-items-center">
+                                                    Aggiungi il servizio
+                                                    <span class="material-symbols-outlined md-24">
+                                                        arrow_right
+                                                    </span>
+                                                </div>
+                                                <div class="checkPlus_icon checkSol position-relative">
+                                                    <span class="material-symbols-outlined md-36 position-absolute">
+                                                        add
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div class="px-4">
+                                                <h3 class="fw-bold text-primary mb-3 h4">Ottimizzazione delle imposte</h3>
+                                                <p>
+                                                    Non si tratta solo di calcolare le imposte, ma di trovare il modo più efficiente per gestirle. Valuteremo strategie legali e fiscali per minimizzare il carico tributario sulla tua operazione, assicurandoti che tu possa sfruttare le opportunità offerte dalla normativa fiscale.
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="px-4 mt-3 mb-4">
+                                            <div>
+                                                <div>Consulenza telefonica + due diligence completa:</div>
+                                                <div>
+                                                    <span>a preventivo</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col">
+                                <div role="button" class="checkPlus checkPlus_vendi bg-white border border-4 border-secondary-subtle h-100"
+                                     data-action="add"
+                                     data-product='{"Id":"92140923-f141-f011-877a-7c1e5277c7eb","Name":"Calcolo della plusvalenza e delle eventuali esenzioni","Price":150}'>
+                                    <div class="d-flex flex-column justify-content-between h-100">
+                                        <div>
+                                            <div class="d-flex justify-content-end ps-4">
+                                                <div class="checkPlus_Txt pb-4 fw-bold d-flex align-items-center">
+                                                    Aggiungi il servizio
+                                                    <span class="material-symbols-outlined md-24">
+                                                        arrow_right
+                                                    </span>
+                                                </div>
+                                                <div class="checkPlus_icon checkSol position-relative">
+                                                    <span class="material-symbols-outlined md-36 position-absolute">
+                                                        add
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div class="px-4">
+                                                <h3 class="fw-bold text-primary mb-3 h4">Calcolo della plusvalenza e delle eventuali esenzioni</h3>
+                                                <p>
+                                                    La plusvalenza (il guadagno derivante dalla vendita) è un aspetto fondamentale. I nostri commercialisti calcoleranno con precisione l’importo della plusvalenza imponibile e verificheranno la possibilità di applicare eventuali esenzioni o agevolazioni fiscali previste dalla legge, contribuendo così alla corretta determinazione delle imposte dovute in caso di vendita di beni patrimoniali.
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="px-4 mt-3 mb-4">
+                                            <div>
+                                                <div>Consulenza telefonica + due diligence completa:</div>
+                                                <div>
+                                                    <span>a preventivo</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="col">
+                                <div role="button" class="checkPlus checkPlus_vendi bg-white border border-4 border-secondary-subtle h-100"
+                                     data-action="add"
+                                     data-product='{"Id":"cc527b61-f141-f011-877a-7c1e5277c7eb","Name":"Valutazione del valore fiscale per operazioni straordinarie","Price":150}'>
+                                    <div class="d-flex flex-column justify-content-between h-100">
+                                        <div>
+                                            <div class="d-flex justify-content-end ps-4">
+                                                <div class="checkPlus_Txt pb-4 fw-bold d-flex align-items-center">
+                                                    Aggiungi il servizio
+                                                    <span class="material-symbols-outlined md-24">
+                                                        arrow_right
+                                                    </span>
+                                                </div>
+                                                <div class="checkPlus_icon checkSol position-relative">
+                                                    <span class="material-symbols-outlined md-36 position-absolute">
+                                                        add
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div class="px-4">
+                                                <h3 class="fw-bold text-primary mb-3 h4">Valutazione del valore fiscale per operazioni straordinarie</h3>
+                                                <p>
+                                                    Che si tratti di cessioni, donazioni, conferimenti aziendali, fusioni o passaggi generazionali, ogni operazione straordinaria ha specifiche implicazioni fiscali. Forniamo una valutazione dettagliata del valore fiscale di queste operazioni, suggerendo le strutture più efficienti per ottimizzare l’impatto tributario e assicurare la corretta gestione.
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="px-4 mt-3 mb-4">
+                                            <div>
+                                                <div>Consulenza telefonica + due diligence completa:</div>
+                                                <div>
+                                                    <span>a preventivo</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>*@
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="container py-8">
+        <div class="row g-3">
+            <div class="col-12 text-center">
+                <div class="mb-5">
+                    <h2 class="fw-bold">
+                        Perché è fondamentale ottimizzare il valore fiscale?
+                    </h2>
+                    <p>
+                        Gestire correttamente gli aspetti fiscali di una vendita ti permette di evitare sorprese e cogliere tutte le opportunità disponibili. Con il giusto supporto puoi:
+                    </p>
+                </div>
+                <div class="mb-5">
+                    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+                        <div class="col">
+                            <div class="card border-primary rounded-0 h-100">
+                                <div class="card-body p-4">
+                                    <span class="material-symbols-outlined md-50 text-primary my-4">
+                                        percent
+                                    </span>
+                                    <h3 class="card-title h6 text-uppercase"><strong>Massimizzare il guadagno</strong></h3>
+                                    <p class="card-text pb-4">
+                                        evitando che imposte impreviste o calcoli errati riducano il tuo profitto
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="card border-primary rounded-0 h-100">
+                                <div class="card-body p-4">
+                                    <span class="material-symbols-outlined md-50 text-primary my-4">
+                                        manage_search
+                                    </span>
+                                    <h3 class="card-title h6 text-uppercase"><strong>Semplificare la burocrazia</strong></h3>
+                                    <p class="card-text pb-4">
+                                        con una gestione fiscale chiara, lineare e senza ritardi
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="card border-primary rounded-0 h-100">
+                                <div class="card-body p-4">
+                                    <span class="material-symbols-outlined md-50 text-primary my-4">
+                                        info
+                                    </span>
+                                    <h3 class="card-title h6 text-uppercase"><strong>Evitare contenziosi</strong></h3>
+                                    <p class="card-text pb-4">
+                                        errori o incomprensioni fiscali che potrebbero esporre a future verifiche o sanzioni
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="card border-primary rounded-0 h-100">
+                                <div class="card-body p-4">
+                                    <span class="material-symbols-outlined md-50 text-primary my-4">
+                                        savings
+                                    </span>
+                                    <h3 class="card-title h6 text-uppercase"><strong>Sfruttare ogni opportunità</strong></h3>
+                                    <p class="card-text pb-4">
+                                        accedendo a esenzioni e regimi fiscali vantaggiosi per ottenere il massimo risparmio
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="contattaci">
+    <div class="wideColAsymmetric bg-primary d-flex flex-column flex-md-row">
+        <div class="wideColAsymmetric-right">
+            <img src="#" data-src="@CacheHelper.CacheFile("/assets/images/soluzionivendi/ottimizzavalorefiscale/asso-aste-ottimizza-valore-fiscale.jpg")" width="1920" height="1076" class="lazy w-100 h-100 object-fit-cover" alt="Asso Aste - Aste tra privati">
+        </div>
+        <div class="wideColAsymmetric-left d-flex justify-content-start">
+            <div class="wideColAsymmetric-left-inner p-5 d-flex justify-content-center h-100 flex-column">
+                <h2 class="h3 fw-bold text-white">Chi dovrebbe scegliere queste soluzioni?</h2>
+                <p class="text-white">
+                    Il pacchetto <strong>“Ottimizza il valore fiscale”</strong> è <strong>pensato per venditori privati, aziende o investitori</strong> che desiderano affrontare la vendita o la cessione di un bene con una strategia fiscale chiara e precisa, evitando sorprese e ottimizzando il proprio guadagno netto.
+                </p>
+                <p class="text-white fw-bold">
+                    Ottimizza le imposte, aumenta i risultati: scegli Asso Aste per la gestione fiscale delle tue vendite.
+                </p>
+                <p class="text-white">
+                    <em>
+                        (Tutti i servizi inclusi in questo pacchetto sono acquistabili anche singolarmente, per offrirti la massima flessibilità in base alle tue esigenze)
+                    </em>
+                </p>
+                <div class="mt-5">
+                    <a href="/contatti" class="btn btn-outline-light">Contattaci</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!--
+<section id="contattaci">
+    <div class="bg-secondary position-relative">
+        <div class="position-absolute top-50 start-50 translate-middle w-100 h-100">
+            <picture>
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w320.webp")" media="(orientation: landscape ) and (min-width: 250px) and (max-width: 319.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w576.webp")" media="(orientation: landscape ) and (min-width: 320px) and (max-width: 575.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w768.webp")" media="(orientation: landscape ) and (min-width: 576px) and (max-width: 767.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w992.webp")" media="(orientation: landscape ) and (min-width: 768px) and (max-width: 991.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w1200.webp")" media="(orientation: landscape ) and (min-width: 992px) and (max-width: 1199.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w1400.webp")" media="(orientation: landscape ) and (min-width: 1200px) and (max-width: 1399.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wFHD.webp")" media="(orientation: landscape ) and (min-width: 1400px) and (max-width: 1919.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wQHD.webp")" media="(orientation: landscape ) and (min-width: 1920px) and (max-width: 2559.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wUHD.webp")" media="(orientation: landscape ) and (min-width: 2560px) and (max-width: 9000px)" type="image/webp">
+
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h560.webp")" media="(orientation: portrait ) and (min-height: 200px) and (max-height: 559.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h844.webp")" media="(orientation: portrait ) and (min-height: 560px) and (max-height: 843.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h1024.webp")" media="(orientation: portrait ) and (min-height: 844px) and (max-height: 1023.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h1366.webp")" media="(orientation: portrait ) and (min-height: 1024px) and (max-height: 2160px)" type="image/webp">
+
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w320.jpg")" media="(orientation: landscape ) and (min-width: 250px) and (max-width: 319.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w576.jpg")" media="(orientation: landscape ) and (min-width: 320px) and (max-width: 575.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w768.jpg")" media="(orientation: landscape ) and (min-width: 576px) and (max-width: 767.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w992.jpg")" media="(orientation: landscape ) and (min-width: 768px) and (max-width: 991.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w1200.jpg")" media="(orientation: landscape ) and (min-width: 992px) and (max-width: 1199.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w1400.jpg")" media="(orientation: landscape ) and (min-width: 1200px) and (max-width: 1399.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wFHD.jpg")" media="(orientation: landscape ) and (min-width: 1400px) and (max-width: 1919.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wQHD.jpg")" media="(orientation: landscape ) and (min-width: 1920px) and (max-width: 2559.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wUHD.jpg")" media="(orientation: landscape ) and (min-width: 2560px) and (max-width: 9000px)" type="image/jpeg">
+
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h560.jpg")" media="(orientation: portrait ) and (min-height: 200px) and (max-height: 559.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h844.jpg")" media="(orientation: portrait ) and (min-height: 560px) and (max-height: 843.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h1024.jpg")" media="(orientation: portrait ) and (min-height: 844px) and (max-height: 1023.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h1366.jpg")" media="(orientation: portrait ) and (min-height: 1024px) and (max-height: 2160px)" type="image/jpeg">
+
+                <img src="@CacheHelper.CacheFile("/assets/images/common/Form-w250.jpg")" width="1920" height="1080" loading="eager" fetchpriority="high" class="w-100 object-fit-cover h-100" alt="Immobili e beni selezionati: trova opportunità per il tuo business - Aste tra privati">
+            </picture>
+        </div>
+        <div class="z-1 position-relative">
+            <div class="container-xxl">
+                <div class="row justify-content-start">
+                    <div class="col-12 col-md-8 col-xl-6 py-5">
+                        <div class="bg-white p-5">
+                            <h2>
+                                <span class="h6 text-primary text-uppercase d-block">
+                                    Vuoi acquistare in asta senza rischi?
+                                </span>
+                                <span class="h3 d-block">
+                                    Contattaci
+                                </span>
+                                <span class="h6 d-block">
+                                    Contattaci per una consulenza personalizzata e scopri la soluzione più adatta alle tue esigenze!
+                                </span>
+                            </h2>
+                            @Html.Partial("forms/_form-acquisto", Model)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+    -->
+
+@section scripts    {
+    @*<script src="@CacheHelper.CacheFile("/assets/js/auth/swiper-pianificaAcquisto.js")"></script>*@
+    @*<script src="@CacheHelper.CacheFile("/assets/js/auth/checkSys.js")"></script>*@
+
+    <script>
+        $(document).ready(function () {
+            $(".checkPlus").click(function (e) {
+                e.preventDefault();
+
+                var productData = $(this).data("product");
+
+
+                var button = $(this);
+                var action = button.data("action");
+
+                console.log("URL chiamato:", action === "add"
+                    ? '@Url.Action("AddProduct", "Soluzioni")'
+                    : '@Url.Action("RemoveProduct", "Soluzioni")');
+                console.log("Dati del prodotto inviati:", productData);
+
+                $.ajax({
+                    url: action === "add"
+                        ? '@Url.Action("AddProduct", "Soluzioni")'
+                        : '@Url.Action("RemoveProduct", "Soluzioni")',
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "html",
+
+                    data: JSON.stringify(productData),
+                    success: function (result) {
+                        $("#panelSoluzione").html(result);
+
+                        if (action === "add") {
+                            button.data("action", "remove");
+                            button.find(".checkPlus_Txt").html('Rimuovi servizio <span class="material-symbols-outlined md-24">arrow_left</span>');
+                            //button.find(".checkPlus_icon .material-symbols-outlined").text("check_circle");
+                            button.addClass("is-selected");
+                        } else {
+                            button.data("action", "add");
+                            button.find(".checkPlus_Txt").html('Aggiungi servizio <span class="material-symbols-outlined md-24">arrow_right</span>');
+                            button.find(".checkPlus_icon .material-symbols-outlined").text("add");
+                            button.removeClass("is-selected");
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("Errore durante l'operazione AJAX:", error);
+                        console.error("Status:", status);
+                        console.error("Risposta del server:", xhr.responseText);
+                        alert("Si è verificato un errore durante l'operazione. Controlla la console per i dettagli.");
+                    }
+                });
+            });
+        $("#panelSoluzione").on("click", ".delete-product-btn", function (e) {
+                e.preventDefault();
+
+                var productData = $(this).data("product");
+                var productId = productData ? productData.Id : null;
+
+                if (!productId) {
+                    console.error("ID del prodotto non trovato o non valido.");
+                    alert("Impossibile rimuovere il servizio. ID prodotto mancante.");
+                    return;
+                }
+
+
+                console.log("Chiamata a RemoveProduct per ID:", productId);
+
+                $.ajax({
+                    url: '@Url.Action("RemoveProduct", "Soluzioni")',
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "html",
+                    data: JSON.stringify({ Id: productId }),
+                    success: function (result) {
+                        $("#panelSoluzione").html(result);
+
+
+                        $(".checkPlus[data-product*='" + productId + "']").each(function() {
+                             $(this).data("action", "add");
+                             $(this).find(".checkPlus_Txt").html('Aggiungi servizio <span class="material-symbols-outlined md-24">arrow_right</span>');
+                            $(this).find(".checkPlus_icon .material-symbols-outlined").text("add");
+                             $(this).removeClass("is-selected");
+                             $(this).removeClass("border-lime");
+                             $(this).removeClass("bg-lime");
+                             $(this).addClass("bg-white");
+                             $(this).find(".checkPlus_icon").removeClass("active");
+                        });
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("Errore durante la rimozione del servizio (bottone elimina):", error);
+                        console.error("Stato:", status);
+                        console.error("Risposta del server:", xhr.responseText);
+                        alert("Si è verificato un errore durante la rimozione. Controlla la console per i dettagli.");
+                    }
+                });
+            });
+        });
+    </script>
+
+}

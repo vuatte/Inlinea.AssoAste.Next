@@ -1,0 +1,169 @@
+﻿@using Inlinea.AssoAste.BL.CRM
+@using Inlinea.AssoAste.Helpers
+@model Inlinea.AssoAste.Models.RichiestaVenditaViewModel
+@inject Microsoft.Extensions.Configuration.IConfiguration Config
+@* System.Web.Mvc.Html: non serve in ASP.NET Core *@
+
+
+@{
+    string action = "index";
+    string controller = "home";
+
+    if (Model != null)
+    {
+        action = Model.actionName;
+        controller = Model.controllerName;
+    }
+
+    string recaptchaSiteKey = Config["Recaptcha:SiteKey"];
+    bool recaptchaActionEnabled = Inlinea.AssoAste.Helpers.RecaptchaHelper.IsActionEnabled("richiesta_vendita");
+}
+
+<div class="p-3 shadow rounded bg-white ">
+    <div>
+        @using (Html.BeginForm(action, controller, FormMethod.Post, new { @id = "panelSoluzioneForm", @class = "row g-3 needs-validation", novalidate = "novalidate" }))
+        {
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response" />
+
+            if (ViewBag.RecaptchaError != null)
+            {
+                <div class="col-12 px-4 pt-4">
+                    <div class="alert alert-danger">@ViewBag.RecaptchaError</div>
+                </div>
+            }
+            <div class="px-4 pt-4">
+                <h4 class="h5 fw-bold text-primary">
+                    <span>Richiedi maggiori informazioni</span>
+                </h4>
+                <p class="small">
+                    Hai ricevuto un incarico di vendita e desideri un supporto specializzato?<br />
+                    Contattaci per ricevere informazioni sul servizio e valutare insieme la soluzione più adatta alle esigenze della tua procedura. 
+                </p>
+            </div>
+            <div class="card-body px-4 pb-3">
+                <div class="row g-3">
+                    <div class="col-12 col-sm-6">
+                        <div class="form-floating">
+                            @Html.TextBoxFor(m => m.Nome, new { @class = "form-control", placeholder = "Nome *", required = "required" })
+                            <label for="Nome">Nome *</label>
+                            @Html.ValidationMessageFor(m => m.Nome, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <div class="form-floating">
+                            @Html.TextBoxFor(m => m.Cognome, new { @class = "form-control", placeholder = "Cognome *", required = "required" })
+                            <label for="Cognome">Cognome *</label>
+                            @Html.ValidationMessageFor(m => m.Cognome, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <div class="form-floating">
+                            @Html.TextBoxFor(m => m.Email, new { @class = "form-control", placeholder = "Email *", type = "email", required = "required" })
+                            <label for="Email">Email *</label>
+                            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <div class="form-floating">
+                            @Html.TextBoxFor(m => m.Telefono, new { @class = "form-control", placeholder = "Telefono *", type = "tel", required = "required" })
+                            <label for="Telefono">Telefono *</label>
+                            @Html.ValidationMessageFor(m => m.Telefono, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-floating">
+                            @Html.DropDownListFor(m => m.SelectedTribunaleId, Model.TribunaliList, new { @class = "form-select", id = "tribunale", aria_label = "Tribunale di riferimento", required = "required" })
+                            <label for="tribunale">Tribunale di riferimento</label>
+                            @Html.ValidationMessageFor(m => m.SelectedTribunaleId, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <div class="form-floating">
+                            @Html.TextBoxFor(m => m.NumeroProcedura, new { @class = "form-control", placeholder = "Numero procedura" })
+                            <label for="NumeroProcedura">Numero procedura</label>
+                            @Html.ValidationMessageFor(m => m.NumeroProcedura, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <div class="form-floating">
+                            @Html.TextBoxFor(m => m.Anno, new { @class = "form-control", placeholder = "Anno" })
+                            <label for="Anno">Anno</label>
+                            @Html.ValidationMessageFor(m => m.Anno, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-floating">
+                            @Html.DropDownListFor(m => m.SelectedTipoProcedura, Model.TipoProceduraList, new { @class = "form-select", id = "tipoProcedura", aria_label = "Tipo di procedura", required = "required" })
+                            <label for="tipoProcedura">Tipo di procedura</label>
+                            @Html.ValidationMessageFor(m => m.SelectedTipoProcedura, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check form-check-inline">
+                            @Html.CheckBoxFor(m => m.BeniMobili, new { @class = "form-check-input" })
+                            <label class="form-check-label" for="BeniMobili">Per beni mobili</label>
+                            @Html.ValidationMessageFor(m => m.BeniMobili, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="form-check form-check-inline">
+                            @Html.CheckBoxFor(m => m.BeniImmobili, new { @class = "form-check-input" })
+                            <label class="form-check-label" for="BeniImmobili">Per beni immobili</label>
+                            @Html.ValidationMessageFor(m => m.BeniImmobili, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-floating">
+                            @Html.TextAreaFor(m => m.Note, new { @class = "form-control", placeholder = "Note aggiuntive (opzionale)", rows = 4, style = "height: 6rem;" })
+                            <label for="Note">Note aggiuntive (opzionale)</label>
+                            @Html.ValidationMessageFor(m => m.Note, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-12 mt-4 small">
+                        <div class="form-check form-check-inline">
+                            @Html.CheckBoxFor(m => m.AccettoPrivacy, new { @class = "form-check-input", required = "required" })
+                            <label class="form-check-label" for="AccettoPrivacy">Dichiaro di aver letto l'informativa sulla privacy ed esprimo il mio consenso al trattamento dei dati *</label>
+                            @Html.ValidationMessageFor(m => m.AccettoPrivacy, "", new { @class = "text-danger small" })
+                        </div>
+                    </div>
+                    <div class="col-12 mt-2">
+                        <button class="btn btn-primary w-100 show-waiting" type="submit">Invia</button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(recaptchaSiteKey) && recaptchaActionEnabled)
+{
+    <script src="https://www.google.com/recaptcha/api.js?render=@recaptchaSiteKey"></script>
+}
+<script>
+    (function () {
+        'use strict';
+
+        var recaptchaSiteKey = '@Html.Raw(recaptchaActionEnabled ? recaptchaSiteKey : "")';
+        var form = document.getElementById('panelSoluzioneForm');
+        if (!form) return;
+
+        form.addEventListener('submit', function (event) {
+            if (!form.checkValidity()) {
+                return;
+            }
+
+            event.preventDefault();
+
+            if (!recaptchaSiteKey || typeof grecaptcha === 'undefined') {
+                form.submit();
+                return;
+            }
+
+            grecaptcha.ready(function () {
+                grecaptcha.execute(recaptchaSiteKey, { action: 'richiesta_vendita' }).then(function (token) {
+                    document.getElementById('g-recaptcha-response').value = token;
+                    form.submit();
+                });
+            });
+        }, false);
+    })();
+</script>

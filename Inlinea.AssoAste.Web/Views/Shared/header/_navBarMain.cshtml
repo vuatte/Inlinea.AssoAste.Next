@@ -1,0 +1,57 @@
+﻿<nav class="navbarMain @(ViewBag.genericPage == "true" ? "genericPage" : "") @(ViewBag.genericPageFoto == "true" ? "genericPageFoto" : "") navbar navbar-expand-xl w-100 p-0">
+    <div class="container-fluid navbarMain__ins">
+        <a class="navbar-brand flex-grow-1" href="/" aria-label="Asso Aste Home page">
+            <div class="logo logo-navbar d-flex">
+                @Html.Partial("logo/_logo")
+            </div>
+        </a>
+        @*<button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar" aria-controls="offcanvasNavbar" aria-label="Toggle navigation">
+            </button>*@
+        <div class="collapse navbar-collapse">
+            @Html.Partial("menu/_menuMain")
+        </div>
+        <a class="d-block d-xl-none" data-bs-toggle="offcanvas" href="#offcanvasMenuMain" role="button" aria-controls="offcanvasMenuMain" aria-label="April il menu">
+            @Html.Partial("components/_hamburger")
+        </a>
+        <a class="d-none d-xl-block" data-bs-toggle="offcanvas" href="#offcanvasInfo" role="button" aria-controls="offcanvasInfo" aria-label="Apri il menu informazioni">
+            @Html.Partial("components/_hamburger")
+        </a>
+
+        @if (!(User.Identity?.IsAuthenticated ?? false))
+        {
+            <a href="@Url.Action("Login", "Account")" class="loginIcon ms-4 d-none d-sm-inline">
+                <span class="material-symbols-outlined md-36">account_circle</span>
+            </a>
+        }
+        else
+        {
+            <div class="dropdown">
+                <a href="#" class="loginIcon ms-5 d-none d-sm-inline dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <span class="material-symbols-outlined md-36">account_circle</span>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end dropdown-menu-account end-0 my-0 py-0" data-bs-popper="static">
+                    <li><a class="dropdown-item d-flex gap-2" href="@Url.Action("Profilo", "Account")">
+                        <span class="material-symbols-outlined">person</span>
+                        <span>Profilo utente</span>
+                    </a></li>
+                    <li><a class="dropdown-item d-flex gap-2" href="@Url.Action("Index", "ListaTicket")">
+                        <span class="material-symbols-outlined">shopping_bag</span>
+                        <span>Servizi acquistati</span>
+                    </a></li>
+                    <li><a class="dropdown-item d-flex gap-2" href="/preferenze">
+                        <span class="material-symbols-outlined">tune</span>
+                        <span>Preferenze</span>
+                    </a></li>
+                    <li class="dropdown-divider"></li>
+                    <li><a class="dropdown-item d-flex gap-2 dropdown-item-logout" href="@Url.Action("Logout", "Account")">
+                        <span class="material-symbols-outlined">logout</span>
+                        <span>Logout</span>
+                    </a></li>
+                </ul>
+            </div>
+        }
+    </div>
+</nav>
+
+@Html.Partial("offcanvas/_offcanvasMenu")
+@Html.Partial("offcanvas/_offcanvasInfo")

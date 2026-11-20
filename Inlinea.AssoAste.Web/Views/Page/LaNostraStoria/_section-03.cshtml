@@ -1,0 +1,72 @@
+﻿@using Inlinea.AssoAste.Code
+
+@{
+    var formats = new[] { "avif", "webp", "jpg" };
+    var sizes = new[]
+    {
+        new { Name = "w320", Media = "(min-width: 250px) and (max-width: 319.98px)" },
+        new { Name = "w576", Media = "(min-width: 320px) and (max-width: 575.98px)" },
+        new { Name = "w576", Media = "(min-width: 576px) and (max-width: 767.98px)" },
+        new { Name = "w576", Media = "(min-width: 768px) and (max-width: 991.98px)" },
+        new { Name = "w576", Media = "(min-width: 992px) and (max-width: 1399.98px)" },
+        new { Name = "w768", Media = "(min-width: 1400px) and (max-width: 9000px)" }
+    };
+}
+
+<section>
+    <div class="py-8">
+        <div class="wideCol position-relative">
+            <div class="wideCol__overlay w-100 h-100 top-0 pb-4 pb-md-0">
+                <div class="h-100 w-100 d-flex align-items-center">
+                    <div class="container">
+                        <div class="row justify-content-center">
+                            <div class="col-12 col-md-6">
+                                <div class="pe-0 pe-lg-5">
+                                    <h2 class="h3 mb-2 fw-bold mb-1">La nostra missione</h2>
+                                    <p>
+                                        Guidiamo ogni cliente verso decisioni consapevoli e sostenibili,
+                                        mettendo a disposizione strumenti pratici e supporto specialistico.
+                                        Che si tratti di partecipare a un’asta,
+                                        gestire una vendita in ambito concorsuale o
+                                        affrontare una procedura articolata, operiamo con metodo,
+                                        competenza e visione strategica.
+                                    </p>
+                                    <p>
+                                        In un contesto normativo e operativo in continua evoluzione,
+                                        crediamo che a fare la differenza sia
+                                        la qualità dell’analisi e dell’esecuzione.
+                                        È su questo che abbiamo costruito il nostro metodo.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-6"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="wideCol__bkg">
+                <div></div>
+                <div class="position-relative">
+                    <div class="ratio ratioWide">
+                        <picture>
+                            @foreach (var format in formats)
+                            {
+                                foreach (var size in sizes)
+                                {
+                                    <source srcset="#" data-srcset="@CacheHelper.CacheFile($"/assets/imagesOk/chisiamo/lanostrastoria/la-nostra-missione-{size.Name}.{format}")"
+                                            media="@size.Media"
+                                            type="image/@format">
+                                }
+                            }
+                            <img src="#" data-src="@CacheHelper.CacheFile($"/assets/imagesOk/chisiamo/lanostrastoria/la-nostra-missione-w250.jpg")"
+                                 width="1920"
+                                 height="1080"
+                                 class="lazy w-100 h-100 object-fit-cover rounded-star"
+                                 alt="Guidiamo ogni cliente verso la decisione più vantaggiosa, con strumenti pratici e soluzioni mirate - Asso Aste">
+                        </picture>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

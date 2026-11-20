@@ -1,0 +1,76 @@
+﻿@using Inlinea.AssoAste.Code
+
+@{
+    var formats = new[] { "avif", "webp", "jpg" };
+    var sizes = new[]
+    {
+        new { Name = "w320", Media = "(min-width: 250px) and (max-width: 319.98px)" },
+        new { Name = "w576", Media = "(min-width: 320px) and (max-width: 575.98px)" },
+        new { Name = "w576", Media = "(min-width: 576px) and (max-width: 767.98px)" },
+        new { Name = "w576", Media = "(min-width: 768px) and (max-width: 991.98px)" },
+        new { Name = "w576", Media = "(min-width: 992px) and (max-width: 1399.98px)" },
+        new { Name = "w768", Media = "(min-width: 1400px) and (max-width: 9000px)" }
+    };
+}
+
+<section>
+    <div class="py-8">
+        <div class="container">
+            <div class="mb-5">
+                <h2 class="h3 mb-3 fw-bold">La professionalità che innova e guida.</h2>
+                <p class="mb-0">
+                    Dal 2015 accompagniamo privati, professionisti e
+                    aziende in un modo strutturato e consapevole di affrontare la compravendita immobiliare
+                    e le vendite competitive. Il nostro approccio è trasparente, tecnico e orientato al valore,
+                    pensato per affrontare la complessità delle procedure e trasformarla in opportunità concrete.
+                </p>
+                <p class="mb-0">
+                    Operiamo come realtà indipendente all’interno di un prestigioso network nazionale
+                    specializzato in aste e vendite competitive.
+                    Questa sinergia ci permette di combinare una visione strategica autonoma con
+                    competenze operative avanzate e l’utilizzo di tecnologie all’avanguardia.
+                </p>
+            </div>
+            <div class="row g-4">
+                <div class="col-12 col-md-6">
+                    <div>
+                        <picture>
+                            @foreach (var format in formats)
+                            {
+                                foreach (var size in sizes)
+                                {
+                                    <source srcset="#" data-srcset="@CacheHelper.CacheFile($"/assets/imagesOk/chisiamo/lanostrastoria/professionalita-che-innova-e-guida-{size.Name}.{format}")"
+                                            media="@size.Media"
+                                            type="image/@format">
+                                }
+                            }
+                            <img src="#" data-src="@CacheHelper.CacheFile($"/assets/imagesOk/chisiamo/lanostrastoria/professionalita-che-innova-e-guida-w250.jpg")"
+                                 width="1920"
+                                 height="1080"
+                                 class="lazy w-100 h-100 object-fit-cover rounded"
+                                 alt="Dal 2015 accompagniamo privati, professionisti e aziende in un nuovo modo di concepire la compravendita immobiliare e aziendale - Asso Aste">
+                        </picture>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <p>
+                        Asso Aste è specializzata nella consulenza e nell’assistenza per la vendita di beni immobili e mobili,
+                        anche in ambito giudiziario e nelle aste. Opera con indipendenza e professionalità, 
+                        accompagnando privati, professionisti e aziende in ogni fase del processo, 
+                        dalle attività preliminari fino al perfezionamento della vendita e/o dell'acquisto.
+                        Il modello Asso Aste è fondato su competenze integrate, 
+                        collaborazione tra professionisti e supporto tecnico-operativo, 
+                        per affrontare con metodo la complessità di tutte le operazioni.
+                    </p>
+                    <p>
+                        L’indipendenza strutturale e operativa di Asso Aste
+                        garantisce un approccio neutrale e trasparente, sempre orientato all’interesse
+                        esclusivo dei clienti. L’assenza di legami con soggetti terzi consente
+                        alla società di operare con la massima serenità, assicurando efficienza,
+                        affidabilità e chiarezza in ogni fase dell’attività consulenziale.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

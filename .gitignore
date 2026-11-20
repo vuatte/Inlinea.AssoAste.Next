@@ -9,6 +9,9 @@ obj/
 
 # Log del Backend (contengono account ed e-mail: mai nel repo)
 logs/
+# Sito pubblico: dipendenze npm e build di sviluppo degli asset (si rigenerano con npm ci / npm run build-dev)
+node_modules/
+Inlinea.AssoAste.Web/wwwroot/assets/dev/
 # Visual Studio
 .vs/
 *.user

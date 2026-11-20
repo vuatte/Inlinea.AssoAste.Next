@@ -1,0 +1,75 @@
+// @mixin transform--no {
+//     -webkit-transform: none;
+//     -moz-transform: none;
+//     -ms-transform: none;
+//     transform: none;
+// }
+// @mixin rotate--45 {
+//     -webkit-transform: rotate(45deg);
+//     -moz-transform: rotate(45deg);
+//     -o-transform: rotate(45deg);
+//     transform: rotate(45deg);
+// }
+// @mixin rotate---45 {
+//     -webkit-transform: rotate(-45deg);
+//     -moz-transform: rotate(-45deg);
+//     -o-transform: rotate(-45deg);
+//     transform: rotate(-45deg);
+// }
+// @mixin rotate--180 {
+//     -webkit-transform: rotate(180deg);
+//     -moz-transform: rotate(180deg);
+//     -o-transform: rotate(180deg);
+//     transform: rotate(180deg);
+// }
+// @mixin rotate---180 {
+//     -webkit-transform: rotate(-180deg);
+//     -moz-transform: rotate(-180deg);
+//     -o-transform: rotate(-180deg);
+//     transform: rotate(-180deg);
+// }
+// @mixin rotate--y--180 {
+//     -webkit-transform: rotateY(180deg);
+//     -moz-transform: rotateY(180deg);
+//     -o-transform: rotateY(180deg);
+//     transform: rotateY(180deg);
+// }
+// @mixin rotate--y---180 {
+//     -webkit-transform: rotateY(-180deg);
+//     -moz-transform: rotateY(-180deg);
+//     -o-transform: rotateY(-180deg);
+//     transform: rotateY(-180deg);
+// }
+// @mixin rotate--no {
+//     -webkit-transform: rotate(0);
+//     -moz-transform: rotate(0);
+//     -o-transform: rotate(0);
+//     transform: rotate(0);
+// }
+
+//TRANSLATE
+@mixin center--xy {
+    -webkit-transform: translate(-50%,-50%);
+    -moz-transform: translate(-50%,-50%);
+    -ms-transform: translate(-50%,-50%);
+    transform: translate(-50%,-50%);
+}
+// @mixin center--x {
+//     -webkit-transform: translateX(-50%);
+//     -moz-transform: translateX(-50%);
+//     -ms-transform: translateX(-50%);
+//     transform: translateX(-50%);
+// }
+/*@mixin center--y {
+    -webkit-transform: translateY(-50%);
+    -moz-transform: translateY(-50%);
+    -ms-transform: translateY(-50%);
+    transform: translateY(-50%);
+}*/
+// @mixin center-y {
+//     -webkit-transform: translateY(50%);
+//     -moz-transform: translateY(50%);
+//     -ms-transform: translateY(50%);
+//     transform: translateY(50%);
+// }
+

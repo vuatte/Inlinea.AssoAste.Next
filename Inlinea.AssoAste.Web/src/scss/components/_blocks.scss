@@ -1,0 +1,35 @@
+.wp-block-quote {
+    position: relative;
+    padding-left: 1rem;
+    &::before {
+        content: '';
+        width: 2px;
+        height: 100%;
+        display: block;
+        position: absolute;
+        left: 0;
+        background-color: var(--bs-gray-300);
+    }
+    cite {
+        color: var(--bs-gray-600);
+    }
+}
+.wp-block-pullquote {
+    padding: 3rem 1.5rem;
+    background-color: var(--bs-primary);
+    color: var(--bs-white);
+    font-weight: 700;
+    blockquote {
+        margin: 0;
+    }
+    cite {
+        a {
+            font-style: normal;
+        }
+    }
+}
+.wp-block-embed {
+    &.is-type-video {
+        width: 100%;
+    }
+}

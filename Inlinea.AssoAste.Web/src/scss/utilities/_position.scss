@@ -1,0 +1,26 @@
+// .translate {
+//     &--hide {
+//         -webkit-transform: translateY(100%);
+//         -moz-transform: translateY(100%);
+//         -ms-transform: translateY(100%);
+//         transform: translateY(100%);        
+//     }
+// }
+.sticky-top {
+/*    &-compensate {
+        top: 96px;
+        z-index: 1019;
+    }*/
+    &-compensate-sidebar {
+        top: 123px;
+        //z-index: 1021;
+    }
+}
+
+// .object {
+//     &-position {
+//         &-bottom {
+//             object-position: bottom;
+//         }
+//     }
+// }

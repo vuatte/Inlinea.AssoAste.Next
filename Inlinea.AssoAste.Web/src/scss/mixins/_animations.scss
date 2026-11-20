@@ -1,0 +1,318 @@
+@keyframes fadeInUp-menu {
+    from {
+        transform: translateY(15%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        transform: translateY(100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeInDown-sm {
+    from {
+        transform: translateY(-12px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeInDown {
+    from {
+        transform: translateY(-100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeInRight {
+    from {
+        transform: translateX(-25%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeInLeft {
+    from {
+        transform: translateX(25%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+
+@keyframes carousel-img-hp {
+    to {
+        transform: scale(150%);
+        filter: brightness(0.5);
+    }
+}
+/*
+@keyframes fadeInLeft {
+    from {
+        transform: translateX(25%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+@keyframes fadeInRight {
+    from {
+        transform: translateX(-25%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+@keyframes fadeOutRight {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(25%);
+        opacity: 0;
+    }
+}
+
+@keyframes scroll-watcher {
+    to { scale: 1 1; }
+}
+@keyframes fade {
+    from {
+        scale: .8;
+        opacity: 0;
+    }
+    to {
+        scale: .1;
+        opacity: 1;
+    }
+}
+*/
+// @keyframes slideInUp {
+//     from {
+//         transform: translateY(15%);
+//         opacity: 0;
+//     }
+//     to {
+//         transform: translateY(0);
+//         opacity: 1;
+//     }
+// }
+// @-webkit-keyframes slideInUp {
+//     from {
+//         -webkit-transform: translateY(15%);
+//         opacity: 0;
+//     }
+//     to {
+//         -webkit-transform: translateY(0);
+//         opacity: 1;
+//     }
+// }
+
+// @keyframes infiniteMove {
+//     0% {
+//         transform: translate(0,0) rotate(45deg);
+//     }
+//     50% {
+//         transform: translate(25%,10%) rotate(90deg);
+//     }
+//     100% {
+//         transform: translate(0,0) rotate(45deg);
+//     }
+// }
+// @keyframes infiniteMoveBis {
+//     0% {
+//         transform: translate(0,0) rotate(45deg);
+//     }
+//     50% {
+//         transform: translate(10%,25%) rotate(-45deg);
+//     }
+//     100% {
+//         transform: translate(0,0) rotate(45deg);
+//     }
+// }
+// // .animate__animated.animate__delay-1s {
+// //     -webkit-animation-delay: 1s;
+// //     animation-delay: 1s;
+// //     -webkit-animation-delay: var(--animate-delay);
+// //     animation-delay: var(--animate-delay)
+// // }
+
+// // .animate__animated.animate__delay-2s {
+// //     -webkit-animation-delay: 2s;
+// //     animation-delay: 2s;
+// //     -webkit-animation-delay: calc(var(--animate-delay)*2);
+// //     animation-delay: calc(var(--animate-delay)*2)
+// // }
+
+// // .animate__animated.animate__delay-3s {
+// //     -webkit-animation-delay: 3s;
+// //     animation-delay: 3s;
+// //     -webkit-animation-delay: calc(var(--animate-delay)*3);
+// //     animation-delay: calc(var(--animate-delay)*3)
+// // }
+
+// // .animate__animated.animate__delay-4s {
+// //     -webkit-animation-delay: 4s;
+// //     animation-delay: 4s;
+// //     -webkit-animation-delay: calc(var(--animate-delay)*4);
+// //     animation-delay: calc(var(--animate-delay)*4)
+// // }
+
+// // .animate__animated.animate__delay-5s {
+// //     -webkit-animation-delay: 5s;
+// //     animation-delay: 5s;
+// //     -webkit-animation-delay: calc(var(--animate-delay)*5);
+// //     animation-delay: calc(var(--animate-delay)*5)
+// // }
+// // @-webkit-keyframes fadeInUp {
+// //     0% {
+// //         opacity: 0;
+// //         -webkit-transform: translate3d(0,100%,0);
+// //         transform: translate3d(0,100%,0)
+// //     }
+
+// //     to {
+// //         opacity: 1;
+// //         -webkit-transform: translateZ(0);
+// //         transform: translateZ(0)
+// //     }
+// // }
+// // @keyframes fadeInUp {
+// //     0% {
+// //         opacity: 0;
+// //         -webkit-transform: translate3d(0,100%,0);
+// //         transform: translate3d(0,100%,0)
+// //     }
+
+// //     to {
+// //         opacity: 1;
+// //         -webkit-transform: translateZ(0);
+// //         transform: translateZ(0)
+// //     }
+// // }
+// // .animate__fadeInUp {
+// //     -webkit-animation-name: fadeInUp;
+// //     animation-name: fadeInUp
+// // }
+
+// // .animate__animated.animate__faster {
+// //     -webkit-animation-duration: .5s;
+// //     animation-duration: .5s;
+// //     -webkit-animation-duration: calc(var(--animate-duration)/2);
+// //     animation-duration: calc(var(--animate-duration)/2)
+// // }
+
+// // .animate__animated.animate__fast {
+// //     -webkit-animation-duration: .8s;
+// //     animation-duration: .8s;
+// //     -webkit-animation-duration: calc(var(--animate-duration)*.8);
+// //     animation-duration: calc(var(--animate-duration)*.8)
+// // }
+
+// // .animate__animated.animate__slow {
+// //     -webkit-animation-duration: 2s;
+// //     animation-duration: 2s;
+// //     -webkit-animation-duration: calc(var(--animate-duration)*2);
+// //     animation-duration: calc(var(--animate-duration)*2)
+// // }
+
+// // .animate__animated.animate__slower {
+// //     -webkit-animation-duration: 3s;
+// //     animation-duration: 3s;
+// //     -webkit-animation-duration: calc(var(--animate-duration)*3);
+// //     animation-duration: calc(var(--animate-duration)*3)
+// // }
+
+// ============================================
+// Animazione freccia per link "Scopri di più"
+// ============================================
+@keyframes arrowSlide {
+    0% {
+        transform: translateX(0);
+    }
+    50% {
+        transform: translateX(5px);
+    }
+    100% {
+        transform: translateX(0);
+    }
+}
+
+// ============================================
+// Animazione icone per card soluzioni
+// ============================================
+@keyframes iconPulse {
+    0% {
+        transform: scale(1) rotate(0deg);
+    }
+    50% {
+        transform: scale(1.15) rotate(5deg);
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+    }
+}
+
+// ============================================
+// Animazione icone per slide approccio
+// ============================================
+@keyframes iconBounce {
+    0%, 100% {
+        transform: translateY(0) scale(1);
+    }
+    25% {
+        transform: translateY(-8px) scale(1.05);
+    }
+    50% {
+        transform: translateY(0) scale(1);
+    }
+    75% {
+        transform: translateY(-4px) scale(1.02);
+    }
+}
+// Animazione check quando si aggiunge un pacchetto
+@keyframes checkBounce {
+    0%, 100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.3);
+    }
+}

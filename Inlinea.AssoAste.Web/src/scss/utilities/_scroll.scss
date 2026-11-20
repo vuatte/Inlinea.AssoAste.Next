@@ -1,0 +1,19 @@
+.scroll-watcher {
+    height: 0.25rem;
+    position: fixed;
+    top: 98px;
+    z-index: 1020;
+    background-color: var(--bs-primary);
+    width: 100%;
+    scale: 0 1;
+    transform-origin: left;
+    animation: scroll-watcher linear;
+    animation-timeline: scroll(y);
+}
+
+.img-scroll {
+    animation: fadeInUp linear backwards;
+    animation-timeline: view();
+    animation-range-start: 5%;
+    animation-range-end: 32%;
+}

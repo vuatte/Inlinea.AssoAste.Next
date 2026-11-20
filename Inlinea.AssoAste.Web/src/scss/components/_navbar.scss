@@ -1,0 +1,812 @@
+.navbar {
+//     // --bs-navbar-padding-x: 0;
+//     // --bs-navbar-padding-y: 0.5rem;
+//     //--bs-navbar-color: rgba(var(--bs-primary-rgb), 1);
+//     //--bs-navbar-hover-color: rgba(var(--bs-primary-text-emphasis-rgb), 1);
+//     //--bs-navbar-disabled-color: rgba(var(--bs-primary-bg-subtle), 1);
+//     //--bs-navbar-active-color: rgba(var(--bs-primary-text-emphasis-rgb), 1);
+//     // --bs-navbar-brand-padding-y: 0.3125rem;
+//     // --bs-navbar-brand-margin-end: 1rem;
+//     // --bs-navbar-brand-font-size: 1.25rem;
+//     // --bs-navbar-brand-color: rgba(var(--bs-emphasis-color-rgb), 1);
+//     // --bs-navbar-brand-hover-color: rgba(var(--bs-emphasis-color-rgb), 1);
+        //--bs-navbar-nav-link-padding-x: 0,75rem;
+//--bs-navbar-toggler-padding-y: 0.25rem;
+//--bs-navbar-toggler-padding-x: 0.75rem;
+//     // --bs-navbar-toggler-font-size: 1.25rem;
+//     // --bs-navbar-toggler-icon-bg: url(data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%2833, 37, 41, 0.75%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e);
+//     // --bs-navbar-toggler-border-color: rgba(var(--bs-emphasis-color-rgb), 0.15);
+//     // --bs-navbar-toggler-border-radius: var(--bs-border-radius);
+//     // --bs-navbar-toggler-focus-width: 0.25rem;
+//     // --bs-navbar-toggler-transition: box-shadow 0.15s ease-in-out;
+//     // position: relative;
+//     // display: flex;
+//     // flex-wrap: wrap;
+//     // align-items: center;
+//     // justify-content: space-between;
+//     // padding: var(--bs-navbar-padding-y) var(--bs-navbar-padding-x);
+}
+
+.genericPage {
+    padding-top: 197px;
+}
+.genericPageFoto {
+    padding-top: 132px;
+}
+.searchPage {
+    padding-top: 133px;
+}
+.navbarMain {
+    position: absolute;
+    background-color: rgba(var(--bs-white-rgb), 0);
+    @include transition--fast;
+    z-index: 1021;
+
+    &__ins {
+        padding-top: 2.5rem;
+        padding-bottom: 2.5rem;
+        border-bottom: $border-width $border-style $border-color;
+        @include transition--fast;
+    }
+
+    .logo {
+        width: 192px;
+        height: 40px;
+
+        @include media-breakpoint-up(sm) {
+            width: 224px;
+        }
+
+        svg {
+            .logo__01, .logo__02 {
+                fill: var(--bs-white);
+            }
+        }
+    }
+
+    .navbar-nav {
+        .nav-link-single, .dropdown-toggle {
+            &:before {
+                content: '';
+                width: 0;
+                height: 3px;
+                background-color: var(--bs-primary);
+                display: block;
+                position: absolute;
+                bottom: -46px;
+                @include transition--fast;
+            }
+
+            &.active, &.current-menu-parent, &.show:not(.dropdown-split-toggle) {
+                &:before {
+                    width: 4rem;
+                }
+            }
+        }
+
+        .nav-link-single {
+            &:before {
+                bottom: -1px;
+            }
+        }
+
+        .dropdown-menu {
+            min-width: 100%;
+            margin-top: 2.875rem;
+            border-radius: 0;
+            padding: 0;
+            border: none;
+            box-shadow: $box-shadow;
+            animation-name: menuMainDropdownSlideInUp;
+            animation-duration: 0.4s;
+            transform-origin: top;
+            @include transition--fast;
+            /*      &.show {
+                &:before {
+                    width: 4rem;
+                }
+            }*/
+
+            li {
+                text-transform: initial;
+                //border-bottom: 1px solid $gray-200;
+
+                &:last-child {
+                    border-bottom: 0;
+                }
+
+                .dropdown-item {
+                    &:active {
+                        color: var(--bs-white);
+                    }
+                }
+
+                .dropdown-menu {
+                    position: relative;
+                    margin: 0 !important;
+                    width: 100%;
+                }
+
+                &.dropdown-split { //GESTIONE GRUPPO LINK + DROPDOWN SIA DESKTOP CHE MOBILE
+                    display: flex;
+                    flex-wrap: wrap;
+
+                    .dropdown-split-link {
+                        width: calc(100% - 3rem);
+                        display: block;
+                    }
+
+                    .dropdown-split-toggle {
+                        width: 3rem;
+                        display: block;
+                    }
+                }
+            }
+        }
+
+        .nav-link {
+            color: var(--bs-white);
+            @include transition--fast;
+        }
+    }
+
+    .loginIcon {
+        color: var(--bs-white);
+    }
+
+    &.genericPage, &.genericPageFoto {
+        background-color: rgba(var(--bs-white-rgb), 1);
+        box-shadow: $box-shadow;
+
+        .logo {
+            svg {
+                .logo__01 {
+                    fill: var(--bs-primary);
+                    @include transition--fast;
+                }
+
+                .logo__02 {
+                    fill: var(--bs-body-color);
+                    @include transition--fast;
+                }
+            }
+        }
+
+        .navbar-nav {
+            .dropdown-toggle {
+                &:before {
+                    bottom: -14px;
+                }
+            }
+
+            .dropdown-menu {
+                margin-top: 0.875rem;
+            }
+
+            .nav-link {
+                color: var(--bs-body-color);
+            }
+        }
+
+        .loginIcon {
+            color: var(--bs-primary);
+        }
+    }
+}
+
+.scrolled {
+    .navbarMain {
+        position: fixed;
+        background-color: rgba(var(--bs-white-rgb), 1);
+        animation-name: menuMainfadeInDown;
+        animation-duration: .5s;
+        animation-timing-function: ease-in-out;
+        animation-delay: .2s;
+        animation-fill-mode: backwards;
+        box-shadow: $box-shadow;
+
+        &__ins {
+            padding-top: 0.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: none;
+        }
+
+        .logo {
+            svg {
+                .logo__01 {
+                    fill: var(--bs-primary);
+                    @include transition--fast;
+                }
+                .logo__02 {
+                    fill: var(--bs-body-color);
+                    @include transition--fast;
+                }
+            }
+        }
+
+        .navbar-nav {
+            .dropdown-toggle {
+                &:before {
+                    bottom: -14px;
+                }
+            }
+
+            .dropdown-menu {
+                margin-top: 0.875rem;
+            }
+
+            .nav-link {
+                color: var(--bs-body-color);
+            }
+        }
+        .loginIcon {
+            color: var(--bs-primary);
+        }
+    }
+    /*.navbarMain {
+        background-color: rgba(var(--bs-white-rgb), 1);
+        box-shadow: $box-shadow-sm;
+
+        .logo {
+            svg {
+                .st01 {
+                    fill: var(--bs-blue);
+                }
+
+                .st02 {
+                    fill: var(--bs-primary);
+                }
+            }
+        }
+
+        .menu-main {
+            .nav-link {
+                color: var(--bs-primary);
+            }
+        }
+    }*/
+}
+
+
+.offcanvasMenuMain {
+    .navbar-nav .nav-link.active, .navbar-nav .nav-link.show {
+        color: var(--bs-white);
+    }
+
+    .dropdown-toggle {
+        &:after {
+            content: none;
+        }
+    }
+
+    .dropdown-menu {
+        margin-top: 2.875rem;
+        border-radius: 0;
+        padding: 0;
+        border: none;
+        position: relative !important;
+        left: -16px !important;
+        top: -40px !important;
+        background: none;
+
+        &:before {
+            content: '';
+            width: 0;
+            height: 3px;
+            background-color: var(--bs-white);
+            display: block;
+            position: absolute;
+            top: -3px;
+        }
+
+        &.show {
+            &:before {
+                width: 4rem;
+            }
+        }
+
+        li {
+            text-transform: initial;
+            //border-bottom: 1px solid $gray-200;
+
+            &:last-child {
+                border-bottom: 0;
+            }
+
+            .dropdown-item {
+                color: var(--bs-white);
+
+                &:active {
+                    color: var(--bs-white);
+                }
+
+                &:hover, &:focus {
+                    background-color: var(--bs-primary);
+                }
+            }
+        }
+    }
+
+    .nav-link {
+        color: var(--bs-white);
+        @include transition--fast;
+    }
+}
+
+
+
+@keyframes menuMainfadeInDown {
+    from {
+        transform: translateY(-100%);
+    }
+
+    to {
+        transform: translateY(0);
+    }
+}
+@keyframes menuMainDropdownSlideInUp {
+    from {
+        transform: translateY(15%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+// @keyframes fadeInDownMenu {
+//     0% {
+//         transform: translateY(-100%);
+//     }
+//     100% {
+//         transform: translateY(0);
+//     }
+// }
+// @keyframes fadeInUpMenu {
+//     0% {
+//         transform: translateY(0);
+//         opacity: 100%;
+//     }
+//     60% {
+//         opacity: 0%;
+//         transform: translateY(-100%);
+//     }
+//     75% {
+//         opacity: 0%;
+//         transform: translateY(0);
+//     }
+//     100% {
+//         opacity: 1;
+//         transform: translateY(0);
+
+//     }
+// }
+
+// .navbarNav {
+//     ul {
+//         li {
+//             // &.current-menu-item, &.current-menu-parent {
+//             //     //background-color: $secondary;
+//             //     > a {
+//             //         //color: $white !important;
+//             //         &.dropdown-toggle {
+//             //             .arrow {
+//             //                 span {
+//             //                     //border-color: $white;
+//             //                 }
+//             //             }
+//             //         }
+//             //     }
+//             // }
+//             // &:hover {
+//             //     //background-color: $gray-800;
+//             //     a {
+//             //         //color: $gray-800 !important;
+//             //         .arrow {
+//             //             span {
+//             //                 //border-color: $gray-800 !important;
+//             //             }
+//             //         }
+//             //     }
+//             // }
+//             // a {
+//             //     //color: $gray-800 !important;
+//             //     //font-size: 1.125rem;
+//             //     // @include media-breakpoint-up(lg) {
+//             //     //     padding-left: 1rem !important;
+//             //     //     padding-right: 1rem !important;
+//             //     // }
+//             //     &.dropdown-toggle {
+//             //         display: flex;
+//             //         align-items: center;
+//             //         &:after {
+//             //             content: none;
+//             //         }
+//             //         .arrow {
+//             //             //position: relative;
+//             //             //top: -3px;
+//             //             //right: -8px;
+//             //         }
+//             //     }
+//             // }
+//             // ul {
+//             //     border-radius: 0;
+//             //     padding: 0;
+//             //     border: none;
+//             //     box-shadow: $box-shadow;
+//             //     animation-name: slideInUp;
+//             //     animation-duration: 0.4s;
+//             //     transform-origin: top;
+//             //     @include transition--fast;
+//             //     li {
+//             //         text-transform: initial;
+//             //         border-bottom: 1px solid $gray-200;
+//             //         &:last-child {
+//             //             border-bottom: 0;
+//             //         }
+//             //         a {
+//             //             padding: 0.5rem 1rem;
+//             //         }
+//             //     }
+//             // }
+//         }
+//     }
+// }
+
+
+
+
+
+
+
+
+// .navbarWrap {
+//     background-color: rgba($white,1);
+//     box-shadow: $box-shadow-sm;
+//     @include transition--fast;
+//     .raLogo {
+//         width: 160px;
+//         @include media-breakpoint-up(lg) {
+//             width: 224px;
+//         }
+//     }
+//     .navbarItemsDX {
+//         a {
+//             color: var(--bs-secondary);
+//         }
+//     }
+//     &.navbarTrasp {
+//         .navbarItemsDX {
+//             a {
+//                 color: var(--bs-secondary);
+//             }
+//             @include media-breakpoint-up(lg) {
+//                 a {
+//                     color: $white;
+//                 }  
+//             }
+//         }
+//         @include media-breakpoint-up(lg) {
+//             background-color: rgba($white,0);
+//             box-shadow: none;
+//             .raLogo {
+//                 &-st0 {
+//                     fill: $white;
+//                 }
+//                 &-st1 {
+//                     fill: $white;
+//                 }
+//             }
+//             .mainMenuDesktop {
+//                 > ul {
+//                     > li {
+//                         > .nav-link {
+//                             color: $white;
+//                             @include transition--fast;
+//                         }
+//                         .dropdown-toggle {
+//                             span {
+//                                 color: $white;
+//                             }
+//                         }
+//                     }
+//                 }
+//             }  
+//         }
+//     }
+// }
+
+
+
+// .mainMenu {
+//     > ul {
+//         > li {
+//             .dropdown-toggle { //FRECCIA SU E GIU SU TUTTI I LINK SIA DESKTOP CHE MOBILE
+//                 span {
+//                     position: absolute;
+//                     right: 0;
+//                     @include transition--fast;
+//                 }
+
+//                 &:after {
+//                     content: none;
+//                 }
+
+//                 &.show {
+//                     span {
+//                         @include rotate--180;
+//                     }
+//                 }
+//             }
+//             ul {
+//                 li {
+//                     .dropdown-toggle {
+//                         span {
+//                             color: var(--bs-primary);
+//                         }
+//                     }
+//                 }
+//             }
+//         }
+//     }
+
+//     > ul { //LINK PRIMO LIVELLO SIA DESKTOP CHE MOBILE
+//         > li {
+//             text-transform: uppercase;
+//             font-weight: 600;
+//             > .nav-link {
+//                 position: relative;
+//                 &:before {
+//                     content: '';
+//                     display: block;
+//                     position: absolute;
+//                     bottom: 0;
+//                     left: 0;
+//                     max-width: 32px;
+//                     @include transition--fast;
+//                     @extend .borderRa--thin;
+//                     @extend .borderRa--primary;
+//                     width: 0;
+//                 }
+//                 &.show {
+//                     &:before {
+//                         width: 100%;
+//                     }
+//                 }
+//                 &.current-menu-parent {
+//                     &:before {
+//                         content: '';
+//                         display: block;
+//                         position: absolute;
+//                         bottom: 0;
+//                         left: 0;
+//                         max-width: 32px;
+//                         @include transition--fast;
+//                         @extend .borderRa--thin;
+//                         @extend .borderRa--primary;
+//                         width: 100%;
+//                     }
+//                 }
+//             }
+//             > ul { // RESET ASPETTO LINK SECONDO E TERZO LIVELLO SIA DESKTOP CHE MOBILE
+//                 text-transform: initial;
+//                 border: none;
+//                 padding: 0;
+//                 margin: 0;
+//                 > li {
+//                     &.dropdown-split { //GESTIONE GRUPPO LINK + DROPDOWN SIA DESKTOP CHE MOBILE
+//                         display: flex;
+//                         flex-wrap: wrap;
+
+//                         .dropdown-split-link {
+//                             width: calc(100% - 2rem);
+//                             display: block;
+//                         }
+
+//                         .dropdown-split-toggle {
+//                             width: 1.5rem;
+//                             display: block;
+//                         }
+//                     }
+//                 }
+//             }
+//         }
+//     }
+// }
+// .mainMenuDesktop {
+//     > ul {
+//         > li {
+//             margin-right: 1.5rem;
+//             .dropdown-toggle {
+//                 span {
+//                     color: var(--bs-secondary);
+//                 }
+//             }
+//             > .nav-link {
+//                 padding: 0.25rem 1.5rem 0.25rem 0 !important;
+//                 color: var(--bs-secondary);
+//                 @include transition--fast;
+//             }
+//             > ul {
+//                 box-shadow: $box-shadow;
+//                 > li {
+//                     border-bottom: 1px solid $gray-200;
+//                     //GESTIONE ACCENSIONE SECONDO E TERZO LIVELLO
+//                     .dropdown-item {
+//                         &.active, &:active, &:hover, &:focus {
+//                             background-color: $gray-200;
+//                             color: $gray-900;
+//                             border-radius: 0;
+//                         }
+//                         &.current-menu-parent {
+//                             background-color: $gray-200;
+//                             color: $gray-900;
+//                             border-radius: 0;
+//                         }
+//                         &.show {
+//                             border-radius: 0 !important;
+//                         }
+//                         span {
+//                             @include media-breakpoint-up(lg) {
+//                                 color: $primary !important;
+//                             }
+//                         }
+//                     }
+//                     &:first-child {
+//                         border-top: none;
+//                         .dropdown-item {
+//                             &.active, &:active, &:hover, &:focus {
+//                                 border-radius: 0.25rem 0.25rem 0 0;
+//                             }
+//                             &.current-menu-parent {
+//                                 border-radius: 0.25rem 0.25rem 0 0;
+//                             }
+//                         }
+//                     }
+//                     &:last-child {
+//                         border-bottom: none;
+//                         .dropdown-item {
+//                             &.active, &:active, &:hover, &:focus {
+//                                 border-radius: 0 0 0.25rem 0.25rem;
+//                             }
+//                             &.current-menu-parent {
+//                                 border-radius: 0 0 0.25rem 0.25rem;
+//                             }
+//                         }
+//                     }
+//                     a.dropdown-toggle {
+//                         span {
+//                             right: 3px;
+//                         }
+//                     }
+//                     > .dropdown-item {
+//                         padding: 0.5rem 1rem;
+//                     }
+//                     > ul {
+//                         position: relative !important;
+//                         border: 0;
+//                         padding: 0;
+//                         margin: 0 !important;
+//                         font-size: 90%;
+//                         font-style: italic;
+//                         > li {
+//                             border-bottom: 1px solid $gray-200;
+//                              //GESTIONE ACCENSIONE SOLO TERZO LIVELLO
+//                             .dropdown-item {
+//                                 &.active, &:active, &:hover, &:focus {
+//                                     background-color: $gray-200;
+//                                     color: $gray-900;
+//                                     border-radius: 0;
+//                                 }
+//                                 &.current-menu-parent {
+//                                     background-color: $gray-200;
+//                                     color: $gray-900;
+//                                     border-radius: 0;
+//                                 }
+//                                 &.show {
+//                                     border-radius: 0 !important;
+//                                 }
+//                             }
+//                             &:first-child {
+//                                 //border-bottom: none;
+//                                 .dropdown-item {
+//                                     &.active, &:active, &:hover, &:focus {
+//                                         border-radius: 0;
+//                                     }
+//                                     &.current-menu-parent {
+//                                         border-radius: 0;
+//                                     }
+//                                 }
+//                             }
+//                             &:last-child {
+//                                 border-bottom: none;
+//                                 .dropdown-item {
+//                                     &.active, &:active, &:hover, &:focus {
+//                                         border-radius: 0 0 0.25rem 0.25rem;
+//                                     }
+//                                     &.current-menu-parent {
+//                                         border-radius: 0 0 0.25rem 0.25rem;
+//                                     }
+//                                 }
+//                             }
+//                             &:last-child {
+//                                 border-bottom: none;
+//                             }
+//                             > .dropdown-item {
+//                                 padding: 0.5rem 1rem 0.5rem 2rem;
+//                                 &:hover, &:focus {
+//                                 }
+//                             }
+//                         }
+//                     }
+//                 }
+//             }
+//         }
+//     }
+// }
+// .mainMenuMobile {
+//     font-size: 110%;
+//     .dropdown-item {
+//         &.active {
+//             background-color: $secondary-light;
+//         }
+//     }
+//     > ul {
+//         width: 100%;
+//         > li {
+//             .dropdown-toggle {
+//                 span {
+//                     color: $white;
+//                 }
+//             }
+//             > ul {
+//                 background: none;
+//                 > li {
+//                     .dropdown-toggle {
+//                         span {
+//                             color: $white;
+//                         }
+//                     }
+//                     .current-menu-parent {
+//                         background-color: $secondary-light;
+//                         &:hover, &:focus {
+//                             background-color: $secondary-light !important;
+//                         }
+//                     }
+//                     > .dropdown-item {
+//                         padding: 0.75rem 0 0.75rem 1rem;
+//                         &:hover, &:focus {
+//                             background: none;
+//                         }
+//                     }
+//                     > ul {
+//                         width: 100%;
+//                         background: none;
+//                         border: none;
+//                         padding: 0;
+//                         > li {
+//                             > .dropdown-item {
+//                                 padding: 0.75rem 0 0.75rem 2rem;
+//                                 &:hover, &:focus {
+//                                     background: none;
+//                                 }
+//                             }
+//                         }
+//                     }
+//                 }
+//             }
+//         }
+//     }
+// }
+
+// .resultTopBar {
+//     position: fixed;
+//     top: 69px;
+//     z-index: 4;
+//     @include media-breakpoint-up(lg) {
+//         top: 84px;
+//     }
+
+// }

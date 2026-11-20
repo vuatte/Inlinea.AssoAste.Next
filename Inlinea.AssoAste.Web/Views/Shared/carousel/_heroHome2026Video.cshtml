@@ -1,0 +1,106 @@
+﻿@using Inlinea.AssoAste.Code
+
+
+@{
+    var formats = new[] { "webp", "jpg" };
+    var landscapeSizes = new[]
+    {
+        new { Name = "w320", Media = "(orientation: landscape) and (min-width: 250px) and (max-width: 319.98px)" },
+        new { Name = "w576", Media = "(orientation: landscape) and (min-width: 320px) and (max-width: 575.98px)" },
+        new { Name = "w768", Media = "(orientation: landscape) and (min-width: 576px) and (max-width: 767.98px)" },
+        new { Name = "w992", Media = "(orientation: landscape) and (min-width: 768px) and (max-width: 991.98px)" },
+        new { Name = "w1200", Media = "(orientation: landscape) and (min-width: 992px) and (max-width: 1199.98px)" },
+        new { Name = "w1400", Media = "(orientation: landscape) and (min-width: 1200px) and (max-width: 1399.98px)" },
+        new { Name = "wFHD", Media = "(orientation: landscape) and (min-width: 1400px) and (max-width: 1919.98px)" },
+        new { Name = "wQHD", Media = "(orientation: landscape) and (min-width: 1920px) and (max-width: 2559.98px)" },
+        new { Name = "wUHD", Media = "(orientation: landscape) and (min-width: 2560px) and (max-width: 9000px)" }
+    };
+    var portraitSizes = new[]
+    {
+        new { Name = "h560", Media = "(orientation: portrait) and (min-height: 200px) and (max-height: 559.98px)" },
+        new { Name = "h844", Media = "(orientation: portrait) and (min-height: 560px) and (max-height: 843.98px)" },
+        new { Name = "h1024", Media = "(orientation: portrait) and (min-height: 844px) and (max-height: 1023.98px)" },
+        new { Name = "h1366", Media = "(orientation: portrait) and (min-height: 1024px) and (max-height: 2160px)" }
+    };
+
+    var videoFormats = new[] { "webm", "mp4" };
+    var videoSizes = new[]
+    {
+        new { Name = "854", Media = "(max-width: 853px)" },
+        new { Name = "1280", Media = "(min-width: 854px) and (max-width: 1919px)" },
+        new { Name = "FHD", Media = "(min-width: 1920px)" }
+    };
+
+    var fallbackFormats = new[] { "avif", "webp", "jpg" };
+    var fallbackSizes = new[]
+    {
+        new { Name = "w576", Media = "(min-width: 320px) and (max-width: 575.98px)" },
+        new { Name = "w768", Media = "(min-width: 576px) and (max-width: 767.98px)" },
+        new { Name = "w992", Media = "(min-width: 768px) and (max-width: 991.98px)" },
+        new { Name = "w1200", Media = "(min-width: 992px) and (max-width: 1199.98px)" },
+        new { Name = "w1400", Media = "(min-width: 1200px) and (max-width: 1399.98px)" },
+        new { Name = "wFHD", Media = "(min-width: 1400px)" }
+    };
+}
+
+
+
+
+
+<section class="hero hero-video hero-fixed mb-3 position-relative overlay-bg overlay-bg-gray-50 overlay-bg-gray-40-top-gradient" aria-label="Video di copertina homepage">
+    <video width="1920"
+            height="1080"
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="auto"
+            poster="@CacheHelper.CacheFile("/assets/imagesOk/home/cultura-metodo-consulenza-asso-aste-w768.jpg")"
+            class="hero-video__media"
+            aria-label="Cultura, strategia e consulenza La guida esperta per vendere o acquistare in modo consapevole e sicuro. Al fianco di privati, professionisti e aziende. - Asso Aste">
+        @foreach (var format in videoFormats)
+        {
+            foreach (var size in videoSizes)
+            {
+                <source src="@CacheHelper.CacheFile($"/assets/video/cultura-metodo-consulenza-asso-aste-{size.Name}.{format}")"
+                        type="video/@format"
+                        media="@size.Media">
+            }
+        }
+        @* Fallback image for browsers that don't support video tag *@
+        <picture>
+            @foreach (var format in fallbackFormats)
+            {
+                foreach (var size in fallbackSizes)
+                {
+                    <source srcset="@CacheHelper.CacheFile($"/assets/imagesOk/home/cultura-metodo-consulenza-asso-aste-{size.Name}.{format}")"
+                            media="@size.Media"
+                            type="image/@format">
+                }
+            }
+            <img src="@CacheHelper.CacheFile("/assets/imagesOk/home/cultura-metodo-consulenza-asso-aste-w576.jpg")"
+                 width="1920"
+                 height="1080"
+                 loading="eager"
+                 class="hero-video__media"
+                 alt="Cultura, metodo e consulenza per comprendere, acquistare o vendere in asta - Asso Aste">
+        </picture>
+    </video>
+    <div class="text-light position-absolute mt-5 top-50 start-50 translate-middle z-1 w-100">
+        <div class="container">
+            <div class="row justify-content-start px-lg-5">
+                <div class="col-12">
+                    <h1 class="text-white fw-bold mb-4 mb-sm-5">
+                        <span class="d-block h2 mb-2 fw-light opacity-90">Cultura, metodo e consulenza</span>
+                        <span class="d-block">per comprendere, acquistare o vendere in asta</span>
+                    </h1>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="#voglioAcquistare" class="btn btn-primary px-4 py-2">Soluzioni per l'acquisto</a>
+                        <a href="#voglioVendere" class="btn btn-light px-4 py-2">Soluzioni per la vendita</a>
+                        @*<a href="/come-acquistare-in-asta#voglioCercare" class="btn btn-light">Raccontaci cosa cerchi</a>*@
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

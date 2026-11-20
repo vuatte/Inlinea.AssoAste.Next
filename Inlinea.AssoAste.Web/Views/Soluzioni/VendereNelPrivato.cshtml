@@ -1,0 +1,204 @@
+﻿@using Inlinea.AssoAste.Models;
+@using Inlinea.AssoAste.Code
+
+@section metatags{
+    <title>@ViewBag.SeoTitle</title>
+    <meta name="description" content="@ViewBag.SeoDescription">
+    <meta name="keywords" content="@ViewBag.SeoKeyWords">
+}
+
+@{
+    Layout = "~/Views/Shared/_LayoutNojQuery.cshtml";
+
+    var formats = new[] { "avif", "webp", "jpg" };
+    var sizes = new[]
+    {
+        new { Name = "w320", Media = "(min-width: 250px) and (max-width: 319.98px)" },
+        new { Name = "w576", Media = "(min-width: 320px) and (max-width: 575.98px)" },
+        new { Name = "w576", Media = "(min-width: 576px) and (max-width: 767.98px)" },
+        new { Name = "w576", Media = "(min-width: 768px) and (max-width: 991.98px)" },
+        new { Name = "w576", Media = "(min-width: 992px) and (max-width: 1399.98px)" },
+        new { Name = "w768", Media = "(min-width: 1400px) and (max-width: 9000px)" }
+    };
+}
+
+@{
+    ViewBag.heroPage = "true"; //attiva la hero delle pagine interne
+    ViewBag.HeroImage = "/soluzioni/venderenelprivato/venderenelprivato"; //specifica quale immagine utilizzare per la hero
+    ViewBag.Occhiello = "Vendere nel privato"; //specifica un testo sopra al titolo. Per adesso solo su Help Center v2
+    ViewBag.Title = "Vendere nel privato"; //Specifica il titolo h1 della hero
+    ViewBag.Descrizione = "Verifiche tecniche e legali per evitare sorprese e blocchi durante la trattativa di vendita di beni immobili e mobili – Asso Aste"; //Specifica la descrizione sotto al titolo. Per adesso solo su Help Center v2
+
+
+    List<BreadcrumbItem> breadCrumb = new List<BreadcrumbItem>();
+    breadCrumb.Add(new BreadcrumbItem("Home", "/"));
+    breadCrumb.Add(new BreadcrumbItem("Vendere nel privato", ""));
+
+    ViewBag.Breadcrumb = breadCrumb;
+}
+
+<section class="container pt-8 pb-5">
+    <h2 class="fw-bold">
+        Massimizzare il valore attraverso l’asta privata
+    </h2>
+    <p>
+        L’asta privata è uno strumento evoluto di valorizzazione immobiliare che introduce dinamiche competitive in grado di far emergere il reale valore di mercato di un bene, in un contesto trasparente e strutturato.
+
+        Asso Aste affianca proprietari e professionisti in un percorso di analisi tecnica, documentale e strategica, finalizzato a definire le condizioni ottimali per la presentazione e la collocazione del bene sul mercato.
+
+        L’obiettivo è costruire un processo di vendita fondato su dati, chiarezza e posizionamento corretto dell’immobile.
+    </p>
+
+</section>
+<section class="container pb-5">
+    <div class="row g-5 align-items-center">
+        <div class="col-12 col-lg-6">
+            <div>
+                <h2 class="fw-bold">
+                    Vuoi valorizzare al meglio la tua proprietà?
+                </h2>
+                <p>
+                    Conoscere in modo chiaro e completo la situazione tecnica, urbanistica e documentale di un immobile è fondamentale per affrontare il mercato con consapevolezza e ottenere il miglior risultato possibile.
+                    Asso Aste affianca il venditore privato con analisi e verifiche mirate, utili a presentare il bene in modo solido, trasparente e competitivo.
+                </p>
+
+                <a href="/contatti" class="btn btn-outline-primary mb-2">Contattaci</a>
+            </div>
+        </div>
+        <div class="col-12 col-lg-6">
+            <div>
+                <picture>
+                    @foreach (var format in formats)
+                    {
+                        foreach (var size in sizes)
+                        {
+                            <source srcset="#" data-srcset="@CacheHelper.CacheFile($"/assets/imagesOk/soluzioni/venderenelprivato/valorizzare-al-meglio-la-tua-proprieta-{size.Name}.{format}")"
+                                    media="@size.Media"
+                                    type="image/@format">
+                        }
+                    }
+                    <img src="#" data-src="@CacheHelper.CacheFile($"/assets/imagesOk/soluzioni/venderenelprivato/valorizzare-al-meglio-la-tua-proprieta-w250.jpg")"
+                         width="776"
+                         height="509"
+                         class="lazy rounded w-100 object-fit-cover h-100"
+                         alt="Vuoi valorizzare al meglio la tua proprietà - Asso Aste">
+                </picture>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container py-5">
+    <div class="row g-5 align-items-center">
+        <div class="col-12 col-lg-6 order-lg-2">
+            <div>
+                <h2 class="fw-bold">
+                    Sei un professionista che assiste clienti nella vendita di beni immobili o mobili?
+                </h2>
+                <p>
+                    Avvocati, commercialisti, consulenti, tecnici e altri professionisti si trovano spesso a supportare clienti che devono gestire la vendita di beni immobili o mobili nell’ambito di operazioni private, riorganizzazioni patrimoniali o dismissioni.
+                </p>
+                <p>
+                    In questi casi, Asso Aste affianca il professionista con un servizio specializzato di analisi e supporto nella valutazione dell’operazione, contribuendo a definire la strategia più efficace per la valorizzazione del bene.
+                </p>
+
+                <a href="/contatti" class="btn btn-outline-primary mb-2">Contattaci</a>
+            </div>
+        </div>
+        <div class="col-12 col-lg-6 order-lg-1">
+            <div>
+
+                    <img src="#" data-src="@CacheHelper.CacheFile($"/assets/images/soluzionivendi/venderenelprivato/venderenelprivato03.jpg")"
+                         width="776"
+                         height="509"
+                         class="lazy rounded w-100 object-fit-cover h-100"
+                         alt="Supporto ai professionisti per la vendita - Asso Aste">
+
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<section class="container pb-5">
+    <div class="bg-white shadow p-5">
+        <div class="row g-4 align-items-center">
+            <div class="col-12 col-lg-6">
+                <div>
+                    <h2 class="fw-bold">
+                        Asso Aste affianca privati e professionisti con attività di analisi e supporto operativo
+                    </h2>
+                    <ul>
+                        <li>
+                            Verifica urbanistica e catastale sulla base dei documenti forniti dal cliente                           
+                        </li>
+                        <li>
+                            Stima del valore di mercato
+                        </li>
+                        <li>
+                            Verifica legale sulla vendibilità del bene
+                        </li>
+                        <li>
+                            Analisi delle strategie di vendita e delle migliori modalità di valorizzazione
+                        </li>
+                    </ul>
+                    <p>
+                        Un insieme di attività pensate per impostare correttamente l’operazione, ridurre le incertezze e aumentare l’efficacia della vendita.
+                    </p>
+
+                    <a href="/contatti" class="btn btn-outline-primary mb-2">Contattaci</a>
+                </div>
+            </div>
+            <div class="col-12 col-lg-6">
+                <div>
+                    <picture>
+                        @foreach (var format in formats)
+                        {
+                            foreach (var size in sizes)
+                            {
+                                <source srcset="#" data-srcset="@CacheHelper.CacheFile($"/assets/imagesOk/soluzioni/venderenelprivato/analisi-e-supporto-operativo-{size.Name}.{format}")"
+                                        media="@size.Media"
+                                        type="image/@format">
+                            }
+                        }
+                        <img src="#" data-src="@CacheHelper.CacheFile($"/assets/imagesOk/soluzioni/venderenelprivato/analisi-e-supporto-operativo-w250.jpg")"
+                             width="776"
+                             height="509"
+                             class="lazy rounded w-100 object-fit-cover h-100"
+                             alt="Analisi e supporto operativo - Asso Aste">
+                    </picture>
+                </div>
+            </div>
+            <div class="col-12">
+                <hr />
+                <p class="fst-italic small border-start border-3 border-primary ps-3">
+                    Qualora venga conferito incarico alla vendita alla società partner Rete Aste Real Estate, e quindi adottato il metodo di vendita Astetraprivati.it, il supporto completo all’impostazione della vendita è incluso nella provvigione percepita dall’intermediario, senza costi aggiuntivi per il professionista o il cliente venditore.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="wideColOne bg-primary d-flex flex-column flex-md-row">
+        <div class="wideColOne-right">
+            <img src="#" data-src="@CacheHelper.CacheFile("/assets/images/soluzionivendi/venderenelprivato/sito2.jpg")" width="1920" height="1280" class="lazy w-100 h-100 object-fit-cover" alt="Asso Aste - Aste tra privati">
+        </div>
+        <div class="wideColOne-left d-flex justify-content-start">
+            <div class="wideColOne-left-inner p-5 d-flex justify-content-center h-100 flex-column">
+                <h2 class="h3 text-white mb-4">
+                    <span class="fw-bold">Non conosci ancora Astetraprivati.it?</span>
+                    <span>
+                        Scopri la piattaforma per le vendite private
+                    </span>
+                </h2>
+                <p class="text-white">
+                    Grazie alla piattaforma Astetraprivati.it, è possibile impostare procedure di vendita trasparenti e strutturate, che favoriscono la partecipazione dei potenziali acquirenti e permettono di valorizzare il bene attraverso un confronto competitivo tra le offerte.
+                </p>
+                <div class="mt-5">
+                    <a href="https://www.astetraprivati.it/?utm_source=assoaste&utm_medium=pulsante_scopri&utm_campaign=vendere_nel_privato" target="_blank" class="btn btn-outline-light">Scopri</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

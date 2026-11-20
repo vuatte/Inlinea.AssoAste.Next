@@ -1,0 +1,266 @@
+﻿@using Inlinea.AssoAste.Code
+
+<div class="navSol position-relative z-1 mt-n8">
+    @Html.Partial("tab-nav/_primaScelta")
+    <div class="tab-content navSolCont pt-8 pb-5" id="soluzioniTabContent">
+        <div class="tab-pane fade show active" id="solAcquisto-tab-pane" role="tabpanel" aria-labelledby="solAcquisto-tab" tabindex="0">
+            <div class="container">
+                <div class="text-start mb-5">
+                    <div>
+                        <h2 class="fw-bold" data-aos="fade-right">
+                            <span class="text-primary">Acquistare con consapevolezza:</span> Asso Aste è al tuo fianco
+                        </h2>
+                        <p data-aos="fade-right">
+                            Asso Aste è il tuo ecosistema di consulenza completo. Il nostro team di specialisti (tecnici, legali e fiscali) con anni di esperienza, analizza ogni scenario per garantirti massima tutela. Con noi hai un solo punto di riferimento: niente più incertezze, ritardi o costi nascosti, solo un percorso sicuro.
+                        </p>
+                    </div>
+                    @*<div class="text-center mt-5 mb-3 fw-bold">
+                            Scegli la soluzione più adatta
+                        </div>*@
+                </div>
+                <div>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            @Html.Partial("slider/_slide-perchiacquista")
+                        </div>
+                        <div class="col-12">
+                            <div class="swiper-pagination position-relative mt-3" id="swiperPagination-perchiacquista"></div>
+                        </div>
+                        <div class="col-12">
+                            <div class="bgWebp-helpCenter position-relative card-soluzione bannerPlusBase bg-white overlay-bg overlay-bg-gray-50 shadow-sm  p-4 h-100 d-flex flex-column justify-content-between" data-aos="fade-up">
+                                <div class="row z-1">
+                                    <div class="col-12 col-md-2 col-lg-1">
+                                        <div class="ratio ratio-1x1 bg-primary rounded-circle p-45 mx-auto mx-md-0 mb-4" style="max-width: 64px;" data-aos="fade-up" data-aos-delay="100">
+                                            <span class="material-symbols-outlined bg-primary text-white rounded-circle md-50 position-absolute top-50 start-50 translate-middle">gavel</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-md-10 col-lg-11">
+                                        <div class="row">
+                                            <div class="col-12 col-lg-8">
+                                                <h3 class="h5 fw-bold mb-4 text-uppercase text-white" data-aos="fade-right" data-aos-delay="100">Partecipa all’asta con il nostro Help Center</h3>
+                                                <ul class="list-check list-primary ps-3 text-white" data-aos="fade-right" data-aos-delay="200">
+                                                    <li>
+                                                        Compilazione guidata offerta telematica
+                                                    </li>
+                                                    <li>
+                                                        Verifica documentazione richiesta
+                                                    </li>
+                                                    <li>
+                                                        Deposito telematico dell’offerta
+                                                    </li>
+                                                    <li>
+                                                        Attivazione della firma digitale
+                                                    </li>
+                                                </ul>
+                                            </div>
+
+                                            <div class="col-12 col-lg-4 align-self-end">
+                                                <a href="/come-acquistare-in-asta" class="btn btn-light w-100" data-aos="fade-left" data-aos-delay="150">Scopri</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="tab-pane fade" id="solVendita-tab-pane" role="tabpanel" aria-labelledby="solVendita-tab" tabindex="0">
+            <div class="container">
+                <div class="text-start mb-5">
+                    <div>
+                        <h2 class="fw-bold" data-aos="fade-right">
+                            <span class="text-primary">La tua vendita con Asso Aste:</span> strategia e valore
+                        </h2>
+                        <p data-aos="fade-right">
+                            Vendere un immobile o un’azienda significa sapersi muovere con sicurezza, rispettare ogni normativa, valorizzare il proprio patrimonio e trovare il miglior interlocutore. Per questo serve molto più di un semplice aiuto. Con Asso Aste, hai un supporto completo che trasforma ogni complessità in opportunità.
+                        </p>
+                    </div>
+                    @*<div class="text-center mt-5 mb-3 fw-bold">
+                            Scegli la soluzione più adatta
+                        </div>*@
+                </div>
+                <div>
+                    <div class="row g-3">
+                        <div class="col-12 col-xl-8">
+                            <div class="bgWebp-soggettoSpecializzato position-relative card-soluzione bannerPlusBase bg-white overlay-bg overlay-bg-gray-50 shadow-sm  p-4 h-100 d-flex flex-column justify-content-between" data-aos="fade-up">
+                                <div class="position-relative z-1">
+                                    <div class="d-flex justify-content-between mb-3">
+                                        <div>
+                                            <div class="ratio ratio-1x1 bg-primary rounded-circle p-45" data-aos="fade-right" data-aos-delay="100">
+                                                <span class="material-symbols-outlined bg-primary text-white rounded-circle md-50 position-absolute top-50 start-50 translate-middle">crown</span>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="bg-primary px-3 py-2 rounded-5 text-uppercase text-white white-space-nowrap fs-7" data-aos="fade-left" data-aos-delay="100">Per professionisti</div>
+                                        </div>
+                                    </div>
+                                    <h3 class="h5 fw-bold mb-4 text-uppercase text-white" data-aos="fade-right" data-aos-delay="100">Affidaci la tua vendita giudiziaria.<br> Siamo soggetto specializzato</h3>
+                                    <ul class="list-check list-primary ps-3 text-white" data-aos="fade-right" data-aos-delay="200">
+                                        <li>
+                                            Analisi del fascicolo e attività di due diligence
+                                        </li>
+                                        <li>
+                                            Redazione avviso di vendita
+                                        </li>
+                                        <li>
+                                            Promozione e gestione vendita telematica
+                                        </li>
+                                        <li>
+                                            Redazione report finale
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="position-relative z-1">
+                                    <a href="affidaci-la-tua-vendita-giudiziaria" class="btn btn-light w-100 w-lg-50" data-aos="fade-right" data-aos-delay="300">Scopri</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-4 d-none d-xl-block">
+                            <div class="card-soluzione bg-white shadow-sm border p-4 h-100 d-flex flex-column justify-content-between">
+                                <div class="">
+                                    <div class="d-flex justify-content-between mb-3">
+                                        <div>
+                                            <div class="ratio ratio-1x1 bg-white rounded-circle p-45" data-aos="fade-right">
+                                                <span class="material-symbols-outlined bg-white text-body rounded-circle md-50 position-absolute top-50 start-50 translate-middle">rocket_launch</span>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="bg-secondary px-3 py-2 rounded-5 text-uppercase white-space-nowrap fs-7" style="--bs-bg-opacity: .2;" data-aos="fade-left">Per professionisti</div>
+                                        </div>
+                                    </div>
+                                    <h3 class="h5 fw-bold mb-4 text-uppercase text-primary" data-aos="fade-right">Ristruttura il debito e rilancia</h3>
+                                    <ul class="list-check list-primary ps-3" data-aos="fade-right">
+                                        <li>
+                                            Analisi economico-finanziaria preventiva
+                                        </li>
+                                        <li>
+                                            Strategie di riequilibrio e supporto alla riorganizzazione
+                                        </li>
+                                        <li>
+                                            Affiancamento nella procedura di composizione negoziata
+                                        </li>
+                                        <li>
+                                            Redazione accordi stragiudiziali o piani attestati
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <a href="ristruttura-il-debito-e-rilancia" class="btn btn-primary w-100" data-aos="fade-right">Scopri</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-4 d-none d-xl-block">
+                            <div class="card-soluzione bg-white shadow-sm border p-4 h-100 d-flex flex-column justify-content-between">
+                                <div class="">
+                                    <div class="d-flex justify-content-between mb-3">
+                                        <div>
+                                            <div class="ratio ratio-1x1 bg-white rounded-circle p-45" data-aos="fade-right">
+                                                <span class="material-symbols-outlined bg-white text-body rounded-circle md-50 position-absolute top-50 start-50 translate-middle">monitoring</span>
+                                            </div>
+                                        </div>
+                                        @*<div>
+                            <div class="bg-secondary px-3 py-2 rounded-5 text-uppercase white-space-nowrap fs-7" style="--bs-bg-opacity: .2;">Per privati</div>
+                        </div>*@
+                                    </div>
+                                    <h3 class="h5 fw-bold mb-4 text-uppercase text-primary" data-aos="fade-right">Prepara la vendita</h3>
+                                    <ul class="list-check list-primary ps-3" data-aos="fade-right">
+                                        <li>
+                                            Verifica urbanistica e catastale
+                                        </li>
+                                        <li>
+                                            Stima del valore di mercato
+                                        </li>
+                                        <li>
+                                            Verifica legale sulla vendibilità del bene
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <a href="prepara-la-vendita" class="btn btn-primary w-100" data-aos="fade-right">Scopri</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-4 d-none d-xl-block">
+                            <div class="card-soluzione bg-white shadow-sm border p-4 h-100 d-flex flex-column justify-content-between">
+                                <div class="">
+                                    <div class="d-flex justify-content-between mb-3">
+                                        <div>
+                                            <div class="ratio ratio-1x1 bg-white rounded-circle p-45" data-aos="fade-right">
+                                                <span class="material-symbols-outlined bg-white text-body rounded-circle md-50 position-absolute top-50 start-50 translate-middle">euro</span>
+                                            </div>
+                                        </div>
+                                        @*<div>
+                            <div class="bg-secondary px-3 py-2 rounded-5 text-uppercase white-space-nowrap fs-7" style="--bs-bg-opacity: .2;">Per privati</div>
+                        </div>*@
+                                    </div>
+                                    <h3 class="h5 fw-bold mb-4 text-uppercase text-primary" data-aos="fade-right">Ottimizza il valore fiscale</h3>
+                                    <ul class="list-check list-primary ps-3" data-aos="fade-right">
+                                        <li>
+                                            Analisi del regime fiscale applicabile
+                                        </li>
+                                        <li>
+                                            Ottimizzazione delle imposte
+                                        </li>
+                                        <li>
+                                            Calcolo plusvalenze ed eventuali esenzioni
+                                        </li>
+                                        <li>
+                                            Valutazione valore fiscale per operazioni straordinarie
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <a href="ottimizza-il-valore-fiscale" class="btn btn-primary w-100" data-aos="fade-right">Scopri</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-4 d-none d-xl-block">
+                            <div class="card-soluzione bg-white shadow-sm border p-4 h-100 d-flex flex-column justify-content-between">
+                                <div class="">
+                                    <div class="d-flex justify-content-between mb-3">
+                                        <div>
+                                            <div class="ratio ratio-1x1 bg-white rounded-circle p-45" data-aos="fade-right">
+                                                <span class="material-symbols-outlined bg-white text-body rounded-circle md-50 position-absolute top-50 start-50 translate-middle">real_estate_agent</span>
+                                            </div>
+                                        </div>
+                                        @*<div>
+                            <div class="bg-secondary px-3 py-2 rounded-5 text-uppercase white-space-nowrap fs-7" style="--bs-bg-opacity: .2;">Per privati</div>
+                        </div>*@
+                                    </div>
+                                    <h3 class="h5 fw-bold mb-4 text-uppercase text-primary" data-aos="fade-right">Concludi la tua vendita privata</h3>
+                                    <ul class="list-check list-primary ps-3" data-aos="fade-right">                                        
+                                        <li>
+                                            Redazione del preliminare e/o verifica del definitivo
+                                        </li>
+                                        <li>
+                                            Assistenza nella definizione delle condizioni
+                                        </li>
+                                        <li>
+                                            Redazione clausole di garanzia
+                                        </li>
+                                        <li>
+                                            Consulenza fino all’atto di vendita
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <a href="concludi-la-tua-vendita-privata" class="btn btn-primary w-100" data-aos="fade-right">Scopri</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-0 d-xl-none"></div>
+                        <div class="col-12 d-xl-none">
+                            @Html.Partial("slider/_slide-perchivende")
+                        </div>
+                        @*<div class="col-12 col-md-6 col-xl-8">
+            <div class="swiper-pagination position-relative mt-3" id="swiperPagination-perchivende"></div>
+        </div>*@
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

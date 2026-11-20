@@ -1,0 +1,112 @@
+﻿@using Inlinea.AssoAste.Models;
+@using Inlinea.AssoAste.Code
+@using Newtonsoft.Json
+
+@section metatags{
+    <title>@ViewBag.SeoTitle</title>
+    <meta name="description" content="@ViewBag.SeoDescription">
+    <meta name="keywords" content="@ViewBag.SeoKeyWords">
+}
+
+@{
+    Layout = "~/Views/Shared/_LayoutNojQuery.cshtml";
+}
+
+@{
+    ViewBag.heroPage = "true"; //attiva la hero delle pagine interne
+    ViewBag.HeroImage = "/soluzioni/supportotecnicoalprofessionista/supportotecnicoalprofessionista"; //specifica quale immagine utilizzare per la hero
+    //ViewBag.Occhiello = "Help center"; //specifica un testo sopra al titolo. Per adesso solo su Help Center v2
+    ViewBag.Title = "Supportare, verificare, coordinare"; //Specifica il titolo h1 della hero
+    ViewBag.Descrizione = "Con noi riduci il carico operativo della procedura, organizzi le attività tecnico-documentali e gestisci gli adempimenti con un supporto specialistico dedicato."; //Specifica la descrizione sotto al titolo. Per adesso solo su Help Center v2
+
+
+
+    var hcProductsData = new Dictionary<string, object>
+    {
+        //TODO: sostituire i GUID segnaposto con gli ID reali dei prodotti in CRM
+        ["hc_verificare_rep"] = new Dictionary<string, object>
+        {
+            ["id"] = "98a1f13a-89d3-f111-a05c-000d3ad770fd",
+            ["name"] = "Reperimento dell’atto di provenienza",
+            ["price"] = 150,
+            ["isVenditore"] = true,
+            ["conflicts"] = new[] { "hc_pkg_professionista" }
+        },
+        ["hc_concludere_due"] = new Dictionary<string, object>
+        {
+            ["id"] = "3cb1a7ba-89d3-f111-a05a-70a8a52c61a0",
+            ["name"] = "Due diligence ipotecaria e visure catastali",
+            ["price"] = 300,
+            ["isVenditore"] = true,
+            ["conflicts"] = new[] { "hc_pkg_professionista" }
+        },
+        ["hc_concludere_cdu"] = new Dictionary<string, object>
+        {
+            ["id"] = "b62b52db-89d3-f111-a05a-70a8a52c61a0",
+            ["name"] = "Richiesta e acquisizione del Certificato di Destinazione Urbanistica (CDU)",
+            ["price"] = 150,
+            ["isVenditore"] = true,
+            ["conflicts"] = new[] { "hc_pkg_professionista" }
+        },
+        ["hc_verificare"] = new Dictionary<string, object>
+        {
+            ["id"] = "acba174a-901c-f111-8342-000d3ab84aaa",
+            ["name"] = "Verifica della CTU e gestione delle criticità",
+            ["price"] = 200,
+            ["isVenditore"] = true,
+            ["conflicts"] = new[] { "hc_pkg_professionista" }
+        },
+        ["hc_redigere"] = new Dictionary<string, object>
+        {
+            ["id"] = "bbe91520-901c-f111-8342-000d3ab84aaa",
+            ["name"] = "Analisi preventiva del fascicolo e supporto alla redazione dell'avviso",
+            ["price"] = 400,
+            ["isVenditore"] = true,
+            ["conflicts"] = new[] { "hc_pkg_professionista" }
+        },
+        ["hc_calcolare"] = new Dictionary<string, object>
+        {
+            ["id"] = "cec0c57a-901c-f111-8342-000d3ab84aaa",
+            ["name"] = "Quantificazione delle spese conseguenti all'aggiudicazione",
+            ["price"] = 150,
+            ["isVenditore"] = true,
+            ["conflicts"] = new[] { "hc_pkg_professionista" }
+        },
+        ["hc_concludere"] = new Dictionary<string, object>
+        {
+            ["id"] = "fb9689af-901c-f111-8342-000d3ab84aaa",
+            ["name"] = "Redazione del decreto di trasferimento",
+            ["price"] = 600,
+            ["isVenditore"] = true,
+            ["conflicts"] = new[] { "hc_pkg_professionista" }
+        },
+        ["hc_concludere_plus"] = new Dictionary<string, object>
+        {
+            ["id"] = "03b1d7f4-901c-f111-8342-000d3ab84aaa",
+            ["name"] = "Registrazione, trascrizione e cancellazione delle formalità",
+            ["price"] = 150,
+            ["isVenditore"] = true,
+            ["conflicts"] = new[] { "hc_pkg_professionista" },
+            ["requires"] = "hc_concludere"
+        },
+        ["hc_pkg_professionista"] = new Dictionary<string, object>
+        {
+            ["id"] = "3a8b4104-921c-f111-8342-000d3ab84aaa",
+            ["name"] = "Reperimento atto + Verifica CTU + Analisi fascicolo + Quantificazione spese + Due diligence + CDU + Decreto trasferimento + Gestione formalità",
+            ["price"] = 1600,
+            ["isVenditore"] = true,
+            ["conflicts"] = new[] { "hc_perizia", "hc_verificare_rep", "hc_verificare", "hc_redigere", "hc_calcolare", "hc_concludere_due", "hc_concludere_cdu", "hc_concludere", "hc_concludere_plus" }
+        }
+    };
+
+}
+
+
+@Html.Partial("SupportoTecnico/_section01")
+@Html.Partial("SupportoTecnico/_section02")
+
+<script type="application/json" id="hcProductsData">@Html.Raw(JsonConvert.SerializeObject(hcProductsData))</script>
+
+@Html.Partial("cards/_panelHelpCenter2")
+
+

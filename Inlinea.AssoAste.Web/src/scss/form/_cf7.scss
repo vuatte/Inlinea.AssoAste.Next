@@ -1,0 +1,67 @@
+
+
+// input[type=file]::file-selector-button {
+//     background-color: #000;
+//     visibility: hidden;
+//     display: none;
+//   }
+
+#contattaci {
+    .form-control, .form-select {
+        border-color: white;
+        background-color: rgba($white,0);
+        color: white;
+        &:focus {
+            background-color: rgba($white,0);
+        }
+    }
+    .form-floating {
+        > label {
+            color: $white;
+        }
+        > .form-control, > .form-select {
+            &:focus {
+                ~ label {
+                    color: $white;  
+                    &:after {
+                        background-color: rgba($white,0);
+                    }              
+                }
+            }
+            &:not(:placeholder-shown) {
+                color: $white;
+                ~ label {
+                    color: $white;
+                    &:after {
+                        background-color: rgba($white,0);
+                    }
+                }
+            }
+        }
+    } 
+
+}
+
+
+
+.wpcf7-response-output {
+    border-color: var(--bs-alert-border-color) !important;
+    padding: var(--bs-alert-padding-x) var(--bs-alert-padding-y) !important;
+    margin-bottom: var(--bs-alert-margin-bottom) !important;
+    margin: 0 !important;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+select:-webkit-autofill,
+select:-webkit-autofill:hover,
+select:-webkit-autofill:focus {
+  border: 1px solid white !important;
+  -webkit-text-fill-color: white !important;
+  //-webkit-box-shadow: 0 0 0px 1000px #000 inset !important;
+  transition: background-color 5000s ease-in-out 0s !important;
+}

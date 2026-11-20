@@ -1,0 +1,81 @@
+﻿/*.swiperSolutionsHp {
+    .swiper-slide {
+        @media screen and (max-height:409.98px) {
+            height: 487px;
+        }
+        @media screen and (min-height:410px) {
+            height: 391px;
+        }
+    }
+}*/
+
+#swiperHelpCenter {
+    max-height: 340px;
+    @include media-breakpoint-up(sm) {
+        max-height: 256px;
+    }
+    @include media-breakpoint-up(lg) {
+        max-height: 320px;
+    }
+}
+
+
+
+
+.swiper-pagination {
+
+    &.swiper-pagination-bullets {
+        .swiper-pagination-bullet {
+            height: 14px;
+            width: 14px;
+            margin: 0 var(--swiper-pagination-bullet-horizontal-gap, 8px) !important;
+            @include transition--fast;
+
+            &-active {
+                background-color: var(--bs-primary);
+                width: 26px;
+                border-radius: 8px;
+                @include transition--fast;
+            }
+
+            &:first-child {
+                margin-left: 0 !important;
+            }
+
+            &:last-child {
+                margin-right: 0 !important;
+            }
+        }
+    }
+
+    &.swiper-pagination-inverse {
+        .swiper-pagination-bullet {
+            background: var(--bs-white);
+
+            &.swiper-pagination-bullet-active {
+                background-color: var(--bs-white);
+            }
+        }
+    }
+}
+
+.swiper-navigation {
+    &-small {
+        .swiper-button-next, .swiper-button-prev {
+            position: initial;
+            height: 40px;
+            width: 40px;
+            margin: 0;
+            &:after {
+                font-size: 20px;
+                color: var(--bs-light);
+            }
+        }
+
+        .swiper-button-next {
+        }
+
+        .swiper-button-prev {
+        }
+    }
+}

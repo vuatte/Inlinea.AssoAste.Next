@@ -1,0 +1,131 @@
+.hamburger {
+    height: 40px;
+
+    div {
+        width: 40px;
+        height: 8px;
+
+        span {
+            width: 100%;
+            height: 1px;
+            background-color: var(--bs-white);
+            transition: all 0.2s cubic-bezier(0.1, 0.82, 0.76, 0.965);
+
+            &:first-of-type {
+                top: 0;
+            }
+
+            &:last-of-type {
+                bottom: 0;
+            }
+        }
+    }
+
+    &:hover {
+        // no need hover effect on mobile.
+        @media (pointer: fine) {
+            span:first-of-type {
+                width: 36px;
+            }
+
+            span:last-of-type {
+                width: 24px;
+            }
+        }
+    }
+
+    &.opened {
+        span {
+            &:first-of-type {
+                top: initial;
+                transform: rotate(45deg);
+            }
+
+            &:last-of-type {
+                bottom: initial;
+                transform: rotate(-45deg);
+            }
+        }
+
+        &:hover {
+            // no need hover effect on mobile.
+            @media (pointer: fine) {
+                span:first-of-type {
+                    width: 36px;
+                }
+
+                span:last-of-type {
+                    width: 36px;
+                }
+            }
+        }
+    }
+    .offcanvas-header {
+        .hamburger {
+            span {
+                background-color: var(--bs-white);
+            }
+        }
+    }
+}
+.blog-hamburger {
+    .hamburger {
+        div {
+            span {
+                background-color: var(--bs-primary);
+            }
+        }
+        .offcanvas-header {
+            .hamburger {
+                span {
+                    background-color: var(--bs-white);
+                }
+            }
+        }
+    }
+}
+
+
+
+nav.genericPage, nav.genericPageFoto {
+    .offcanvas-header {
+        .hamburger {
+            top: -32px;
+            position: relative;
+
+            span {
+                background-color: var(--bs-white);
+            }
+        }
+    }
+
+    .hamburger {
+        div {
+            span {
+                background-color: var(--bs-body-color);
+            }
+        }
+    }
+}
+
+body {
+    &.scrolled {
+        .offcanvas-header {
+            .hamburger {
+                top: -32px;
+                position: relative;
+                span {
+                    background-color: var(--bs-white);
+                }
+            }
+        }
+
+        .hamburger {
+            div {
+                span {
+                    background-color: var(--bs-body-color);
+                }
+            }
+        }
+    }
+}

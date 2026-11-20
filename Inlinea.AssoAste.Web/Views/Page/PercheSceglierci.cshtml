@@ -1,0 +1,38 @@
+﻿@using Inlinea.AssoAste.Code
+@using Inlinea.AssoAste.Models
+
+@section metatags{
+    <title>@ViewBag.SeoTitle</title>
+    <meta name="description" content="@ViewBag.SeoDescription">
+    <meta name="keywords" content="@ViewBag.SeoKeyWords">
+}
+
+@{
+    Layout = "~/Views/Shared/_LayoutNojQuery.cshtml";
+}
+
+
+@{
+    ViewBag.heroPage = "true"; //attiva la hero delle pagine interne
+    ViewBag.HeroImage = "/chisiamo/perchesceglierci/perchesceglierci"; //specifica quale immagine utilizzare per la hero
+    ViewBag.Title = "Perché sceglierci"; //Specifica il titolo h1 della hero
+
+
+    List<BreadcrumbItem> breadCrumb = new List<BreadcrumbItem>();
+    breadCrumb.Add(new BreadcrumbItem("HOME", "/"));
+    breadCrumb.Add(new BreadcrumbItem("Perché sceglierci", ""));
+
+    ViewBag.Breadcrumb = breadCrumb;
+
+}
+
+@Html.Partial("PercheSceglierci/_section-01")
+@Html.Partial("PercheSceglierci/_section-02")
+@Html.Partial("PercheSceglierci/_section-03")
+@Html.Partial("PercheSceglierci/_section-04")
+@Html.Partial("PercheSceglierci/_section-05")
+@Html.Partial("PercheSceglierci/_section-06")
+
+@section scripts    {
+
+}

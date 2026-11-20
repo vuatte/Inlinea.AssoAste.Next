@@ -1,0 +1,23 @@
+.row {
+    &-overlap {
+        > [class*="col-"] {
+            > div {
+                @include media-breakpoint-up(md) {
+                    border-radius: $border-radius;
+                    box-shadow: $box-shadow;
+                    background-color: $white; 
+                    width: 120%;
+                }
+            }
+        }
+        &-right {
+            > [class*="col-"] {
+                > div {
+                    @include media-breakpoint-up(md) {
+                        right: 20%;
+                    }
+                }
+            }
+        }
+    }
+}

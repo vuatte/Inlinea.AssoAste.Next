@@ -1,0 +1,207 @@
+﻿@inject Microsoft.Extensions.Configuration.IConfiguration Config
+@using Inlinea.AssoAste.Code
+@using Inlinea.AssoAste.Models
+@model Inlinea.AssoAste.Models.Contatto
+
+@section metatags{
+    <title>@ViewBag.SeoTitle</title>
+    <meta name="description" content="@ViewBag.SeoDescription">
+    <meta name="keywords" content="@ViewBag.SeoKeyWords">
+}
+
+@{
+    Layout = "~/Views/Shared/_LayoutNojQuery.cshtml";
+}
+
+@{
+    ViewBag.heroPage = "true"; //attiva la hero delle pagine interne
+    ViewBag.HeroImage = "/contatti/contatti"; //specifica quale immagine utilizzare per la hero
+    ViewBag.Title = "Contatti"; //Specifica il titolo h1 della hero
+
+    List<BreadcrumbItem> breadCrumb = new List<BreadcrumbItem>();
+    breadCrumb.Add(new BreadcrumbItem("Home", "/"));
+    breadCrumb.Add(new BreadcrumbItem("Contatti", ""));
+
+    ViewBag.Breadcrumb = breadCrumb;
+
+    List<SelectListItem> tipiUtenteOptions = new List<SelectListItem>
+{
+        new SelectListItem { Value = "", Text = "", Selected = true, Disabled = true },
+        new SelectListItem { Value = "1", Text = "Professionista" },
+        new SelectListItem { Value = "2", Text = "Gestore di asset immobiliari" },
+        new SelectListItem { Value = "3", Text = "Privato" }
+    };
+
+    List<SelectListItem> ruoloOptions = new List<SelectListItem>
+{
+        new SelectListItem { Value = "", Text = "", Selected = true, Disabled = true },
+        new SelectListItem { Value = "1", Text = "Venditore" },
+        new SelectListItem { Value = "2", Text = "Acquirente" },
+    };
+
+    string recaptchaSiteKey = Config["Recaptcha:SiteKey"];
+    bool recaptchaActionEnabled = Inlinea.AssoAste.Helpers.RecaptchaHelper.IsActionEnabled("contatti");
+}
+
+
+<div class="container py-8">
+    <div class="row justify-content-center">
+        <div class="col">
+            <h2 class="h3">Asso Aste S.r.l. </h2>
+            <p class="mb-5">
+                <strong>Indirizzo:</strong> Via delle Grazie, 5 - 57125 Livorno (LI) <br>
+                <strong>Telefono:</strong> +39 0586 095 333<br>
+                <strong>P.Iva :</strong> 01788270492<br>
+            </p>
+
+            @using (Html.BeginForm("send", "contatti", FormMethod.Post, new { @class = "row g-3 needs-validation", novalidate = "novalidate" }))
+            {
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response" />
+
+                if (ViewBag.RecaptchaError != null)
+                {
+                    <div class="col-12">
+                        <div class="alert alert-danger">@ViewBag.RecaptchaError</div>
+                    </div>
+                }
+
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        @Html.DropDownListFor(model => model.tipoUtente,
+                                                tipiUtenteOptions,
+                                                new
+                                                {
+                                                    @id = "tipoUtente",
+                                                    @name = "datiUtente.tipoUtente",
+                                                    @class = "form-select",
+                                                    aria_label = "Tipo di utente",
+                                                    required = "required",
+                                                    data_val = "true",
+                                                    data_val_required = "Seleziona un tipo di utente."
+
+                                                })
+                        <label for="tipoUtente">Tipo utente *</label>
+
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        @Html.DropDownListFor(model => model.ruolo,
+                                                ruoloOptions,
+                                                new
+                                                {
+                                                    @id = "ruolo",
+                                                    @name = "datiUtente.ruolo",
+                                                    @class = "form-select",
+                                                    aria_label = "Ruolo",
+                                                    required = "required",
+                                                    data_val = "true",
+                                                    data_val_required = "Seleziona un ruolo."
+
+                                                })
+                        <label for="ruolo">Ruolo *</label>
+
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        @Html.TextBoxFor(model => model.nome, new { @class = "form-control", @id = "nome", @placeholder = "Nome *", required = "required" })
+                        <label for="nome">Nome *</label>
+                    </div>
+                </div>
+
+
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        @Html.TextBoxFor(model => model.cognome, new { @class = "form-control", @id = "cognome", @placeholder = "Cognome *", required = "required" })
+                        <label for="nome">Cognome *</label>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        @Html.TextBoxFor(model => model.email, new { @class = "form-control", @id = "email", @placeholder = "Email *", type = "email", required = "required" })
+                        <label for="email">Email *</label>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        @Html.TextBoxFor(model => model.telefono, new { @class = "form-control", @id = "telefono", @placeholder = "Telefono *", type = "phone", required = "required" })
+                        <label for="telefono">Telefono *</label>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="form-floating">
+                        @Html.TextAreaFor(model => model.messaggio, new { @class = "form-control", @id = "messaggio", @placeholder = "Messaggio *", required = "required", rows = 10, style = "height: 10rem;" })
+                        <label for="email">Messaggio *</label>
+                    </div>
+                </div>
+
+
+                <div class="col-12">
+                    <div class="form-check">
+                        @Html.CheckBoxFor(model => model.privacy, new { @class = "form-check-input", @id = "privacy", required = "required" })
+                        <label class="form-check-label" for="privacy">
+                            Dichiaro di aver preso visione dell'<a href="/privacy-policy" target="_blank" class="text-decoration-underline" rel="canonical">informativa privacy</a> ed esprimo il mio consenso al trattamento dei miei dati personali *
+                        </label>
+                        @Html.ValidationMessageFor(model => model.privacy, "", new { @class = "text-danger small" })
+                    </div>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">Invia</button>
+                </div>
+            }
+
+        </div>
+    </div>
+
+</div>
+
+@section scripts {
+    @*@Scripts.Render("~/bundles/jqueryval")*@
+    @if (!string.IsNullOrEmpty(recaptchaSiteKey) && recaptchaActionEnabled)
+    {
+        <script src="https://www.google.com/recaptcha/api.js?render=@recaptchaSiteKey"></script>
+    }
+    <script>
+        (function () {
+            'use strict'
+
+            var recaptchaSiteKey = '@Html.Raw(recaptchaActionEnabled ? recaptchaSiteKey : "")';
+            var forms = document.querySelectorAll('.needs-validation')
+
+            Array.prototype.slice.call(forms)
+                .forEach(function (form) {
+                    form.addEventListener('submit', function (event) {
+                        form.classList.add('was-validated')
+
+                        if (!form.checkValidity()) {
+                            event.preventDefault()
+                            event.stopPropagation()
+                            return
+                        }
+
+                        event.preventDefault()
+                        document.getElementById("loading").classList.remove("d-none");
+
+                        if (!recaptchaSiteKey || typeof grecaptcha === 'undefined') {
+                            form.submit();
+                            return;
+                        }
+
+                        grecaptcha.ready(function () {
+                            grecaptcha.execute(recaptchaSiteKey, { action: 'contatti' }).then(function (token) {
+                                document.getElementById('g-recaptcha-response').value = token;
+                                form.submit();
+                            });
+                        });
+                    }, false)
+                })
+        })()
+    </script>
+}

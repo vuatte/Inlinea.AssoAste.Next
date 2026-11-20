@@ -1,0 +1,189 @@
+.navUnderline {
+    .nav-link {
+        text-align: center;
+        border-bottom: 1px solid $gray-200;
+        position: relative;
+        color: var(--bs-secondary);
+
+        &:after {
+            content: '';
+            position: absolute;
+            display: block;
+            background-color: var(--bs-primary);
+            height: 3px;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            width: 0;
+            transform-origin: center;
+            @include transition--fast;
+        }
+
+        &.active {
+            color: var(--bs-primary);
+            &:after {
+                width: 100%;
+            }
+        }
+    }
+}
+
+.navSol {
+    &Trasp {
+        .navSolTab {
+            button {
+                background-color: rgba(var(--bs-secondary-bg-rgb),0);
+                @include transition--fast;
+
+                span {
+                    color: var(--bs-secondary) !important;
+                }
+
+                &.active {
+                    span {
+                        &:first-child {
+                            color: var(--bs-body-color) !important;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    .navSolTab {
+        button {
+            background-color: rgba(var(--bs-secondary-bg-rgb),0.25);
+            @include transition--fast;
+
+            > span {
+                color: var(--bs-white);
+
+                &:first-child {
+                    &:before, &:after {
+                        font-family: 'Material Symbols Outlined';
+                        top: 3px;
+                        position: relative;
+                        display: inline-block;
+                        opacity: 0;
+                        @include transition--fast;
+                    }
+
+                    &:before {
+                        content: '\eac9';
+                        transform: translateX(-8px);
+                    }
+
+                    &:after {
+                        content: '\eac3';
+                        transform: translateX(8px);
+                    }
+                }
+            }
+
+            &.active {
+                background-color: rgba(var(--bs-secondary-bg-rgb),1);
+
+                > span {
+                    &:first-child {
+                        color: var(--bs-body-color);
+
+                        &:before, &:after {
+                            opacity: 1;
+                            transform: translateX(0);
+                        }
+
+                        &:before {
+                        }
+
+                        &:after {
+                        }
+                    }
+
+                    &:last-child {
+                        color: var(--bs-primary-emphasis);
+                    }
+                }
+            }
+        }
+    }
+
+    .navSolCont {
+        background-color: var(--bs-secondary-bg);
+    }
+}
+
+
+
+
+/*.navSwitch {
+    .nav-link {
+        position: relative;
+
+        span {
+            &:after {
+                content: '';
+                display: block;
+                position: absolute;
+                height: 2px;
+                width: 50%;
+                background: var(--bs-primary);
+                bottom: -12px;
+                left: 50%;
+                transform-origin: center;
+                transform: scaleX(0) translateX(-50%);
+                @include transition--fast;
+            }
+        }
+
+        &.active {
+            span {
+                &:after {
+                    transform: scaleX(1) translateX(-50%);
+                }
+            }
+        }
+    }
+    .switch {
+        cursor: pointer;
+        width: 48px;
+        height: 24px;
+        background: var(--bs-primary);
+        display: block;
+        border-radius: 16px;
+        position: relative;
+
+        &:after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 18px;
+            height: 18px;
+            background: var(--bs-white);
+            border-radius: 12px;
+            @include transition--fast;
+        }
+
+        &.right {
+            &:after {
+                left: 27px;
+            }
+        }
+    }
+}
+*//*.spyNavTab {
+    a {
+        border-color: var(--bs-primary);
+        border-bottom-style: solid;
+        border-bottom-width: 0;
+        @include transition--fast;
+        &.active {
+            border-bottom-width: 3px;
+        }
+    }
+}*/
+
+// Nav Pills - Custom active background color
+.nav-pills {
+    --bs-nav-pills-link-active-bg: var(--bs-primary);
+}

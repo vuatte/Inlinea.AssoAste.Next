@@ -1,0 +1,485 @@
+// Stili per gli input numerici delle caratteristiche e dotazioni nelle preferenze
+
+// ============================================
+// Contenitore filtri avanzati (senza accordion)
+// ============================================
+.filtri-avanzati-content {
+    > div {
+        padding: 1.25rem;
+        background-color: $gray-100;
+        border-radius: 0.5rem;
+        border-left: 3px solid var(--bs-primary, $primary);
+    }
+}
+
+// ============================================
+// Input gruppo indirizzo con autocomplete
+// ============================================
+.input-group-indirizzo {
+    .form-control-indirizzo {
+        font-size: 0.95rem;
+        font-weight: 500;
+        padding: 0.75rem 1rem;
+        border: 2px solid $gray-300;
+        background-color: $white;
+        transition: all 0.3s ease;
+        color: $gray-700;
+
+        &::placeholder {
+            color: $gray-500;
+            font-weight: 400;
+        }
+
+        &:hover {
+            border-color: $gray-500;
+            background-color: $gray-100;
+        }
+
+        &:focus {
+            border-color: var(--bs-primary, $primary);
+            background-color: $white;
+            box-shadow: 0 0 0 0.15rem rgba($primary, 0.1);
+            outline: 0;
+        }
+    }
+
+    .btn-indirizzo-geo,
+    .btn-indirizzo-clear {
+        background-color: $white;
+        border: 2px solid $gray-300;
+        color: var(--bs-primary, $primary);
+        padding: 0.5rem 0.75rem;
+        transition: all 0.3s ease;
+
+        .material-symbols-outlined {
+            font-size: 20px;
+            vertical-align: middle;
+        }
+
+        &:hover {
+            background-color: var(--bs-primary, $primary);
+            border-color: var(--bs-primary, $primary);
+            color: $white;
+        }
+
+        &:focus {
+            box-shadow: 0 0 0 0.15rem rgba($primary, 0.25);
+        }
+    }
+
+    .btn-indirizzo-geo {
+        border-top-left-radius: 0.5rem;
+        border-bottom-left-radius: 0.5rem;
+        border-right: 0;
+    }
+
+    .btn-indirizzo-clear {
+        border-top-right-radius: 0.5rem;
+        border-bottom-right-radius: 0.5rem;
+        border-left: 0;
+    }
+}
+
+// Dropdown autocomplete
+.autocomplete-dropdown {
+    top: 100%;
+    left: 0;
+    z-index: 1000;
+    max-height: 260px;
+    overflow-y: auto;
+    border: 2px solid var(--bs-primary, $primary) !important;
+    margin-top: 0.25rem;
+
+    .autocomplete-item {
+        transition: background-color 0.2s ease;
+        border-radius: 0.25rem;
+        margin: 0.25rem 0.5rem;
+
+        &:hover,
+        &.autocomplete-item-selected {
+            background-color: var(--bs-primary, $primary);
+            color: $white;
+        }
+    }
+}
+
+// ============================================
+// Select categoria principale
+// ============================================
+.form-select-categoria {
+    font-size: 0.95rem;
+    font-weight: 500;
+    padding: 0.65rem 2.5rem 0.65rem 0.85rem;
+    border: 2px solid $gray-300;
+    background-color: $white;
+    transition: all 0.3s ease;
+    color: $gray-700;
+    border-radius: 0.5rem;
+    cursor: pointer;
+
+    &:hover {
+        border-color: $gray-500;
+        background-color: $gray-100;
+        color: $gray-900;
+    }
+
+    &:focus {
+        border-color: var(--bs-primary, $primary) !important;
+        background-color: $white !important;
+        box-shadow: 0 0 0 0.15rem rgba($primary, 0.1) !important;
+        outline: 0;
+    }
+
+    // Stili per le opzioni (quando il dropdown è aperto)
+    option {
+        padding: 0.75rem 1rem;
+        cursor: pointer;
+
+        &:hover,
+        &:focus {
+            background-color: rgba($primary, 0.1);
+        }
+
+        &:checked,
+        &:active {
+            background-color: var(--bs-primary, $primary);
+            color: $white;
+        }
+    }
+}
+
+// ============================================
+// Range slider per prezzo e superficie
+// ============================================
+.price-range-container,
+.surface-range-container {
+    .text-primary {
+        color: var(--bs-primary, $primary) !important;
+    }
+}
+
+// ============================================
+// Input numerici caratteristiche
+// ============================================
+.input-group-caratteristiche {
+    position: relative;
+
+    .form-control-caratteristiche {
+        font-size: 0.95rem;
+        font-weight: 500;
+        padding: 0.65rem 0.85rem;
+        border: 2px solid $gray-300;
+        background-color: $white;
+        transition: all 0.3s ease;
+        color: $gray-700;
+
+        &::placeholder {
+            color: $gray-500;
+            font-weight: 400;
+            font-size: 0.875rem;
+        }
+
+        &:hover {
+            border-color: $gray-500;
+            background-color: $gray-100;
+        }
+
+        &:focus {
+            border-color: var(--bs-primary, $primary);
+            background-color: $white;
+            box-shadow: 0 0 0 0.15rem rgba($primary, 0.1);
+            outline: 0;
+        }
+
+        // Rimuovi le frecce per input number in Chrome, Safari, Edge
+        &::-webkit-outer-spin-button,
+        &::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        // Rimuovi le frecce per input number in Firefox
+        &[type=number] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+
+        // Border radius specifici per la posizione
+        &:first-child {
+            border-top-left-radius: 0.5rem;
+            border-bottom-left-radius: 0.5rem;
+        }
+
+        &:last-child {
+            border-top-right-radius: 0.5rem;
+            border-bottom-right-radius: 0.5rem;
+        }
+
+        // Campi compilati con stile diverso
+        &:not(:placeholder-shown) {
+            background-color: rgba($primary, 0.02);
+            border-color: $gray-500;
+            font-weight: 600;
+        }
+    }
+
+    .input-group-text {
+        background-color: $gray-100;
+        border: 2px solid $gray-300;
+        border-left: 0;
+        border-right: 0;
+        color: var(--bs-primary, $primary);
+        padding: 0.5rem 0.75rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+
+        .material-symbols-outlined {
+            vertical-align: middle;
+        }
+    }
+
+    // Quando un input è focused, evidenzia anche il separatore
+    &:focus-within {
+        .input-group-text {
+            border-color: var(--bs-primary, $primary);
+            background-color: rgba($primary, 0.05);
+            color: var(--bs-primary, $primary);
+        }
+    }
+}
+
+// ============================================
+// Dropdown multiselect per categoria e stato
+// ============================================
+.dropdown-categoria {
+    .btn-multiselect {
+        font-size: 0.95rem;
+        font-weight: 500;
+        padding: 0.65rem 0.85rem;
+        border: 2px solid $gray-300;
+        background-color: $white;
+        color: $gray-700;
+        border-radius: 0.5rem;
+        transition: all 0.3s ease;
+
+        &:hover {
+            border-color: $gray-500;
+            background-color: $gray-100;
+            color: $gray-900;
+        }
+
+        &:focus,
+        &:active,
+        &.show {
+            border-color: var(--bs-primary, $primary) !important;
+            background-color: $white !important;
+            box-shadow: 0 0 0 0.15rem rgba($primary, 0.1) !important;
+            color: $gray-900 !important;
+        }
+
+        .material-symbols-outlined {
+            transition: transform 0.3s ease;
+        }
+
+        &.show .material-symbols-outlined {
+            transform: rotate(180deg);
+        }
+    }
+
+    .dropdown-menu-categoria {
+        max-height: 16rem;
+        overflow-y: auto;
+        border: 1px solid rgba($primary, 0.3);
+        border-radius: 0.5rem;
+        box-shadow: 0 0.5rem 1rem rgba($black, 0.15);
+        //padding: 0.75rem 0.5rem;
+        margin-top: 0.25rem;
+
+        // Scrollbar personalizzata
+        &::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        &::-webkit-scrollbar-track {
+            background: $gray-100;
+            border-radius: 4px;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            background: $gray-400;
+            border-radius: 4px;
+
+            &:hover {
+                background: $gray-500;
+            }
+        }
+    }
+
+    .form-check-categoria {
+        transition: background-color 0.2s ease;
+        padding: 0.65rem 1rem;
+        margin: 0.25rem 0.5rem;
+        border-radius: 0.375rem;
+
+        &:hover {
+            background-color: rgba($primary, 0.05);
+        }
+
+        .form-check-input {
+            margin-top: 0.25rem;
+
+            &:checked {
+                background-color: var(--bs-primary, $primary);
+                border-color: var(--bs-primary, $primary);
+            }
+
+            &:focus {
+                box-shadow: 0 0 0 0.15rem rgba($primary, 0.25);
+            }
+        }
+
+        .form-check-label {
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: $gray-800;
+            margin-left: 0.25rem;
+
+            &:hover {
+                color: $gray-900;
+            }
+        }
+    }
+}
+
+// Checkbox "Solo intera proprietà"
+.form-check-intera-proprieta {
+    background-color: $gray-100;
+    border-radius: 0.5rem;
+    border: 2px solid $gray-300;
+    transition: all 0.3s ease;
+
+    &:hover {
+        border-color: $gray-400;
+        background-color: $gray-200;
+    }
+
+    .form-check-input {
+        width: 1.25rem;
+        height: 1.25rem;
+        flex-shrink: 0;
+        cursor: pointer;
+
+        &:checked {
+            background-color: var(--bs-primary, $primary);
+            border-color: var(--bs-primary, $primary);
+        }
+
+        &:focus {
+            box-shadow: 0 0 0 0.15rem rgba($primary, 0.25);
+        }
+    }
+
+    .form-check-label {
+        cursor: pointer;
+        color: $gray-800;
+        font-size: 0.95rem;
+
+        .material-symbols-outlined {
+            color: var(--bs-primary, $primary);
+            opacity: 0.7;
+            flex-shrink: 0;
+        }
+    }
+
+    &:has(.form-check-input:checked) {
+        border-color: var(--bs-primary, $primary);
+        background-color: rgba($primary, 0.05);
+
+        .form-check-label {
+            color: $gray-900;
+            font-weight: 600;
+
+            .material-symbols-outlined {
+                opacity: 1;
+            }
+        }
+    }
+}
+
+// ============================================
+// Box dotazioni (checkbox personalizzati)
+// ============================================
+.dotazione-box {
+    transition: all 0.3s ease;
+    border: 2px solid $gray-300;
+    user-select: none;
+
+    .material-symbols-outlined {
+        transition: transform 0.3s ease;
+    }
+}
+
+.dotazione-inactive {
+    background-color: $white;
+    color: $gray-700;
+
+    &:hover {
+        border-color: $gray-500;
+        transform: translateY(-2px);
+        box-shadow: 0 0.25rem 0.5rem rgba($black, 0.15) !important;
+    }
+}
+
+.dotazione-active {
+    background-color: var(--bs-primary, $primary);
+    border-color: var(--bs-primary, $primary);
+    color: $white;
+    transform: translateY(-2px);
+    box-shadow: 0 0.25rem 0.75rem rgba($primary, 0.4) !important;
+
+    &:hover {
+        background-color: darken($primary, 7%);
+        border-color: darken($primary, 7%);
+    }
+
+    .material-symbols-outlined {
+        transform: scale(1.1);
+    }
+}
+
+// ============================================
+// Utilities
+// ============================================
+.cursor-pointer {
+    cursor: pointer;
+}
+
+// Label migliorata per le caratteristiche
+.form-label {
+    &.small {
+        .material-symbols-outlined {
+            color: var(--bs-primary, $primary);
+            opacity: 0.7;
+        }
+    }
+}
+
+// ============================================
+// Responsive
+// ============================================
+// Su mobile rendiamo gli input leggermente più grandi per facilità d'uso
+@media (max-width: 767px) {
+    .input-group-caratteristiche {
+        .form-control-caratteristiche {
+            font-size: 1rem;
+            padding: 0.75rem 1rem;
+        }
+    }
+
+    .dropdown-categoria {
+        .btn-multiselect {
+            font-size: 1rem;
+            padding: 0.75rem 1rem;
+        }
+    }
+}

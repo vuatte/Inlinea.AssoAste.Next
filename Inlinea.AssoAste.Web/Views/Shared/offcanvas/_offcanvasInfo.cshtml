@@ -1,0 +1,79 @@
+﻿@using Inlinea.AssoAste.Code
+
+<div class="offcanvas offcanvas-end bg-primary-emphasis" data-bs-scroll="false" data-bs-backdrop="true" tabindex="-1" id="offcanvasInfo" aria-labelledby="offcanvasInfoLabel">
+    <div class="offcanvas-header">
+        <a href="#" data-bs-dismiss="offcanvas" aria-label="Close">
+            @Html.Partial("components/_hamburger")
+        </a>
+    </div>
+    <div class="offcanvas-body text-white fill-white">
+        <div class="mb-4">
+            <div class="logo logo-md">
+                <a href="/" id="offcanvasInfoLabel" aria-label="Asso Aste Home Page">
+                    @Html.Partial("logo/_logo")
+                </a>
+            </div>
+        </div>
+        <div>
+            <picture>
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/home/hero/Slide01-w320.webp")" media="(orientation: landscape ) and (min-width: 250px) and (max-width: 319.98px)" type="image/webp">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/home/hero/Slide01-w576.webp")" media="(orientation: landscape ) and (min-width: 320px) and (max-width: 575.98px)" type="image/webp">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/home/hero/Slide01-w768.webp")" media="(orientation: landscape ) and (min-width: 576px) and (max-width: 767.98px)" type="image/webp">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/home/hero/Slide01-w992.webp")" media="(orientation: landscape ) and (min-width: 768px) and (max-width: 991.98px)" type="image/webp">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/home/hero/Slide01-w1200.webp")" media="(orientation: landscape ) and (min-width: 992px) and (max-width: 1199.98px)" type="image/webp">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/home/hero/Slide01-w1400.webp")" media="(orientation: landscape ) and (min-width: 1200px) and (max-width: 1399.98px)" type="image/webp">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/home/hero/Slide01-wFHD.webp")" media="(orientation: landscape ) and (min-width: 1400px) and (max-width: 1919.98px)" type="image/webp">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/home/hero/Slide01-wQHD.webp")" media="(orientation: landscape ) and (min-width: 1920px) and (max-width: 2559.98px)" type="image/webp">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/home/hero/Slide01-wUHD.webp")" media="(orientation: landscape ) and (min-width: 2560px) and (max-width: 9000px)" type="image/webp">
+
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/home/hero/Slide01-h560.webp")" media="(orientation: portrait ) and (min-height: 200px) and (max-height: 559.98px)" type="image/webp">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/home/hero/Slide01-h844.webp")" media="(orientation: portrait ) and (min-height: 560px) and (max-height: 843.98px)" type="image/webp">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/home/hero/Slide01-h1024.webp")" media="(orientation: portrait ) and (min-height: 844px) and (max-height: 1023.98px)" type="image/webp">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/home/hero/Slide01-h1366.webp")" media="(orientation: portrait ) and (min-height: 1024px) and (max-height: 2160px)" type="image/webp">
+
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/home/hero/Slide01-w320.jpg")" media="(orientation: landscape ) and (min-width: 250px) and (max-width: 319.98px)" type="image/jpeg">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/home/hero/Slide01-w576.jpg")" media="(orientation: landscape ) and (min-width: 320px) and (max-width: 575.98px)" type="image/jpeg">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/home/hero/Slide01-w768.jpg")" media="(orientation: landscape ) and (min-width: 576px) and (max-width: 767.98px)" type="image/jpeg">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/home/hero/Slide01-w992.jpg")" media="(orientation: landscape ) and (min-width: 768px) and (max-width: 991.98px)" type="image/jpeg">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/home/hero/Slide01-w1200.jpg")" media="(orientation: landscape ) and (min-width: 992px) and (max-width: 1199.98px)" type="image/jpeg">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/home/hero/Slide01-w1400.jpg")" media="(orientation: landscape ) and (min-width: 1200px) and (max-width: 1399.98px)" type="image/jpeg">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/home/hero/Slide01-wFHD.jpg")" media="(orientation: landscape ) and (min-width: 1400px) and (max-width: 1919.98px)" type="image/jpeg">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/home/hero/Slide01-wQHD.jpg")" media="(orientation: landscape ) and (min-width: 1920px) and (max-width: 2559.98px)" type="image/jpeg">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/home/hero/Slide01-wUHD.jpg")" media="(orientation: landscape ) and (min-width: 2560px) and (max-width: 9000px)" type="image/jpeg">
+
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/home/hero/Slide01-h560.jpg")" media="(orientation: portrait ) and (min-height: 200px) and (max-height: 559.98px)" type="image/jpeg">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/home/hero/Slide01-h844.jpg")" media="(orientation: portrait ) and (min-height: 560px) and (max-height: 843.98px)" type="image/jpeg">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/home/hero/Slide01-h1024.jpg")" media="(orientation: portrait ) and (min-height: 844px) and (max-height: 1023.98px)" type="image/jpeg">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/home/hero/Slide01-h1366.jpg")" media="(orientation: portrait ) and (min-height: 1024px) and (max-height: 2160px)" type="image/jpeg">
+
+                <img src="#" data-src="@CacheHelper.CacheFile("/assets/images/home/hero/Slide01-w250.jpg")" width="1920" height="1080" class="lazy w-100 h-100 object-fit-cover" alt="Asso Aste - Aste tra privati">
+            </picture>
+        </div>
+        <div class="mt-4 mb-4">
+            Trasformiamo la complessità in chiarezza. Forniamo la nostra consulenza professionale per vendite e acquisti, anche in situazioni di crisi. La tua guida per scelte consapevoli e vantaggiose.
+        </div>
+        <div class="mb-3">
+            <a href="/contatti" class="btn btn-light">Contattaci</a>
+        </div>
+        @*<div class="mb-3">
+            <span class="text-emphasis">telefono:</span> <a href="tel:+390586095333">+39 0586 095 333    </a>
+        </div>*@
+        @*<div class="d-flex gap-3 w-25">
+            <a hreg="#" target="_blank" class="w-100 h-100 d-block" aria-label="Seguici su Facebook">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-facebook" viewBox="0 0 16 16">
+                    <path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951" />
+                </svg>
+            </a>
+            <a hreg="#" target="_blank" class="w-100 h-100 d-block" aria-label="Seguici su X">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-twitter-x" viewBox="0 0 16 16">
+                    <path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z" />
+                </svg>
+            </a>
+            <a hreg="#" target="_blank" class="w-100 h-100 d-block" aria-label="Seguici su Linkedin">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-linkedin" viewBox="0 0 16 16">
+                    <path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z" />
+                </svg>
+            </a>
+        </div>*@
+    </div>
+</div>

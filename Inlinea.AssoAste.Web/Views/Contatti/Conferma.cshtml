@@ -1,0 +1,50 @@
+﻿@{
+    ViewBag.genericPage = "true";
+    //ViewBag.Title = "Email Inviata";
+
+    // Evento GTM impostato dal controller solo sull'invio riuscito; TempData si consuma alla lettura, quindi il refresh non lo ripete
+    var gtmFormType = TempData["GtmFormType"] as string;
+    Dictionary<string, object> gtmEvent = null;
+    if (!string.IsNullOrEmpty(gtmFormType))
+    {
+        gtmEvent = new Dictionary<string, object>
+        {
+            ["event"] = "form_submit_success",
+            ["form_type"] = gtmFormType
+        };
+        var gtmTipoUtente = TempData["GtmTipoUtente"] as string;
+        var gtmRuolo = TempData["GtmRuolo"] as string;
+        if (!string.IsNullOrEmpty(gtmTipoUtente)) { gtmEvent["tipo_utente"] = gtmTipoUtente; }
+        if (!string.IsNullOrEmpty(gtmRuolo)) { gtmEvent["ruolo"] = gtmRuolo; }
+    }
+}
+
+@section Scripts {
+    @if (gtmEvent != null)
+    {
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            dataLayer.push(@Json.Serialize(gtmEvent));
+        </script>
+    }
+}
+
+<div class="container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8 col-xxl-6">
+            <div class="text-center mb-4 d-flex flex-wrap justify-content-center w-100">
+                <div class="w-100 text-center">
+                    <div>
+                        <span class="material-symbols-outlined md-64 w-100 text-primary">celebration</span>
+                    </div>
+                    <h1 class="modal-title h3 fw-bold title__section">@ViewBag.Title!</h1>
+                    <div class="mb-3">
+                        La ringraziamo per averci contattato. <br />
+                        Un nostro consulente prenderà in carico la Sua richiesta.
+                        Riceverà una risposta all'indirizzo email indicato entro le prossime 24/48 ore lavorative.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

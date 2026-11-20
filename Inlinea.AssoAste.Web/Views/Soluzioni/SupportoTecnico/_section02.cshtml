@@ -1,0 +1,52 @@
+﻿@using Inlinea.AssoAste.Code
+
+@{
+    var formats = new[] { "avif", "webp", "jpg" };
+    var sizes = new[]
+    {
+        new { Name = "w320", Media = "(min-width: 250px) and (max-width: 319.98px)" },
+        new { Name = "w576", Media = "(min-width: 320px) and (max-width: 575.98px)" },
+        new { Name = "w576", Media = "(min-width: 576px) and (max-width: 767.98px)" },
+        new { Name = "w320", Media = "(min-width: 768px) and (max-width: 991.98px)" },
+        new { Name = "w576", Media = "(min-width: 992px) and (max-width: 1399.98px)" },
+        new { Name = "w768", Media = "(min-width: 1400px) and (max-width: 9000px)" }
+    };
+}
+
+<section class="py-8 py-8">
+    <div class="container">
+        <div class="bg-primary rounded">
+            <div class="row g-0">
+                <div class="col-lg-6">
+                    <div class="p-4 p-lg-5 text-light">
+                        <div class="text-uppercase mb-3">
+                            <span class="fs-5">Soggetto specializzato</span>
+                        </div>
+                        <h2 class="fw-bold mb-3">
+                            La gestione delle vendite competitive ti porta via troppo tempo e risorse?
+                        </h2>
+                        <p class="mb-4 lh-base">
+                            <strong>Affidaci la tua vendita giudiziaria</strong>: semplifichiamo processi complessi,
+                            curiamo ogni passaggio e ti garantiamo una vendita efficace e sicura.
+                        </p>                        
+                        <a href="/affidaci-la-tua-vendita-giudiziaria" class="btn btn-outline-light">Scopri il servizio</a>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                        <picture>
+                            @foreach (var format in formats)
+                            {
+                                foreach (var size in sizes)
+                                {
+                                    <source srcset="#" data-srcset="@CacheHelper.CacheFile($"/assets/imagesOk/soluzioni/supportotecnicoalprofessionista/soggetto-specializzato-{size.Name}.{format}")"
+                                            media="@size.Media"
+                                            type="image/@format">
+                                }
+                            }
+                            <img src="#" data-src="@CacheHelper.CacheFile("/assets/imagesOk/soluzioni/supportotecnicoalprofessionista/soggetto-specializzato-w250.jpg")" width="1920" height="1080" class="lazy w-100 h-100 object-fit-cover rounded-end" alt="Perché affidarti a noi di Asso Aste">
+                        </picture>
+                </div>
+            </div>            
+        </div>
+    </div>
+</section>

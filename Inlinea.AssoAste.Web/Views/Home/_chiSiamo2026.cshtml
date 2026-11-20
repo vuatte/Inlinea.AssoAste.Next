@@ -1,0 +1,65 @@
+﻿@using Inlinea.AssoAste.Code
+
+@{
+    var formats = new[] { "avif", "webp", "jpg" };
+    var sizes = new[]
+    {
+        new { Name = "w320", Media = "(min-width: 250px) and (max-width: 319.98px)" },
+        new { Name = "w576", Media = "(min-width: 320px) and (max-width: 575.98px)" },
+        new { Name = "w576", Media = "(min-width: 576px) and (max-width: 767.98px)" },
+        new { Name = "w320", Media = "(min-width: 768px) and (max-width: 991.98px)" },
+        new { Name = "w576", Media = "(min-width: 992px) and (max-width: 1399.98px)" },
+        new { Name = "w768", Media = "(min-width: 1400px) and (max-width: 9000px)" }
+    };
+}
+
+<section class="chi-siamo-section">
+    <div class="py-8">
+        <div class="container">
+            <div class="row g-4 align-items-center">
+                <div class="col-12 col-lg-6" data-aos="fade-right">
+                    <div class="me-lg-3 me-xl-5">
+                        <h2 class="h4 mb-3 fw-bold">
+                            Al fianco di chi vende e compra
+                        </h2>
+                        <p>
+                            Asso Aste affianca privati e professionisti nelle compravendite immobiliari e mobiliari, dal settore giudiziario a quello privato.
+                            Da oltre dieci anni trasformiamo operazioni complesse in processi chiari e sicuri, mettendo a disposizione metodo,
+                            competenze tecniche, legali e fiscali.
+                        </p>
+                        <p>
+                            Non facciamo intermediazione: il nostro lavoro è valorizzare ogni bene e supportare decisioni importanti,
+                            affinché venditori e acquirenti possano agire con sicurezza e trasparenza.
+                        </p>
+                        <a href="/contatti" class="btn btn-primary">
+                            Contattaci
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                    <div class="position-relative chi-siamo-image-wrapper">
+                        <div class="position-absolute bottom-0 end-0 me-3">
+                            <div class="display-1 fw-bold text-white opacity-50 position-relative z-1">+10</div>                
+                        </div>
+                        <picture>
+                            @foreach (var format in formats)
+                            {
+                                foreach (var size in sizes)
+                                {
+                                    <source srcset="#" data-srcset="@CacheHelper.CacheFile($"/assets/imagesOk/home/asso-aste-carta-vincente-new-{size.Name}.{format}")"
+                                            media="@size.Media"
+                                            type="image/@format">
+                                }
+                            }
+                            <img src="#" data-src="@CacheHelper.CacheFile("/assets/imagesOk/home/asso-aste-carta-vincente-new-w250.jpg")" 
+                                 width="1920" height="1080" 
+                                 class="lazy w-100 h-100 object-fit-cover rounded chi-siamo-image" 
+                                 alt="Perché affidarti a noi di Asso Aste">
+                        </picture>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

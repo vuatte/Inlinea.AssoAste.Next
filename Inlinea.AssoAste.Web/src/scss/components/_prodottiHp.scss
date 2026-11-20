@@ -1,0 +1,18 @@
+.prodottiHp {
+    top: -32px;
+    @include media-breakpoint-up(sm) {
+        top: -12px;
+    }
+    @include media-breakpoint-up(md) {
+        top: -16px;
+    }
+    ul {
+        li {
+            border-right: $border-width $border-style $border-color;
+            &:last-child {
+                border-right: none;
+            }
+        }
+    }
+
+}

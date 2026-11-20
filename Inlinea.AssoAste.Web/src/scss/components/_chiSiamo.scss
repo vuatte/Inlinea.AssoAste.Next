@@ -1,0 +1,34 @@
+// ============================================
+// Sezione Chi Siamo
+// ============================================
+
+.chi-siamo-section {
+    position: relative;
+    overflow: hidden;
+}
+
+// Wrapper immagine con effetto hover
+.chi-siamo-image-wrapper {
+    overflow: hidden;
+    border-radius: 0.5rem;
+
+    // Testo +10 con transizione
+    .display-1 {
+        transition: opacity 0.4s ease;
+    }
+
+    &:hover {
+        .chi-siamo-image {
+            transform: scale(1.05);
+        }
+
+        .display-1 {
+            opacity: 0;
+        }
+    }
+}
+
+// Immagine con transizione smooth
+.chi-siamo-image {
+    transition: transform 0.6s ease;
+}

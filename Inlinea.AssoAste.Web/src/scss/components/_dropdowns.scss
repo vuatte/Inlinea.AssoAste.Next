@@ -1,0 +1,255 @@
+.dropdown-menu {
+    /*    --bs-dropdown-zindex: 1000;
+    --bs-dropdown-min-width: 10rem;*/
+    //--bs-dropdown-padding-x: 0;
+    // --bs-dropdown-padding-y: 0.75rem;
+    /*    --bs-dropdown-spacer: 0.125rem;
+    --bs-dropdown-font-size: 1rem;
+    --bs-dropdown-color: var(--bs-body-color);
+    --bs-dropdown-bg: var(--bs-body-bg);
+    --bs-dropdown-border-color: var(--bs-border-color-translucent);
+    --bs-dropdown-border-radius: 0.375rem;
+    --bs-dropdown-border-width: var(--bs-border-width);
+    --bs-dropdown-inner-border-radius: calc(0.375rem - var(--bs-border-width));
+    --bs-dropdown-divider-bg: var(--bs-border-color-translucent);
+    --bs-dropdown-divider-margin-y: 0.5rem;
+    --bs-dropdown-box-shadow: 0 0.5rem 1rem rgba(var(--bs-body-color-rgb), 0.15);
+    --bs-dropdown-link-color: var(--bs-body-color);
+    --bs-dropdown-link-hover-color: var(--bs-body-color);
+    --bs-dropdown-link-hover-bg: var(--bs-tertiary-bg);
+    --bs-dropdown-link-active-color: #fff;*/
+    --bs-dropdown-link-active-bg: var(--bs-primary-bg-subtle);
+    //--bs-dropdown-link-disabled-color: #adb5bd;
+    //--bs-dropdown-item-padding-x: 1rem;
+    --bs-dropdown-item-padding-y: 1rem;
+    //--bs-dropdown-header-color: #6c757d;
+    //--bs-dropdown-header-padding-x: 1rem;
+    //--bs-dropdown-header-padding-y: 0.5rem;
+    /*position: absolute;
+    z-index: var(--bs-dropdown-zindex);
+    display: none;
+    min-width: var(--bs-dropdown-min-width);
+    padding: var(--bs-dropdown-padding-y) var(--bs-dropdown-padding-x);
+    margin: 0;
+    font-size: var(--bs-dropdown-font-size);
+    color: var(--bs-dropdown-color);
+    text-align: left;
+    list-style: none;
+    background-color: var(--bs-dropdown-bg);
+    background-clip: padding-box;
+    border: var(--bs-dropdown-border-width) solid var(--bs-dropdown-border-color);
+    border-radius: var(--bs-dropdown-border-radius);*/
+}
+
+.dropdown-toggle {
+    &:after {
+        content: none;
+    }
+}
+
+// Category dropdown with accordion
+.category-dropdown-menu {
+    min-width: 280px;
+    max-height: 400px;
+
+    &.show {
+        display: flex !important;
+        flex-direction: column;
+    }
+}
+
+// Range dropdown (Price, Surface, etc.)
+.range-dropdown-menu {
+    min-width: 320px;
+    max-height: 450px;
+
+    &.show {
+        display: flex !important;
+        flex-direction: column;
+    }
+
+    .range-column {
+        .range-from-item,
+        .range-to-item {
+            transition: background-color 0.2s;
+            border-radius: 0.25rem;
+            color: var(--bs-body-color);
+            padding: 0.5rem 0;
+
+            &:hover {
+                background-color: var(--bs-light);
+            }
+
+            &.active {
+                background-color: #e3f2fd;
+                color: #1976d2;
+                font-weight: 600;
+            }
+        }
+
+        .range-from-item {
+            text-align: left;
+        }
+
+        .range-to-item {
+            text-align: right;
+        }
+    }
+
+    .range-from-input,
+    .range-to-input {
+        cursor: pointer;
+        background-color: white;
+
+        &.active {
+            border-color: #1976d2;
+            box-shadow: 0 0 0 0.2rem rgba(25, 118, 210, 0.25);
+        }
+    }
+}
+
+// Tribunale dropdown
+.tribunale-dropdown-menu {
+    min-width: 320px;
+
+    .tribunale-item {
+        color: var(--bs-body-color);
+        text-decoration: none;
+        transition: background-color 0.2s;
+        cursor: pointer;
+
+        &:hover {
+            background-color: var(--bs-light);
+        }
+
+        &.active {
+            background-color: var(--bs-primary-bg-subtle);
+            color: var(--bs-primary);
+            font-weight: 500;
+        }
+    }
+
+    .tribunale-list {
+        &::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        &::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+
+        &::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    }
+}
+// Sort dropdown
+.dropdown-sort {
+    .dropdown-sort-toggle {
+        cursor: pointer;
+
+       /* &:hover {
+            background-color: #f8f9fa;
+        }*/
+    }
+
+    .dropdown-sort-menu {
+        .dropdown-sort-item {
+            cursor: pointer;
+            //transition: background-color 0.2s;
+
+         /*   &:hover {
+                background-color: #f8f9fa;
+            }*/
+
+            &.active {
+                //background-color: #e9ecef;
+                position: relative;
+
+                &::after {
+                    content: '✓';
+                    position: absolute;
+                    right: 1rem;
+                }
+            }
+        }
+    }
+
+// ============================================
+// Account User Dropdown - Navbar
+// ============================================
+.dropdown-menu-account {
+    min-width: 220px;
+    padding: 0.5rem 0;
+    margin-top: 0.75rem !important;
+    border: 1px solid rgba($primary, 0.1);
+    border-radius: 0.5rem;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    animation: dropdownSlideDown 0.2s ease-out;
+
+    .dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 1.25rem;
+        color: $body-color;
+        transition: all 0.2s ease;
+        font-size: 0.95rem;
+
+        .material-symbols-outlined {
+            font-size: 1.25rem;
+            color: $primary;
+            transition: transform 0.2s ease;
+        }
+
+        &:hover {
+            background-color: rgba($primary, 0.06);
+            color: $primary;
+            padding-left: 1.5rem;
+
+            .material-symbols-outlined {
+                transform: translateX(2px);
+            }
+        }
+
+        &:active {
+            background-color: rgba($primary, 0.12);
+        }
+    }
+
+    .dropdown-divider {
+        margin: 0.5rem 0;
+        border-top-color: rgba($primary, 0.1);
+    }
+
+    .dropdown-item-logout {
+        color: $danger;
+
+        .material-symbols-outlined {
+            color: $danger;
+        }
+
+        &:hover {
+            background-color: rgba($danger, 0.08);
+            color: darken($danger, 10%);
+        }
+    }
+}
+
+// Animazione slide-down per dropdown
+@keyframes dropdownSlideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+}

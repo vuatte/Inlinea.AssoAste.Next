@@ -1,0 +1,174 @@
+﻿@using Inlinea.AssoAste.Code
+
+@{
+    var formats = new[] { "avif", "webp", "jpg" };
+    var landscapeSizes = new[]
+    {
+        new { Name = "w320", Media = "(min-width: 0) and (max-width: 319.98px)" },
+        new { Name = "w576", Media = "(min-width: 320px) and (max-width: 575.98px)" },
+        new { Name = "w768", Media = "(min-width: 576px) and (max-width: 767.98px)" },
+        new { Name = "w992", Media = "(min-width: 768px) and (max-width: 991.98px)" },
+        new { Name = "w1200", Media = "(min-width: 992px) and (max-width: 1199.98px)" },
+        new { Name = "w1400", Media = "(min-width: 1200px) and (max-width: 1399.98px)" },
+        new { Name = "wFHD", Media = "(min-width: 1400px) and (max-width: 1919.98px)" },
+        new { Name = "wQHD", Media = "(min-width: 1920px) and (max-width: 2559.98px)" },
+        new { Name = "wUHD", Media = "(min-width: 2560px) and (max-width: 9000px)" }
+    };
+}
+
+<div class="overlay-bg overlay-bg-gray-50 overlay-bg-gray-40-top-gradient position-relative hero__pages">
+    <div class="">
+        @{
+            string heroAlt;
+            switch (ViewBag.Page as string)
+            {
+                case "LaNostraStoria":
+                    heroAlt = "La professionalità che innova e guida";
+                    break;
+                case "IlNostroMetodo":
+                    heroAlt = "L'evoluzione del mercato parte da quì";
+                    break;
+                case "PercheSceglierci":
+                    heroAlt = "Le competenze che fanno la differenza";
+                    break;
+                case "HelpCenter":
+                    heroAlt = "Help Center - Assistenza offerta telematica";
+                    break;
+                case "HelpCenterV2":
+                    heroAlt = "Trovare, comprendere, partecipare - Help Center";
+                    break;
+                case "SupportoTecnico":
+                    heroAlt = "Supporto tecnico operativo al professionista";
+                    break;
+                case "AcquistaInvestiAziendeCrisi":
+                    heroAlt = "Investi in aziende da rilanciare";
+                    break;
+                case "RistrutturaRiparti":
+                    heroAlt = "Ristruttura il debito e rilancia";
+                    break;
+                case "Contatti":
+                    heroAlt = "Contatti";
+                    break;
+                case "Blog":
+                    heroAlt = "Aste Blog";
+                    break;
+                case "BlogArticle":
+                    heroAlt = "TODO Titolo dell'articolo dinamica";
+                    break;
+                case "Preferenze":
+                    heroAlt = "Imposta le tue preferenze";
+                    break;
+                default:
+                    heroAlt = "";
+                    break;
+            }
+        }
+        @if (
+            ViewBag.Page == "LaNostraStoria" ||
+            ViewBag.Page == "IlNostroMetodo" ||
+            ViewBag.Page == "PercheSceglierci" ||
+            ViewBag.Page == "HelpCenter" ||
+            ViewBag.Page == "HelpCenterV2" ||
+            ViewBag.Page == "SupportoTecnico" ||
+            ViewBag.Page == "AcquistaInvestiAziendeCrisi" ||
+            ViewBag.Page == "AffidaciVenditaGiudiziaria" ||
+            ViewBag.Page == "VendereNelPrivato" ||
+            ViewBag.Page == "RistrutturaRiparti" ||
+            ViewBag.Page == "Contatti" ||
+            ViewBag.Page == "Blog" ||
+            ViewBag.Page == "BlogArticle" ||
+            ViewBag.Page == "Preferenze"
+            )
+        {
+            <picture>
+                @foreach (var format in formats)
+                {
+                    foreach (var size in landscapeSizes)
+                    {
+                        <source srcset="@CacheHelper.CacheFile($"/assets/imagesOk{ViewBag.HeroImage}-{size.Name}.{format}")"
+                                media="@size.Media"
+                                type="image/@format">
+                    }
+                }
+                <img src="@CacheHelper.CacheFile($"/assets/imagesOk{ViewBag.HeroImage}-w250.jpg")"
+                     width="1920"
+                     height="512"
+                     loading="eager"
+                     fetchpriority="high"
+                     class="w-100 object-fit-cover h-100"
+                     alt="@heroAlt - Asso Aste">
+            </picture>
+        }
+        else
+        {
+            <img src="@CacheHelper.CacheFile("/assets/images/" + ViewBag.HeroImage + ".jpg")" loading="eager" fetchpriority="high" class="w-100 object-fit-cover svh-100" alt="Immobili e beni selezionati: trova opportunità per il tuo business - Aste tra privati">
+        }
+
+        <div class="hero__pages__txt position-absolute top-50 start-0 translate-middle-y z-1 text-white w-100">
+            <div class="container">
+                <div class="row">
+                    <div class="col-12">
+                        @if (ViewBag.Page == "HelpCenterV2")
+                        {
+                            if (!string.IsNullOrEmpty(ViewBag.Occhiello as string))
+                            {
+                                <div class="text-uppercase fw-light mb-2" data-aos="fade-up" data-aos-duration="400">@ViewBag.Occhiello</div>
+                            }
+                        }
+
+                        <h1 class="text-white" data-aos="fade-up" data-aos-duration="400">
+                            <span class="d-block fw-bold mb-0">@ViewBag.Title</span>
+                        </h1>
+
+                        @if (ViewBag.Page == "HelpCenterV2")
+                        {
+                            if (!string.IsNullOrEmpty(ViewBag.Descrizione as string))
+                            {
+                                <p class="lead mb-4" data-aos="fade-up" data-aos-duration="400">@ViewBag.Descrizione</p>
+                                <div class="d-none d-md-flex flex-wrap gap-3" data-aos="fade-up" data-aos-duration="400">
+                                    <a href="#trovare" class="btn btn-light px-4">Ti aiutiamo a trovare</a>
+                                    <a href="#comprendere" class="btn btn-light px-4">Ti aiutiamo a comprendere</a>
+                                    <a href="#partecipare" class="btn btn-primary px-4">Ti aiutiamo a partecipare</a>
+                                </div>
+                            }
+                        }
+                        @if (ViewBag.Page != "HelpCenterV2")
+                        {
+                            <nav aria-label="breadcrumb" class="link-white text-uppercase fw-light">
+                                @Html.Partial("_Breadcrumb")
+                            </nav>
+                        }
+
+
+                        @if (ViewBag.Page == "AffidaciVenditaGiudiziaria")
+                        {
+                            if (!string.IsNullOrEmpty(ViewBag.Descrizione as string))
+                            {
+                                <div class="row">
+                                    <div class="col-12 col-xl-6">
+                                        <p class="lead mb-4">@ViewBag.Descrizione</p>
+                                    </div>
+                                </div>
+                            }
+                            @*<div class="d-flex flex-wrap gap-3">
+                                <a href="#formAffidaciVendita" class="btn btn-primary">Contattaci</a>
+                            </div>*@
+                        }
+
+                        @if (ViewBag.Page == "SupportoTecnico")
+                        {
+                            if (!string.IsNullOrEmpty(ViewBag.Descrizione as string))
+                            {
+                                <p class="lead mb-4">@ViewBag.Descrizione</p>
+                            }
+                        }
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+

@@ -1,0 +1,89 @@
+@using Inlinea.AssoAste.Code
+
+
+@{
+    var formats = new[] { "webp", "jpg" };
+    var sizes = new[]
+    {
+        new { Name = "w320", Media = "(max-width: 319.98px)" },
+        new { Name = "w576", Media = "(min-width: 320px) and (max-width: 575.98px)" },
+        new { Name = "w768", Media = "(min-width: 576px) and (max-width: 767.98px)" },
+        new { Name = "w992", Media = "(min-width: 768px) and (max-width: 991.98px)" },
+        new { Name = "w1200", Media = "(min-width: 992px) and (max-width: 1199.98px)" },
+        new { Name = "w1400", Media = "(min-width: 1200px) and (max-width: 1399.98px)" },
+        new { Name = "wFHD", Media = "(min-width: 1400px) and (max-width: 1919.98px)" },
+        new { Name = "wQHD", Media = "(min-width: 1920px) and (max-width: 2559.98px)" },
+        new { Name = "wUHD", Media = "(min-width: 2560px)" }
+    };
+}
+
+
+<div class="cardBene rounded shadow-sm p-0 h-100 position-relative border border-light-subtle bg-body">
+    <a href="/scheda" class="stretched-link" aria-label="Vai alla scheda del lotto"></a>
+    <div class="d-lg-flex flex-nowrap h-100">
+        <div class="cardBene__visual ratio ratio-3x2 overflow-hidden">
+			<picture>
+				@foreach (var format in formats)
+				{
+					foreach (var size in sizes)
+					{
+						<source srcset="#" data-srcset="@CacheHelper.CacheFile($"/assets/images/home/hero/Slide01-{size.Name}.{format}")"
+								media="@size.Media"
+								type="image/@format">
+					}
+				}
+				<img src="#" data-src="@CacheHelper.CacheFile("/assets/images/home/hero/Slide01-w250.jpg")"
+						width="1920" 
+						height="1080" 
+						loading="lazy"
+						class="lazy w-100 h-100 object-fit-cover " 
+						alt="Alt immagine vendita - Asso Aste">
+			</picture>
+            @*<div class="bg-primary"></div>*@
+        </div>
+		<div class="cardBene__txt w-100 overflow-hidden">
+            <div class="cardBene__txt__topBar d-flex flex-nowrap justify-content-between fs-7">
+                <div class="bg-secondary-subtle px-2 py-1 text-truncate">Categoria/Tipologia</div>
+                <div class="border-start px-2 py-1" style="white-space: nowrap">cod. 34957</div>
+            </div>
+            <div class="cardBene__txt__body d-flex flex-column h-100">
+                <div class="px-3 pb-3 flex-grow-1">
+                    <div class="flex-grow-1">
+                        <div>
+                            <span class="text-primary fs-4 fw-semibold">200.000 &euro;</span>
+                            <span class="small">(prezzo base)</span>
+                        </div>
+						<h2 class="h4 fw-bold mb-0">
+							Titolo Lotto etc.
+						</h2>
+                        <div class="text-body text-truncate-multiline text-truncate-multiline-3 small lh-base">
+                            Via della Prugnoliccia, 136, 57128 Livorno LI, Italia, Livorno
+                        </div>
+                    </div>
+                    <div class="cardBene__barraIcone">
+                        <div class="mt-2">
+                            <div class="d-flex gap-2">
+                                <div class="d-flex flex-wrap align-items-center gap-1 fs-7 fw-semibold"
+                                     title="superficie catastale">
+                                    <span>m&sup2;</span> <span>65</span>
+                                </div>
+                                <div class="d-flex flex-wrap align-items-center gap-1 fs-7 fw-semibold border-start ps-2"
+                                     title="Vani">
+                                    <span class="material-symbols-outlined md-18">door_open</span> <span>4</span>
+                                </div>
+                                <div class="d-flex flex-wrap align-items-center gap-1 fs-7 fw-semibold border-start ps-2"
+                                     title="Bagni">
+                                    <span class="material-symbols-outlined md-18">bathtub</span> <span>1</span>
+                                </div>
+                                <div class="d-flex flex-wrap align-items-center gap-1 fs-7 fw-semibold border-start ps-2"
+                                     title="Piano">
+                                    <span class="material-symbols-outlined md-18">floor</span> <span>3</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

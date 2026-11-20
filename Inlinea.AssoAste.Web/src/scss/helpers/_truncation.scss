@@ -1,0 +1,14 @@
+.text-truncate {
+    &-multiline {
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        //white-space: pre-wrap; /* let the text wrap preserving spaces */
+        &-3 {
+            -webkit-line-clamp: 3; /* start showing ellipsis when 3rd line is reached */
+        }
+        &-4 {
+            -webkit-line-clamp: 4; /* start showing ellipsis when 3rd line is reached */
+        }
+    }
+}

@@ -1,0 +1,301 @@
+﻿@using Inlinea.AssoAste.Code
+
+
+@{
+    var formats = new[] { "webp", "jpg" };
+    var landscapeSizes = new[]
+    {
+        new { Name = "w320", Media = "(orientation: landscape) and (min-width: 250px) and (max-width: 319.98px)" },
+        new { Name = "w576", Media = "(orientation: landscape) and (min-width: 320px) and (max-width: 575.98px)" },
+        new { Name = "w768", Media = "(orientation: landscape) and (min-width: 576px) and (max-width: 767.98px)" },
+        new { Name = "w992", Media = "(orientation: landscape) and (min-width: 768px) and (max-width: 991.98px)" },
+        new { Name = "w1200", Media = "(orientation: landscape) and (min-width: 992px) and (max-width: 1199.98px)" },
+        new { Name = "w1400", Media = "(orientation: landscape) and (min-width: 1200px) and (max-width: 1399.98px)" },
+        new { Name = "wFHD", Media = "(orientation: landscape) and (min-width: 1400px) and (max-width: 1919.98px)" },
+        new { Name = "wQHD", Media = "(orientation: landscape) and (min-width: 1920px) and (max-width: 2559.98px)" },
+        new { Name = "wUHD", Media = "(orientation: landscape) and (min-width: 2560px) and (max-width: 9000px)" }
+    };
+    var portraitSizes = new[]
+    {
+        new { Name = "h560", Media = "(orientation: portrait) and (min-height: 200px) and (max-height: 559.98px)" },
+        new { Name = "h844", Media = "(orientation: portrait) and (min-height: 560px) and (max-height: 843.98px)" },
+        new { Name = "h1024", Media = "(orientation: portrait) and (min-height: 844px) and (max-height: 1023.98px)" },
+        new { Name = "h1366", Media = "(orientation: portrait) and (min-height: 1024px) and (max-height: 2160px)" }
+    };
+}
+
+<div class="position-relative hero__home">
+    <div id="carouselExampleIndicators" class="carousel slide" data-bs-ride="carousel">
+        <div class="carousel-inner">
+            <div class="carousel-item active overlay-bg overlay-bg-gray-50 overlay-bg-gray-40-top-gradient position-relative">
+                <div>
+                    <picture>
+                        @foreach (var format in formats)
+                        {
+                            foreach (var size in landscapeSizes)
+                            {
+                                <source srcset="#" data-srcset="@CacheHelper.CacheFile($"/assets/images/home/hero/Slide04-{size.Name}.{format}")"
+                                        media="@size.Media"
+                                        type="image/@format">
+                            }
+                            foreach (var size in portraitSizes)
+                            {
+                                <source srcset="#" data-srcset="@CacheHelper.CacheFile($"/assets/images/home/hero/Slide04-{size.Name}.{format}")"
+                                        media="@size.Media"
+                                        type="image/@format">
+                            }
+                        }
+                        <img src="#" data-src="@CacheHelper.CacheFile("/assets/images/home/hero/Slide04-w250.jpg")"
+                             width="1920"
+                             height="1080"
+                             loading="lazy"
+                             class="lazy w-100 object-fit-cover"
+                             alt="Cultura, strategia e consulenza La guida esperta per vendere o acquistare in modo consapevole e sicuro. Al fianco di privati, professionisti e aziende. - Asso Aste">
+                    </picture>
+
+
+                </div>
+                <div class="hero__home__txt position-absolute top-50 start-0 translate-middle-y z-3 text-white w-100">
+                    <div class="container">
+                        <div class="row justify-content-start px-lg-5">
+                            <div class="col-12">
+                                <h1 class="text-white fw-bold mb-4 mb-sm-5 pb-md-3">
+                                    <span class="d-block mb-2">Cultura, strategia e consulenza</span>
+                                    <span class="d-block h5 mb-0">per comprendere, acquistare o vendere in asta</span>
+                                </h1>
+                                <div class="d-flex flex-wrap gap-3">
+                                    <a href="#voglioAcquistare" class="btn btn-light">Voglio acquistare</a>
+                                    <a href="#voglioVendere" class="btn btn-light">Voglio vendere</a>
+                                    <a href="/preferenze?nuovo=true" class="btn btn-primary">Raccontaci cosa cerchi</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @*<div class="carousel-item overlay-bg overlay-bg-gray-50 overlay-bg-gray-40-top-gradient position-relative">
+                <div>
+                    <picture>
+                        @foreach (var format in formats)
+                        {
+                            foreach (var size in landscapeSizes)
+                            {
+                                <source srcset="#" data-srcset="@CacheHelper.CacheFile($"/assets/images/home/hero/Slide02-{size.Name}.{format}")"
+                                        media="@size.Media"
+                                        type="image/@format">
+                            }
+                            foreach (var size in portraitSizes)
+                            {
+                                <source srcset="#" data-srcset="@CacheHelper.CacheFile($"/assets/images/home/hero/Slide02-{size.Name}.{format}")"
+                                        media="@size.Media"
+                                        type="image/@format">
+                            }
+                        }
+                        <img src="#" data-src="@CacheHelper.CacheFile("/assets/images/home/hero/Slide02-w250.jpg")"
+                             width="1920"
+                             height="1080"
+                             class="lazy w-100 object-fit-cover svh-100"
+                             alt="Il tuo alleato nelle sfide più complesse. Dalla vendita giudiziaria al risanamento d’impresa: soluzioni concrete, pensate per chi lavora ogni giorno con competenza e responsabilità - Asso Aste">
+                    </picture>
+
+                </div>
+                <div class="position-absolute top-50 start-0 translate-middle-y z-3 text-white w-100">
+                    <div class="container">
+                        <div class="row justify-content-start px-5">
+                            <div class="col-12">
+                                <h2 class="h1 text-white mb-3 fadeInRight animation-duration-fast animation-delay-medium animation-fill-mode-backwards">
+                                    <span class="d-block fw-bold mb-0">Il tuo alleato nelle sfide più complesse</span>
+                                </h2>
+                                <p class="mb-0 fadeInRight animation-duration-fast animation-delay-slow animation-fill-mode-backwards">
+                                    Dalla vendita giudiziaria al risanamento d’impresa:<br>
+                                    soluzioni concrete, pensate per chi lavora ogni giorno con competenza e responsabilità
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="carousel-item overlay-bg overlay-bg-gray-50 overlay-bg-gray-40-top-gradient position-relative">
+                <div>
+                    <picture>
+                        @foreach (var format in formats)
+                        {
+                            foreach (var size in landscapeSizes)
+                            {
+                                <source srcset="#" data-srcset="@CacheHelper.CacheFile($"/assets/images/home/hero/Slide03-{size.Name}.{format}")"
+                                        media="@size.Media"
+                                        type="image/@format">
+                            }
+                            foreach (var size in portraitSizes)
+                            {
+                                <source srcset="#" data-srcset="@CacheHelper.CacheFile($"/assets/images/home/hero/Slide03-{size.Name}.{format}")"
+                                        media="@size.Media"
+                                        type="image/@format">
+                            }
+                        }
+                        <img src="#" data-src="@CacheHelper.CacheFile("/assets/images/home/hero/Slide03-w250.jpg")"
+                             width="1920"
+                             height="1080"
+                             class="lazy w-100 object-fit-cover svh-100"
+                             alt="Compra con fiducia. Qualunque sia il punto di partenza. Ti accompagniamo in ogni fase, con consulenza chiara e supporto su misura. Per un acquisto sicuro, sereno e senza sorprese - Asso Aste">
+                    </picture>
+
+                </div>
+                <div class="position-absolute top-50 start-0 translate-middle-y z-3 text-white w-100">
+                    <div class="container">
+                        <div class="row justify-content-start px-5">
+                            <div class="col-12">
+                                <h2 class="h1 text-white mb-3 fadeInRight animation-duration-fast animation-delay-medium animation-fill-mode-backwards">
+                                    <span class="d-block fw-bold mb-0">
+                                        Compra con fiducia.<br> Qualunque sia il punto di partenza
+                                    </span>
+                                </h2>
+                                <p class="mb-0 fadeInRight animation-duration-fast animation-delay-slow animation-fill-mode-backwards">
+                                    Ti accompagniamo in ogni fase, con consulenza chiara e supporto su misura.<br>
+                                    Per un acquisto sicuro, sereno e senza sorprese
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>*@
+
+        </div>
+        @*<button class="carousel-control-prev z-3" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next z-3" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+        </button>*@
+
+    </div>
+</div>
+
+
+
+
+
+@*<div class="hero__home parallax">
+        <picture>
+            <source srcset="@CacheHelper.CacheFile("/assets/images/home/Slide01-w320.webp")" media="(orientation: landscape ) and (min-width: 250px) and (max-width: 319.98px)" type="image/webp">
+            <source srcset="@CacheHelper.CacheFile("/assets/images/home/Slide01-w576.webp")" media="(orientation: landscape ) and (min-width: 320px) and (max-width: 575.98px)" type="image/webp">
+            <source srcset="@CacheHelper.CacheFile("/assets/images/home/Slide01-w768.webp")" media="(orientation: landscape ) and (min-width: 576px) and (max-width: 767.98px)" type="image/webp">
+            <source srcset="@CacheHelper.CacheFile("/assets/images/home/Slide01-w992.webp")" media="(orientation: landscape ) and (min-width: 768px) and (max-width: 991.98px)" type="image/webp">
+            <source srcset="@CacheHelper.CacheFile("/assets/images/home/Slide01-w1200.webp")" media="(orientation: landscape ) and (min-width: 992px) and (max-width: 1199.98px)" type="image/webp">
+            <source srcset="@CacheHelper.CacheFile("/assets/images/home/Slide01-w1400.webp")" media="(orientation: landscape ) and (min-width: 1200px) and (max-width: 1399.98px)" type="image/webp">
+            <source srcset="@CacheHelper.CacheFile("/assets/images/home/Slide01-wFHD.webp")" media="(orientation: landscape ) and (min-width: 1400px) and (max-width: 1919.98px)" type="image/webp">
+            <source srcset="@CacheHelper.CacheFile("/assets/images/home/Slide01-wQHD.webp")" media="(orientation: landscape ) and (min-width: 1920px) and (max-width: 2559.98px)" type="image/webp">
+            <source srcset="@CacheHelper.CacheFile("/assets/images/home/Slide01-wUHD.webp")" media="(orientation: landscape ) and (min-width: 2560px) and (max-width: 9000px)" type="image/webp">
+
+            <source srcset="@CacheHelper.CacheFile("/assets/images/home/Slide01-h560.webp")" media="(orientation: portrait ) and (min-height: 200px) and (max-height: 559.98px)" type="image/webp">
+            <source srcset="@CacheHelper.CacheFile("/assets/images/home/Slide01-h844.webp")" media="(orientation: portrait ) and (min-height: 560px) and (max-height: 843.98px)" type="image/webp">
+            <source srcset="@CacheHelper.CacheFile("/assets/images/home/Slide01-h1024.webp")" media="(orientation: portrait ) and (min-height: 844px) and (max-height: 1023.98px)" type="image/webp">
+            <source srcset="@CacheHelper.CacheFile("/assets/images/home/Slide01-h1366.webp")" media="(orientation: portrait ) and (min-height: 1024px) and (max-height: 2160px)" type="image/webp">
+
+            <source srcset="@CacheHelper.CacheFile("/assets/images/home/Slide01-w320.jpg")" media="(orientation: landscape ) and (min-width: 250px) and (max-width: 319.98px)" type="image/jpeg">
+            <source srcset="@CacheHelper.CacheFile("/assets/images/home/Slide01-w576.jpg")" media="(orientation: landscape ) and (min-width: 320px) and (max-width: 575.98px)" type="image/jpeg">
+            <source srcset="@CacheHelper.CacheFile("/assets/images/home/Slide01-w768.jpg")" media="(orientation: landscape ) and (min-width: 576px) and (max-width: 767.98px)" type="image/jpeg">
+            <source srcset="@CacheHelper.CacheFile("/assets/images/home/Slide01-w992.jpg")" media="(orientation: landscape ) and (min-width: 768px) and (max-width: 991.98px)" type="image/jpeg">
+            <source srcset="@CacheHelper.CacheFile("/assets/images/home/Slide01-w1200.jpg")" media="(orientation: landscape ) and (min-width: 992px) and (max-width: 1199.98px)" type="image/jpeg">
+            <source srcset="@CacheHelper.CacheFile("/assets/images/home/Slide01-w1400.jpg")" media="(orientation: landscape ) and (min-width: 1200px) and (max-width: 1399.98px)" type="image/jpeg">
+            <source srcset="@CacheHelper.CacheFile("/assets/images/home/Slide01-wFHD.jpg")" media="(orientation: landscape ) and (min-width: 1400px) and (max-width: 1919.98px)" type="image/jpeg">
+            <source srcset="@CacheHelper.CacheFile("/assets/images/home/Slide01-wQHD.jpg")" media="(orientation: landscape ) and (min-width: 1920px) and (max-width: 2559.98px)" type="image/jpeg">
+            <source srcset="@CacheHelper.CacheFile("/assets/images/home/Slide01-wUHD.jpg")" media="(orientation: landscape ) and (min-width: 2560px) and (max-width: 9000px)" type="image/jpeg">
+
+            <source srcset="@CacheHelper.CacheFile("/assets/images/home/Slide01-h560.jpg")" media="(orientation: portrait ) and (min-height: 200px) and (max-height: 559.98px)" type="image/jpeg">
+            <source srcset="@CacheHelper.CacheFile("/assets/images/home/Slide01-h844.jpg")" media="(orientation: portrait ) and (min-height: 560px) and (max-height: 843.98px)" type="image/jpeg">
+            <source srcset="@CacheHelper.CacheFile("/assets/images/home/Slide01-h1024.jpg")" media="(orientation: portrait ) and (min-height: 844px) and (max-height: 1023.98px)" type="image/jpeg">
+            <source srcset="@CacheHelper.CacheFile("/assets/images/home/Slide01-h1366.jpg")" media="(orientation: portrait ) and (min-height: 1024px) and (max-height: 2160px)" type="image/jpeg">
+
+            <img src="@CacheHelper.CacheFile("/assets/images/home/Slide01-w250.jpg")" width="1920" height="1080" loading="eager" fetchpriority="high" class="w-100 object-fit-cover svh-100" alt="Immobili e beni selezionati: trova opportunità per il tuo business - Aste tra privati">
+        </picture>
+
+
+        <div class="position-absolute top-50 start-0 translate-middle-y z-1 text-white w-100">
+            <div class="container">
+                <div class="row">
+                    <div class="col-12 col-sm-11 col-md-9 col-xl-8">
+                        <div id="carouselExampleCaptions" class="carousel slide" data-bs-ride="carousel">
+                            <div class="carousel-inner">
+                                <div class="carousel-item active">
+                                    <h2 class="h1 text-white mb-3">
+                                        <span class="d-block fw-bold mb-0">L’asta è il metodo. Asso Aste, la guida</span>
+                                        <span class="d-block h4 mb-0">Diamo valore al metodo, alla competenza e a scelte consapevoli e guidate. Per acquirenti e venditori, professionisti e privati</span>
+                                    </h2>
+                                </div>
+                                <div class="carousel-item">
+                                    <h2 class="h1 text-white mb-3">
+                                        <span class="d-block fw-bold mb-0">Il tuo alleato nelle sfide più complesse</span>
+                                        <span class="d-block h4 mb-0">Dalla vendita giudiziaria al risanamento d’impresa: soluzioni concrete, pensate per chi lavora ogni giorno con competenza e responsabilità</span>
+                                    </h2>
+                                </div>
+                                <div class="carousel-item">
+                                    <h2 class="h1 text-white mb-3">
+                                        <span class="d-block fw-bold mb-0">Compra con fiducia. Qualunque sia il punto di partenza</span>
+                                        <span class="d-block h4 mb-0">Ti accompagniamo in ogni fase, con consulenza chiara e supporto su misura. Per un acquisto sicuro, sereno e senza sorprese</span>
+                                    </h2>
+                                </div>
+                            </div>
+                            <div class="progress" role="progressbar" aria-label="Basic example" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                              <div class="progress-bar" style="width: 0%"></div>
+                            </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>*@
+
+@*<script>
+        //document.addEventListener('DOMContentLoaded', function () {
+        //    var carousel = document.getElementById('carouselExampleCaptions');
+        //    var progress = carousel.querySelector('.progress');
+        //    var progressBar = carousel.querySelector('.progress-bar');
+        //    var items = carousel.querySelectorAll('.carousel-item');
+        //    var interval = 5000; // Durata di ogni slide in ms
+        //    var rafId;
+
+        //    // Mostra la progressbar solo se ci sono almeno 2 slide
+        //    if (items.length < 2) {
+        //        progress.style.display = 'none';
+        //        return;
+        //    } else {
+        //        progress.style.display = '';
+        //    }
+
+        //    function animateProgressBar(duration) {
+        //        cancelAnimationFrame(rafId);
+        //        progressBar.style.transition = 'none';
+        //        progressBar.style.width = '0%';
+        //        var startTime = null;
+
+        //        function step(timestamp) {
+        //            if (!startTime) startTime = timestamp;
+        //            var elapsed = timestamp - startTime;
+        //            var percent = Math.min((elapsed / duration) * 100, 100);
+        //            progressBar.style.transition = 'none';
+        //            progressBar.style.width = percent + '%';
+        //            if (elapsed < duration) {
+        //                rafId = requestAnimationFrame(step);
+        //            } else {
+        //                progressBar.style.width = '100%';
+        //            }
+        //        }
+        //        rafId = requestAnimationFrame(step);
+        //    }
+
+        //    animateProgressBar(interval);
+
+        //    carousel.addEventListener('slide.bs.carousel', function () {
+        //        progressBar.style.transition = 'none';
+        //        progressBar.style.width = '0%';
+        //        cancelAnimationFrame(rafId);
+        //    });
+
+        //    carousel.addEventListener('slid.bs.carousel', function () {
+        //        animateProgressBar(interval);
+        //    });
+        //});
+    </script>*@

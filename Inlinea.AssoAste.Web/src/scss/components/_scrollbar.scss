@@ -1,0 +1,19 @@
+::-webkit-scrollbar {
+    width: 0.5rem;
+    display: none;
+}
+body {
+    scrollbar-width: thin;
+    scrollbar-color: var(--bs-gray-400) var(--bs-gray-100);
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+    overflow-y: scroll;
+}
+::-webkit-scrollbar-track {
+    background: var(--bs-gray-100);
+}
+::-webkit-scrollbar-thumb {
+    background-color: var(--bs-gray-400);
+    border-radius: 6px;
+    border: 3px solid var(--bs-gray-100);
+}

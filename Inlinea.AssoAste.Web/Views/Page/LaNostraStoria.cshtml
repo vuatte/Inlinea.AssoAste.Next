@@ -1,0 +1,36 @@
+﻿@using Inlinea.AssoAste.Code
+@using Inlinea.AssoAste.Models
+
+@section metatags{
+    <title>@ViewBag.SeoTitle</title>
+    <meta name="description" content="@ViewBag.SeoDescription">
+    <meta name="keywords" content="@ViewBag.SeoKeyWords">
+}
+
+@{
+    Layout = "~/Views/Shared/_LayoutNojQuery.cshtml";
+}
+
+
+@{
+    ViewBag.heroPage = "true"; //attiva la hero delle pagine interne
+    ViewBag.HeroImage = "/chisiamo/lanostrastoria/lanostrastoria"; //specifica quale immagine utilizzare per la hero
+    ViewBag.Title = "La nostra storia"; //Specifica il titolo h1 della hero
+
+
+    List<BreadcrumbItem> breadCrumb = new List<BreadcrumbItem>();
+    breadCrumb.Add(new BreadcrumbItem("Home", "/"));
+    breadCrumb.Add(new BreadcrumbItem("La nostra storia", ""));
+
+    ViewBag.Breadcrumb = breadCrumb;
+
+}
+
+@Html.Partial("LaNostraStoria/_section-01")
+@Html.Partial("LaNostraStoria/_section-02")
+@Html.Partial("LaNostraStoria/_section-03")
+@Html.Partial("LaNostraStoria/_section-04")
+
+@section scripts    {
+
+}

@@ -1,0 +1,126 @@
+﻿@using Inlinea.AssoAste.Code
+
+@{
+    var formats = new[] { "avif", "webp", "jpg" };
+    var sizes = new[]
+    {
+        new { Name = "w320", Media = "(min-width: 250px) and (max-width: 1399.98px)" },
+        new { Name = "w576", Media = "(min-width: 1400px) and (max-width: 9000px)" }
+    };
+}
+
+<section>
+    <div class="py-10">
+        <div class="container">
+            <div class="text-center">
+                <h2 class="fw-bold h3">Per professionisti e acquirenti</h2>
+                <p>La nostra consulenza si adatta ai diversi contesti operativi:</p>
+            </div>
+            <div id="swiperCompetenze" class="swiper">
+                <div class="swiper-wrapper">
+                    <div class="swiper-slide">
+                        <div class="position-relative overlay-bg overlay-bg-primary-50">
+                            <div class="ratio ratio-1x1">
+                                <picture>
+                                    @foreach (var format in formats)
+                                    {
+                                        foreach (var size in sizes)
+                                        {
+                                            <source srcset="#" data-srcset="@CacheHelper.CacheFile($"/assets/imagesOk/chisiamo/perchesceglierci/vendite-giudiziarie-e-aste-telematiche-{size.Name}.{format}")"
+                                                    media="@size.Media"
+                                                    type="image/@format">
+                                        }
+                                    }
+                                    <img src="#" data-src="@CacheHelper.CacheFile($"/assets/imagesOk/chisiamo/perchesceglierci/vendite-giudiziarie-e-aste-telematiche-w250.jpg")"
+                                         width="1920"
+                                         height="1080"
+                                         class="lazy w-100 h-100 object-fit-cover rounded"
+                                         alt="Vendite - Asso Aste">
+                                </picture>
+                            </div>
+                            <div class="position-absolute top-50 start-50 translate-middle z-1 w-100 p-3">
+                                <h3 class="h5 mb-0 text-white text-center">Vendite giudiziarie e aste telematiche</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="swiper-slide">
+                        <div class="position-relative overlay-bg overlay-bg-primary-50">
+                            <div class="ratio ratio-1x1">
+                                <picture>
+                                    @foreach (var format in formats)
+                                    {
+                                        foreach (var size in sizes)
+                                        {
+                                            <source srcset="#" data-srcset="@CacheHelper.CacheFile($"/assets/imagesOk/chisiamo/perchesceglierci/procedure-concorsuali-e-liquidazioni-{size.Name}.{format}")"
+                                                    media="@size.Media"
+                                                    type="image/@format">
+                                        }
+                                    }
+                                    <img src="#" data-src="@CacheHelper.CacheFile($"/assets/imagesOk/chisiamo/perchesceglierci/procedure-concorsuali-e-liquidazioni-w250.png")"
+                                         width="1920"
+                                         height="1080"
+                                         class="lazy w-100 h-100 object-fit-cover"
+                                         alt="Dismissioni - Asso Aste">
+                                </picture>
+                            </div>
+                            <div class="position-absolute top-50 start-50 translate-middle z-1 w-100 p-3">
+                                <h3 class="h5 mb-0 text-white text-center">Procedure concorsuali e liquidazioni</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="swiper-slide">
+                        <div class="position-relative overlay-bg overlay-bg-primary-50">
+                            <div class="ratio ratio-1x1">
+                                <picture>
+                                    @foreach (var format in formats)
+                                    {
+                                        foreach (var size in sizes)
+                                        {
+                                            <source srcset="#" data-srcset="@CacheHelper.CacheFile($"/assets/imagesOk/chisiamo/perchesceglierci/operazioni-immobiliari-complesse-{size.Name}.{format}")"
+                                                    media="@size.Media"
+                                                    type="image/@format">
+                                        }
+                                    }
+                                    <img src="#" data-src="@CacheHelper.CacheFile($"/assets/imagesOk/chisiamo/perchesceglierci/operazioni-immobiliari-complesse-w250.png")"
+                                         width="1920"
+                                         height="1080"
+                                         class="lazy w-100 h-100 object-fit-cover"
+                                         alt="Compravendite - Asso Aste">
+                                </picture>
+                            </div>
+                            <div class="position-absolute top-50 start-50 translate-middle z-1 w-100 p-3">
+                                <h3 class="h5 mb-0 text-white text-center">Operazioni immobiliari complesse</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="swiper-slide">
+                        <div class="position-relative overlay-bg overlay-bg-primary-50">
+                            <div class="ratio ratio-1x1">
+                                <picture>
+                                    @foreach (var format in formats)
+                                    {
+                                        foreach (var size in sizes)
+                                        {
+                                            <source srcset="#" data-srcset="@CacheHelper.CacheFile($"/assets/imagesOk/chisiamo/perchesceglierci/acquisti-per-uso-personale-o-investimento-{size.Name}.{format}")"
+                                                    media="@size.Media"
+                                                    type="image/@format">
+                                        }
+                                    }
+                                    <img src="#" data-src="@CacheHelper.CacheFile($"/assets/imagesOk/chisiamo/perchesceglierci/acquisti-per-uso-personale-o-investimento-w250.png")"
+                                         width="1920"
+                                         height="1080"
+                                         class="lazy w-100 h-100 object-fit-cover"
+                                         alt="Competenze - Asso Aste">
+                                </picture>
+                            </div>
+                            <div class="position-absolute top-50 start-50 translate-middle z-1 w-100 p-3">
+                                <h3 class="h5 mb-0 text-white text-center">Acquisti per uso personale o investimento</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</section>

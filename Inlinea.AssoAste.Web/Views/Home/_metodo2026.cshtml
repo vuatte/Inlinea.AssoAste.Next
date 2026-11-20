@@ -1,0 +1,48 @@
+﻿@using Inlinea.AssoAste.Code
+
+@{
+    var formats = new[] { "avif", "webp", "jpg" };
+    var sizes = new[]
+    {
+        new { Name = "w320", Media = "(min-width: 250px) and (max-width: 319.98px)" },
+        new { Name = "w576", Media = "(min-width: 320px) and (max-width: 575.98px)" },
+        new { Name = "w576", Media = "(min-width: 576px) and (max-width: 767.98px)" },
+        new { Name = "w576", Media = "(min-width: 768px) and (max-width: 991.98px)" },
+        new { Name = "w576", Media = "(min-width: 992px) and (max-width: 1399.98px)" },
+        new { Name = "w768", Media = "(min-width: 1400px) and (max-width: 9000px)" }
+    };
+}
+
+<section class="pb-8">
+    <div class="container">
+        <div class="bg-primary rounded">
+            <div class="row g-0 align-items-center">
+                <div class="col-lg-6">
+                    <div>
+                        <picture>
+                            @foreach (var format in formats)
+                            {
+                                foreach (var size in sizes)
+                                {
+                                    <source srcset="#" data-srcset="@CacheHelper.CacheFile($"/assets/imagesOk/home/metodo-sicurezza-risultati-02-{size.Name}.{format}")"
+                                            media="@size.Media"
+                                            type="image/@format">
+                                }
+                            }
+                            <img src="#" data-src="@CacheHelper.CacheFile("/assets/imagesOk/home/metodo-sicurezza-risultati-02-w250.jpg")" width="1920" height="1080" class="lazy w-100 h-100 object-fit-cover rounded-start" alt="Perché affidarti a noi di Asso Aste">
+                        </picture>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="p-4 p-lg-5 text-light">
+                        <h2 class="h3 fw-bold mb-4">
+                            Metodo, sicurezza e risultati concreti:
+                            con Asso Aste ogni operazione diventa un'opportunità di valore
+                        </h2>
+                        <a href="/contatti" class="btn btn-light text-uppercase">Contattaci</a>
+                    </div>
+                </div>
+            </div>            
+        </div>
+    </div>
+</section>

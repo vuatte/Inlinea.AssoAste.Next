@@ -1,0 +1,18 @@
+.progress, .progress-stacked {
+    --bs-progress-height: 0.1rem;
+    //--bs-progress-font-size: 0.75rem;
+    --bs-progress-bg: rgba(255,255,255,0.5);
+    /*--bs-progress-border-radius: var(--bs-border-radius);
+    --bs-progress-box-shadow: var(--bs-box-shadow-inset);
+    --bs-progress-bar-color: #fff;*/
+    --bs-progress-bar-bg: #fff;
+    //--bs-progress-bar-transition: width 0.6s ease;
+    /*display: flex;
+    height: var(--bs-progress-height);
+    overflow: hidden;
+    font-size: var(--bs-progress-font-size);
+    background-color: var(--bs-progress-bg);
+    border-radius: var(--bs-progress-border-radius);*/
+    max-width: 360px;
+}
+

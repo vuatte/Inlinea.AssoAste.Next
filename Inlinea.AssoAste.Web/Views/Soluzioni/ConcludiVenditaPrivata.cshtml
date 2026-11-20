@@ -1,0 +1,575 @@
+﻿@model Inlinea.AssoAste.Models.TicketModel
+@using Inlinea.AssoAste.Models;
+@using Inlinea.AssoAste.Code
+@using System.Text.Encodings.Web;
+@using System.Text.Json;
+
+@section metatags{
+    <title>@ViewBag.SeoTitle</title>
+    <meta name="description" content="@ViewBag.SeoDescription">
+    <meta name="keywords" content="@ViewBag.SeoKeyWords">
+}
+
+@{
+    ViewBag.heroPage = "true";
+    ViewBag.Title = "Concludi la tua vendita privata";
+
+    List<BreadcrumbItem> breadCrumb = new List<BreadcrumbItem>();
+    breadCrumb.Add(new BreadcrumbItem("Home", "/"));
+    breadCrumb.Add(new BreadcrumbItem("Concludi la tua vendita privata", ""));
+    ViewBag.HeroImage = "/soluzionivendi/concludivendita/hero-concludi-vendita-privata";
+
+    ViewBag.Breadcrumb = breadCrumb;
+
+    var acquistaButtonModel = new Inlinea.AssoAste.Models.AcquistaButtonModel
+    {
+        ActionName = "CreateTicket",
+        ControllerName = "AcquistoProdotti",
+        Products = new List<Product> { },
+
+    };
+}
+
+<div class="container py-8">
+    <div class="row g-5">
+        <div class="col-12 col-lg-8">
+            <div class="mb-5">
+                <h2 class="fw-bold mb-4">
+                    Assistenza nella trattativa tra privati, fino alla firma definitiva
+                </h2>
+                <p class="mb-0">
+                    Hai già trovato l’acquirente ideale per il tuo immobile o la tua azienda? Hai condotto la trattativa privatamente e ora vuoi assicurarti che la vendita si concluda senza intoppi? Il pacchetto “Concludi la tua vendita privata” di Asso Aste è la soluzione pensata proprio per te. Ti offriamo l’assistenza legale e fiscale necessaria per formalizzare l’accordo in modo impeccabile, proteggendoti da ogni potenziale imprevisto.
+                </p>
+            </div>
+        </div>
+        <div class="col-12 col-lg-4">
+            <div>
+                @Html.Partial("cards/_panelSoluzione-statico")
+            </div>
+            <div id="panelSoluzione" class="sticky-top sticky-top-compensate-sidebar card-panelSoluzione">
+                @Html.Partial("cards/_panelSoluzione", acquistaButtonModel)
+            </div>
+        </div>
+    </div>
+</div>
+
+<section id="package">
+    <div>
+        <div class="bannerPlusBase position-relative" style="background-image:url('@CacheHelper.CacheFile("/assets/images/soluzionivendi/bg-pacchetto-vendi.jpg")');">
+            <div class="container position-relative z-1">
+                <div class="py-5">
+                    <div class="text-center mb-5">
+                        <h2 class="text-white fw-bold">Cosa include il pacchetto “Concludi la tua vendita privata”</h2>
+                        <p class="text-white">
+                            Il nostro team di legali e commercialisti è al tuo fianco per curare ogni dettaglio, dalla bozza del preliminare all’atto finale:
+                            @*<br> <strong>Dai un’occhiata alle opzioni disponibili e scegli almeno un servizio per iniziare:</strong>*@
+
+                        </p>
+                    </div>
+
+                    <div class="p-5 bg-white shadow">
+                        <div class="d-flex flex-column gap-4 flex-nowrap">
+                            <div class="d-flex flex-nowrap align-items-start gap-3">
+                                <div>
+                                    <span class="material-symbols-outlined md-50 text-primary">
+                                        search_insights
+                                    </span>
+                                </div>
+                                <div class="border-bottom">
+                                    <h3 class="fw-bold text-primary">
+                                        Redazione e/o verifica dei contratti di vendita
+                                    </h3>
+                                    <p>
+                                        I nostri avvocati specializzati si occuperanno di redigere ex novo il contratto preliminare o di verificare il contratto di vendita definitivo. L’obiettivo è garantire che il contratto sia completo e che tuteli al meglio i tuoi interessi, prevedendo ogni aspetto rilevante della transazione.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-nowrap align-items-start gap-3">
+                                <div>
+                                    <span class="material-symbols-outlined md-50 text-primary">
+                                        percent_discount
+                                    </span>
+                                </div>
+                                <div class="border-bottom">
+                                    <h3 class="fw-bold text-primary">
+                                        Assistenza nella definizione delle condizioni di vendita
+                                    </h3>
+                                    <p>
+                                        Ti supporteremo nella negoziazione e definizione di tutte le condizioni economiche e contrattuali, guidandoti su clausole e aspetti patrimoniali. Il nostro team di legali e commercialisti ti affiancherà fino alla firma dell’atto notarile o del contratto di cessione, fornendo consulenza mirata e chiarendo in tempo reale eventuali dubbi per garantire una conclusione della vendita sicura e conforme alla legge.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-nowrap align-items-start gap-3">
+                                <div>
+                                    <span class="material-symbols-outlined md-50 text-primary">
+                                        calculate
+                                    </span>
+                                </div>
+                                <div class="border-bottom">
+                                    <h3 class="fw-bold text-primary">
+                                        Redazione clausole di garanzia e responsabilità post-vendita
+                                    </h3>
+                                    <p>
+                                        Ci occuperemo della redazione di clausole specifiche relative a garanzie, responsabilità e obblighi post-vendita. Questo è fondamentale per definire chiaramente i limiti delle responsabilità di entrambe le parti, proteggendoti da eventuali contestazioni o reclami futuri sull’immobile o sull’azienda ceduta.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-nowrap align-items-start gap-3">
+                                <div>
+                                    <span class="material-symbols-outlined md-50 text-primary">
+                                        volunteer_activism
+                                    </span>
+                                </div>
+                                <div>
+                                    <h3 class="fw-bold text-primary">
+                                        Consulenza fino alla formalizzazione dell’atto
+                                    </h3>
+                                    <p>
+                                        Ti accompagneremo in ogni fase fino alla firma definitiva dell’atto notarile o del contratto di cessione. I nostri esperti legali e i nostri commercialisti forniranno tutta la consulenza necessaria per la corretta formalizzazione, risolvendo in tempo reale qualsiasi dubbio o questione sorga, garantendoti una chiusura serena e conforme a legge.
+                                    </p>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="d-flex gap-3 align-items-end justify-content-end">
+                                    <div>Costo del servizio: <span class="fw-bold text-primary">a preventivo</span> </div>
+                                    <a href="#" class="btn btn-outline-primary">Richiedi servizio</a>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <!--<div class="row row row-cols-1 row-cols-lg-2 g-3 justify-content-center">
+                    <div class="col">
+                        <div role="button" class="checkPlus checkPlus_vendi bg-white border border-4 border-secondary-subtle h-100"
+                             data-action="add"
+                             data-product='{"Id":"cc18c0c4-f741-f011-877a-7c1e5277c7eb","Name":"Redazione e/o verifica dei contratti di vendita","Price":150}'>
+                            <div class="d-flex flex-column justify-content-between h-100">
+                                <div>
+                                    <div class="d-flex justify-content-end ps-4">
+                                        <div class="checkPlus_Txt pb-4 fw-bold d-flex align-items-center">
+                                            Aggiungi servizio
+                                            <span class="material-symbols-outlined md-24">
+                                                arrow_right
+                                            </span>
+                                        </div>
+                                        <div class="checkPlus_icon checkSol position-relative">
+                                            <span class="material-symbols-outlined md-36 position-absolute">
+                                                add
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="px-4">
+                                        <h3 class="fw-bold text-primary mb-3 h4">Redazione e/o verifica dei contratti di vendita</h3>
+                                        <p>
+                                            I nostri avvocati specializzati si occuperanno di redigere ex novo il contratto preliminare o di verificare il contratto di vendita definitivo. L’obiettivo è garantire che il contratto sia completo e che tuteli al meglio i tuoi interessi, prevedendo ogni aspetto rilevante della transazione.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="px-4 d-flex flex-wrap justify-content-between align-items-baseline mt-5 mb-4 lh-sm">
+                                    <div>Costo del servizio:</div>
+                                    <div>
+                                        <span class="fs-2 text-primary fw-bold">150,00 €</span>
+                                        <span>(+ IVA)</span>
+                                    </div>
+                                </div>
+
+                            </div>
+
+
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div role="button" class="checkPlus checkPlus_vendi bg-white border border-4 border-secondary-subtle h-100"
+                             data-action="add"
+                             data-product='{"Id":"d5c86de4-f741-f011-877a-7c1e5277c7eb","Name":"Assistenza nella definizione delle condizioni di vendita","Price":150}'>
+                            <div class="d-flex flex-column justify-content-between h-100">
+                                <div>
+                                    <div class="d-flex justify-content-end ps-4">
+                                        <div class="checkPlus_Txt pb-4 fw-bold d-flex align-items-center">
+                                            Aggiungi il servizio
+                                            <span class="material-symbols-outlined md-24">
+                                                arrow_right
+                                            </span>
+                                        </div>
+                                        <div class="checkPlus_icon checkSol position-relative">
+                                            <span class="material-symbols-outlined md-36 position-absolute">
+                                                add
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="px-4">
+                                        <h3 class="fw-bold text-primary mb-3 h4">Assistenza nella definizione e formalizzazione della vendita</h3>
+                                        <p>
+                                            Ti supporteremo nella negoziazione e definizione di tutte le condizioni economiche e contrattuali, guidandoti su clausole e aspetti patrimoniali. Il nostro team di legali e commercialisti ti affiancherà fino alla firma dell’atto notarile o del contratto di cessione, fornendo consulenza mirata e risolvendo in tempo reale eventuali dubbi per garantire una chiusura sicura e conforme alla legge.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="px-4 d-flex flex-wrap justify-content-between align-items-baseline mt-5 mb-4 lh-sm">
+                                    <div>Costo del servizio:</div>
+                                    <div>
+                                        <span class="fs-2 text-primary fw-bold">150,00 €</span>
+                                        <span>(+ IVA)</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>-->
+                    @*<div class="col">
+                            <div role="button" class="checkPlus checkPlus_vendi bg-white border border-4 border-secondary-subtle h-100"
+                                 data-action="add"
+                                 data-product='{"Id":"53541ff7-f741-f011-877a-7c1e5277c7eb","Name":"Redazione clausole di garanzia, responsabilità post-vendita","Price":150}'>
+                                <div class="d-flex flex-column justify-content-between h-100">
+                                    <div>
+                                        <div class="d-flex justify-content-end ps-4">
+                                            <div class="checkPlus_Txt pb-4 fw-bold d-flex align-items-center">
+                                                Aggiungi il servizio
+                                                <span class="material-symbols-outlined md-24">
+                                                    arrow_right
+                                                </span>
+                                            </div>
+                                            <div class="checkPlus_icon checkSol position-relative">
+                                                <span class="material-symbols-outlined md-36 position-absolute">
+                                                    add
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="px-4">
+                                            <h3 class="fw-bold text-primary mb-3 h4">Redazione clausole di garanzia e responsabilità post-vendita</h3>
+                                            <p>
+                                                Ci occuperemo della redazione di clausole specifiche relative a garanzie, responsabilità e obblighi post-vendita. Questo è fondamentale per definire chiaramente i limiti delle responsabilità di entrambe le parti, proteggendoti da eventuali contestazioni o reclami futuri sull’immobile o sull’azienda ceduta.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="px-4 d-flex flex-wrap justify-content-between align-items-baseline mt-5 mb-4 lh-sm">
+                                        <div>Costo del servizio:</div>
+                                        <div>
+                                            <span class="fs-2 text-primary fw-bold">150,00 €</span>
+                                            <span>(+ IVA)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>*@
+                    @*<div class="col">
+                            @{
+                                var productWithApostrophe = new Product
+                                {
+                                    Id = Guid.Parse("321eb816-f841-f011-877a-7c1e5277c7eb"),
+                                    Name = "Consulenza fino alla formalizzazione dell’atto",
+                                    Price = 150
+                                };
+
+                                var jsonStringForApostropheProduct = JsonSerializer.Serialize(productWithApostrophe);
+                                var encodedJsonStringForApostropheProduct = HtmlEncoder.Default.Encode(jsonStringForApostropheProduct);
+
+
+                            }
+                            <div role="button" class="checkPlus checkPlus_vendi bg-white border border-4 border-secondary-subtle h-100"
+                                 data-action="add"
+                                 data-product='@Html.Raw(encodedJsonStringForApostropheProduct)'>
+                                <div class="d-flex flex-column justify-content-between h-100">
+                                    <div>
+                                        <div class="d-flex justify-content-end ps-4">
+                                            <div class="checkPlus_Txt pb-4 fw-bold d-flex align-items-center">
+                                                Aggiungi il servizio
+                                                <span class="material-symbols-outlined md-24">
+                                                    arrow_right
+                                                </span>
+                                            </div>
+                                            <div class="checkPlus_icon checkSol position-relative">
+                                                <span class="material-symbols-outlined md-36 position-absolute">
+                                                    add
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="px-4">
+                                            <h3 class="fw-bold text-primary mb-3 h4">Consulenza fino alla formalizzazione dell’atto</h3>
+                                            <p>
+                                                Ti accompagneremo in ogni fase fino alla firma definitiva dell’atto notarile o del contratto di cessione. I nostri esperti legali e i nostri commercialisti forniranno tutta la consulenza necessaria per la corretta formalizzazione, risolvendo in tempo reale qualsiasi dubbio o questione sorga, garantendoti una chiusura serena e conforme a legge.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="px-4 d-flex flex-wrap justify-content-between align-items-baseline mt-5 mb-4 lh-sm">
+                                        <div>Costo del servizio:</div>
+                                        <div>
+                                            <span class="fs-2 text-primary fw-bold">150,00 €</span>
+                                            <span>(+ IVA)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>*@
+                    <!--</div>-->
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="container py-8">
+        <div class="row g-3">
+            <div class="col-12 text-center">
+                <div class="mb-5">
+                    <h2 class="fw-bold">
+                        Perché è fondamentale un supporto professionale anche in una trattativa privata?
+                    </h2>
+                    <p>
+                        Anche una vendita privata, se gestita con la dovuta attenzione, può diventare un processo semplice e vantaggioso. Ti garantiamo:
+                    </p>
+                </div>
+                <div class="mb-5">
+                    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+                        <div class="col">
+                            <div class="card border-primary rounded-0 h-100">
+                                <div class="card-body p-4">
+                                    <span class="material-symbols-outlined md-50 text-primary my-4">
+                                        find_in_page
+                                    </span>
+                                    <h3 class="card-title h6 text-uppercase"><strong>Chiarezza contrattuale</strong></h3>
+                                    <p class="card-text pb-4">
+                                        documenti ben formulati per evitare ambiguità e future controversie interpretative
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="card border-primary rounded-0 h-100">
+                                <div class="card-body p-4">
+                                    <span class="material-symbols-outlined md-50 text-primary my-4">
+                                        money_bag
+                                    </span>
+                                    <h3 class="card-title h6 text-uppercase"><strong>Ottimizzazione economica e legale</strong></h3>
+                                    <p class="card-text pb-4">
+                                        per massimizzare il guadagno e prevenire imprevisti
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="card border-primary rounded-0 h-100">
+                                <div class="card-body p-4">
+                                    <span class="material-symbols-outlined md-50 text-primary my-4">
+                                        shield_person
+                                    </span>
+                                    <h3 class="card-title h6 text-uppercase"><strong>Sicurezza post-vendita</strong></h3>
+                                    <p class="card-text pb-4">
+                                        grazie a indicazioni chiare su obblighi e garanzie, per tutelarti anche dopo la firma
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="card border-primary rounded-0 h-100">
+                                <div class="card-body p-4">
+                                    <span class="material-symbols-outlined md-50 text-primary my-4">
+                                        rocket_launch
+                                    </span>
+                                    <h3 class="card-title h6 text-uppercase"><strong>Efficienza e rapidità</strong></h3>
+                                    <p class="card-text pb-4">
+                                        grazie a una gestione snella della burocrazia e una chiusura dell’accordo senza intoppi
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="contattaci">
+    <div class="wideColAsymmetric bg-primary d-flex flex-column flex-md-row">
+        <div class="wideColAsymmetric-right">
+            <img src="#" data-src="@CacheHelper.CacheFile("/assets/images/soluzionivendi/concludivendita/asso-aste-concludi-vendita-privata.jpg")" width="1920" height="1248" class="lazy w-100 h-100 object-fit-cover" alt="Asso Aste - Aste tra privati">
+        </div>
+        <div class="wideColAsymmetric-left d-flex justify-content-start">
+            <div class="wideColAsymmetric-left-inner p-5 d-flex justify-content-center h-100 flex-column">
+                <h2 class="h3 fw-bold text-white mb-4">Chi dovrebbe scegliere queste soluzioni?</h2>
+                <p class="text-white">
+                    Il pacchetto <strong>“Concludi la tua vendita privata” è pensato per venditori privati o aziende che hanno già condotto direttamente una trattativa con un acquirente</strong> e desiderano concludere la vendita con la massima sicurezza, garanzie legali e fiscali, prevenendo rischi futuri.
+                </p>
+                <p class="text-white fw-bold">
+                    Con Asso Aste, la tua vendita privata non ha punti interrogativi. Solo certezze, solo valore.
+                </p>
+                <p class="text-white">
+                    <em>
+                        (Tutti i servizi inclusi in questo pacchetto sono acquistabili anche singolarmente, per offrirti la massima flessibilità in base alle tue esigenze)
+                    </em>
+                </p>
+                <div class="mt-5">
+                    <a href="/contatti" class="btn btn-outline-light">Contattaci</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!--
+<section id="contattaci">
+    <div class="bg-secondary position-relative">
+        <div class="position-absolute top-50 start-50 translate-middle w-100 h-100">
+            <picture>
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w320.webp")" media="(orientation: landscape ) and (min-width: 250px) and (max-width: 319.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w576.webp")" media="(orientation: landscape ) and (min-width: 320px) and (max-width: 575.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w768.webp")" media="(orientation: landscape ) and (min-width: 576px) and (max-width: 767.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w992.webp")" media="(orientation: landscape ) and (min-width: 768px) and (max-width: 991.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w1200.webp")" media="(orientation: landscape ) and (min-width: 992px) and (max-width: 1199.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w1400.webp")" media="(orientation: landscape ) and (min-width: 1200px) and (max-width: 1399.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wFHD.webp")" media="(orientation: landscape ) and (min-width: 1400px) and (max-width: 1919.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wQHD.webp")" media="(orientation: landscape ) and (min-width: 1920px) and (max-width: 2559.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wUHD.webp")" media="(orientation: landscape ) and (min-width: 2560px) and (max-width: 9000px)" type="image/webp">
+
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h560.webp")" media="(orientation: portrait ) and (min-height: 200px) and (max-height: 559.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h844.webp")" media="(orientation: portrait ) and (min-height: 560px) and (max-height: 843.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h1024.webp")" media="(orientation: portrait ) and (min-height: 844px) and (max-height: 1023.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h1366.webp")" media="(orientation: portrait ) and (min-height: 1024px) and (max-height: 2160px)" type="image/webp">
+
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w320.jpg")" media="(orientation: landscape ) and (min-width: 250px) and (max-width: 319.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w576.jpg")" media="(orientation: landscape ) and (min-width: 320px) and (max-width: 575.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w768.jpg")" media="(orientation: landscape ) and (min-width: 576px) and (max-width: 767.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w992.jpg")" media="(orientation: landscape ) and (min-width: 768px) and (max-width: 991.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w1200.jpg")" media="(orientation: landscape ) and (min-width: 992px) and (max-width: 1199.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w1400.jpg")" media="(orientation: landscape ) and (min-width: 1200px) and (max-width: 1399.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wFHD.jpg")" media="(orientation: landscape ) and (min-width: 1400px) and (max-width: 1919.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wQHD.jpg")" media="(orientation: landscape ) and (min-width: 1920px) and (max-width: 2559.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wUHD.jpg")" media="(orientation: landscape ) and (min-width: 2560px) and (max-width: 9000px)" type="image/jpeg">
+
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h560.jpg")" media="(orientation: portrait ) and (min-height: 200px) and (max-height: 559.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h844.jpg")" media="(orientation: portrait ) and (min-height: 560px) and (max-height: 843.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h1024.jpg")" media="(orientation: portrait ) and (min-height: 844px) and (max-height: 1023.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h1366.jpg")" media="(orientation: portrait ) and (min-height: 1024px) and (max-height: 2160px)" type="image/jpeg">
+
+                <img src="@CacheHelper.CacheFile("/assets/images/common/Form-w250.jpg")" width="1920" height="1080" loading="eager" fetchpriority="high" class="w-100 object-fit-cover h-100" alt="Immobili e beni selezionati: trova opportunità per il tuo business - Aste tra privati">
+            </picture>
+        </div>
+        <div class="z-1 position-relative">
+            <div class="container-xxl">
+                <div class="row justify-content-start">
+                    <div class="col-12 col-md-8 col-xl-6 py-5">
+                        <div class="bg-white p-5">
+                            <h2>
+                                <span class="h6 text-primary text-uppercase d-block">
+                                    Vuoi acquistare in asta senza rischi?
+                                </span>
+                                <span class="h3 d-block">
+                                    Contattaci
+                                </span>
+                                <span class="h6 d-block">
+                                    Contattaci per una consulenza personalizzata e scopri la soluzione più adatta alle tue esigenze!
+                                </span>
+                            </h2>
+                            @Html.Partial("forms/_form-acquisto", Model)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+-->
+
+@section scripts    {
+    @*<script src="@CacheHelper.CacheFile("/assets/js/auth/swiper-pianificaAcquisto.js")"></script>*@
+    @*<script src="@CacheHelper.CacheFile("/assets/js/auth/checkSys.js")"></script>*@
+
+    <script>
+        $(document).ready(function () {
+            $(".checkPlus").click(function (e) {
+                e.preventDefault();
+
+                var productData = $(this).data("product");
+
+
+                var button = $(this);
+                var action = button.data("action");
+
+                console.log("URL chiamato:", action === "add"
+                    ? '@Url.Action("AddProduct", "Soluzioni")'
+                    : '@Url.Action("RemoveProduct", "Soluzioni")');
+                console.log("Dati del prodotto inviati:", productData);
+
+                $.ajax({
+                    url: action === "add"
+                        ? '@Url.Action("AddProduct", "Soluzioni")'
+                        : '@Url.Action("RemoveProduct", "Soluzioni")',
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "html",
+
+                    data: JSON.stringify(productData),
+                    success: function (result) {
+                        $("#panelSoluzione").html(result);
+
+                        if (action === "add") {
+                            button.data("action", "remove");
+                            button.find(".checkPlus_Txt").html('Rimuovi servizio <span class="material-symbols-outlined md-24">arrow_left</span>');
+                            //button.find(".checkPlus_icon .material-symbols-outlined").text("check_circle");
+                            button.addClass("is-selected");
+                        } else {
+                            button.data("action", "add");
+                            button.find(".checkPlus_Txt").html('Aggiungi servizio <span class="material-symbols-outlined md-24">arrow_right</span>');
+                            button.find(".checkPlus_icon .material-symbols-outlined").text("add");
+                            button.removeClass("is-selected");
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("Errore durante l'operazione AJAX:", error);
+                        console.error("Status:", status);
+                        console.error("Risposta del server:", xhr.responseText);
+                        alert("Si è verificato un errore durante l'operazione. Controlla la console per i dettagli.");
+                    }
+                });
+            });
+        $("#panelSoluzione").on("click", ".delete-product-btn", function (e) {
+                e.preventDefault();
+
+                var productData = $(this).data("product");
+                var productId = productData ? productData.Id : null;
+
+                if (!productId) {
+                    console.error("ID del prodotto non trovato o non valido.");
+                    alert("Impossibile rimuovere il servizio. ID prodotto mancante.");
+                    return;
+                }
+
+
+                console.log("Chiamata a RemoveProduct per ID:", productId);
+
+                $.ajax({
+                    url: '@Url.Action("RemoveProduct", "Soluzioni")',
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "html",
+                    data: JSON.stringify({ Id: productId }),
+                    success: function (result) {
+                        $("#panelSoluzione").html(result);
+
+
+                        $(".checkPlus[data-product*='" + productId + "']").each(function() {
+                             $(this).data("action", "add");
+                             $(this).find(".checkPlus_Txt").html('Aggiungi servizio <span class="material-symbols-outlined md-24">arrow_right</span>');
+                            $(this).find(".checkPlus_icon .material-symbols-outlined").text("add");
+                             $(this).removeClass("is-selected");
+                             $(this).removeClass("border-lime");
+                            $(this).removeClass("bg-lime");
+                            $(this).addClass("border-secondary-subtle");
+                             $(this).addClass("bg-white");
+                             $(this).find(".checkPlus_icon").removeClass("active");
+                        });
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("Errore durante la rimozione del servizio (bottone elimina):", error);
+                        console.error("Stato:", status);
+                        console.error("Risposta del server:", xhr.responseText);
+                        alert("Si è verificato un errore durante la rimozione. Controlla la console per i dettagli.");
+                    }
+                });
+            });
+        });
+    </script>
+
+}

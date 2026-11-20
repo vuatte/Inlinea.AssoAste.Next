@@ -1,0 +1,48 @@
+﻿@using Inlinea.AssoAste.Code
+ 
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    @Html.Partial("head/_gtm")
+    @RenderSection("metatags", false)
+    <link rel="canonical" href="@(ViewBag.CanonicalUrl ?? "https://www.assoaste.it" + Context.Request.Path)" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    @* Carica il file css in dev. Quando siamo pronti usare la partial style e commentare dev *@
+    @Html.Partial("head/_style")
+    @* (legacy: CSS di sviluppo /assets/dev/css/main-style.css) *@
+
+    @Html.Partial("head/_fonts")
+    @Html.Partial("head/_favicon")
+
+    @RenderSection("Styles", required: false)
+</head>
+<body>
+    @Html.Partial("head/_gtmNoscript")
+
+    <header>
+        @Html.Partial("header/_navBarMain")
+        @Html.Partial("header/_hero")
+    </header>
+    <main class="
+          @((ViewBag.Page == "Risultati" ) ? "resultsPage" : "")
+          @(ViewBag.genericPage == "true" ? "genericPage" : "")
+          @(ViewBag.Page == "Ricerca" ? "searchPage" : "")">
+        @RenderBody()
+    </main>
+
+    @Html.Partial("footer/_footer")
+
+    @* Script in sviluppo. Quando è il momento commentarlo e scommentare dist *@
+    @* (legacy: JS di sviluppo /assets/dev/js/main.js) *@
+    <script src="@CacheHelper.CacheFile("/assets/dist/js/main.min.js")"></script>
+
+    @*TODO  : JQUERY DA ELIMINARE COMPLETAMENTE O AL MASSIMO DA INCLUDERE SOLO NELLE PAGINE INTERESSATE *@
+    <script src="@CacheHelper.CacheFile("/Scripts/jquery-3.7.1.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/jquery.validate.js")"></script>
+    <script src="@Url.Content("~/Scripts/jquery.validate.unobtrusive.js")"></script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

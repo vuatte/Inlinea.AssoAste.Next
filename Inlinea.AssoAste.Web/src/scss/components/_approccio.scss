@@ -1,0 +1,58 @@
+// ============================================
+// Sezione Approccio - Slide interattive
+// ============================================
+
+.approccio-slide {
+    cursor: pointer;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                background-color 0.3s ease;
+    border-radius: 0.5rem;
+
+    &:hover {
+        transform: translateY(-4px);
+        background-color: rgba($primary, 0.03);
+
+        .approccio-icon {
+            transform: scale(1.08);
+        }
+    }
+
+    // Wrapper icona per controllo overflow
+    .approccio-icon-wrapper {
+        overflow: hidden;
+    }
+
+    // Icona con transizione
+    .approccio-icon {
+        display: inline-block;
+        transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    // Titolo con effetto subtle
+    h3 {
+        transition: color 0.3s ease;
+    }
+
+    &:hover h3 {
+        color: $primary;
+    }
+}
+
+// Swiper specifico per approccio
+#swiperPuntiForza {
+    .swiper-slide {
+        height: auto;
+    }
+
+    .swiper-pagination-bullet {
+        transition: background-color 0.3s ease, transform 0.3s ease;
+
+        &:hover {
+            transform: scale(1.2);
+        }
+
+        &-active {
+            background-color: $primary;
+        }
+    }
+}

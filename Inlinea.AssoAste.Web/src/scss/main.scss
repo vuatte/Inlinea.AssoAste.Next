@@ -1,0 +1,112 @@
+﻿// =======================
+// VENDORS
+// =======================
+@import "~swiper/css";
+@import "~swiper/css/pagination";
+@import "~swiper/css/autoplay";
+@import "~swiper/css/navigation";
+@import "~aos/src/sass/animations";
+@import "~aos/src/sass/core";
+@import "~aos/src/sass/easing";
+@import "~@fancyapps/ui/dist/fancybox/fancybox.css"; // solo Fancybox base
+//@import "~@fancyapps/ui/dist/carousel/carousel.css";  // solo se usi Carousel
+//@import "~@fancyapps/ui/dist/panzoom/panzoom.css";    // solo se usi Panzoom
+
+// =======================
+// BOOTSTRAP CORE (da node_modules)
+// =======================
+@import "~bootstrap/scss/functions";
+@import "~bootstrap/scss/variables";
+@import "~bootstrap/scss/variables-dark";
+@import "./bootstrap/variables"; // <-- qui le tue variabili custom
+@import "~bootstrap/scss/maps";
+@import "~bootstrap/scss/mixins";
+@import "~bootstrap/scss/root";
+@import "~bootstrap/scss/reboot";
+@import "~bootstrap/scss/type";
+@import "~bootstrap/scss/images";
+@import "~bootstrap/scss/containers";
+@import "~bootstrap/scss/grid";
+@import "~bootstrap/scss/tables";
+@import "~bootstrap/scss/forms";
+@import "~bootstrap/scss/buttons";
+@import "~bootstrap/scss/transitions";
+@import "~bootstrap/scss/dropdown";
+@import "~bootstrap/scss/button-group";
+@import "~bootstrap/scss/nav";
+@import "~bootstrap/scss/navbar";
+@import "~bootstrap/scss/card";
+@import "~bootstrap/scss/accordion";
+@import "~bootstrap/scss/breadcrumb";
+@import "~bootstrap/scss/pagination";
+@import "~bootstrap/scss/badge";
+@import "~bootstrap/scss/alert";
+@import "~bootstrap/scss/progress";
+@import "~bootstrap/scss/list-group";
+@import "~bootstrap/scss/close";
+@import "~bootstrap/scss/toasts";
+@import "~bootstrap/scss/modal";
+@import "~bootstrap/scss/tooltip";
+@import "~bootstrap/scss/popover";
+@import "~bootstrap/scss/carousel";
+@import "~bootstrap/scss/spinners";
+@import "~bootstrap/scss/offcanvas";
+@import "~bootstrap/scss/placeholders";
+@import "~bootstrap/scss/helpers";
+@import "~bootstrap/scss/utilities";
+@import "~bootstrap/scss/utilities/api";
+
+// =======================
+// BOOTSTRAP CUSTOM
+// =======================
+//@import "./bootstrap/bootstrap-custom";
+
+// =======================
+// CUSTOMIZE
+// =======================
+@import "./customize/variables";
+
+// =======================
+// MIXINS
+// =======================
+@import "./mixins/animations";
+//@import "./mixins/caret";
+//@import "./mixins/backgrounds";
+@import "./mixins/transition";
+@import "./mixins/transform";
+@import "./mixins/truncation";
+
+// =======================
+// LAYOUT
+// =======================
+@import "./layout/index";
+
+// =======================
+// CONTENT
+// =======================
+@import "./content/index";
+
+// =======================
+// FORM
+// =======================
+@import "./form/index";
+
+// =======================
+// COMPONENTS
+// =======================
+@import "./components/index";
+
+// =======================
+// UTILITIES
+// =======================
+@import "./utilities/index";
+
+// =======================
+// HELPERS
+// =======================
+@import "./helpers/index";
+
+// =======================
+// EXTEND
+// =======================
+@import "./extend/icons";

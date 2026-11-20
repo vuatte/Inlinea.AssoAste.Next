@@ -1,0 +1,120 @@
+.resultsPage {
+    padding-top: 68px;
+}
+.filterWrap {
+    height: 80px;
+}
+.resultsWrap {
+    height: 100vh;
+    height: calc(100vh - 180px);
+    height: calc(100svh - 180px);
+    margin-top: 32px;
+    /*    .row {
+        --bs-gutter-x: 3rem;
+    }*/
+}
+
+/*.resultListColumn {
+    height: calc(100vh - 139px);
+    height: calc(var(--vh, 1vh) * 100 - 139px);
+    z-index: 1;
+
+    @include media-breakpoint-up(lg) {
+        height: calc(100vh - 154px);
+        height: calc(var(--vh, 1vh) * 100 - 154px);
+    }
+}*/
+
+.resultMapColumn {
+    position: relative;
+
+    @include media-breakpoint-down(lg) {
+        position: fixed;
+        width: 100%;
+        height: 100%;
+    }
+}
+/*.resultsWrap {
+    transform: translateY(70px);
+    @include transition--fast;
+    height: calc(100vh - 146px);
+    height: calc(100svh - 146px);
+    //height: calc(var(--vh, 1vh) * 100 - 146px);
+    @include media-breakpoint-up(md) {
+        height: calc(100vh - 156px);
+        height: calc(100svh - 156px);
+        //height: calc(100vh - 193px); con top bar
+        //height: calc(var(--vh, 1vh) * 100 - 193px);
+    }
+
+    @include media-breakpoint-up(lg) {
+        height: calc(100vh - 193px);
+        height: calc(100svh - 193px);
+        //height: calc(100vh - 193px); con top bar
+        //height: calc(var(--vh, 1vh) * 100 - 193px);
+    }
+
+    .row {
+        --bs-gutter-x: 3rem;
+    }
+
+    &-nofilter {
+        height: calc(100vh - 76px);
+        height: calc(100svh - 76px);
+
+        @include media-breakpoint-up(md) {
+            height: calc(100vh - 86px);
+            height: calc(100svh - 86px);
+        }
+
+        @include media-breakpoint-up(lg) {
+            height: calc(100vh - 123px);
+            height: calc(100svh - 123px);
+        }
+    }
+
+    &.hideFilter {
+        transform: translateY(0);
+        height: calc(100vh - 76px);
+        height: calc(100svh - 76px);
+
+        @include media-breakpoint-up(md) {
+            height: calc(100vh - 86px);
+            height: calc(100svh - 86px);
+        }
+
+        @include media-breakpoint-up(lg) {
+            height: calc(100vh - 123px);
+            height: calc(100svh - 123px);
+        }
+    }
+}
+
+.resultListColumn {
+    height: calc(100vh - 146px);
+    height: calc(100svh - 146px);
+    background-color: var(--bs-white);
+    //height: calc(var(--vh, 1vh) * 100 - 146px);
+    z-index: 1;
+
+    @include media-breakpoint-up(md) {
+        height: calc(100vh - 193px);
+        height: calc(100svh - 193px);
+        //height: calc(var(--vh, 1vh) * 100 - 193px);
+    }
+
+    @include media-breakpoint-up(lg) {
+        background-color: rgba(var(--bs-white),0);
+    }
+}
+
+.resultMapColumn {
+    position: relative;
+
+    @include media-breakpoint-down(lg) {
+        position: fixed;
+        width: 100%;
+        height: 100%;
+    }
+}
+*/

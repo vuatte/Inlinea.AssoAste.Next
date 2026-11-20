@@ -1,0 +1,78 @@
+﻿<form class="row g-3 needs-validation" novalidate>
+    <div class="col-md-6">
+        <div class="form-floating">
+            <input type="text" class="form-control" id="nome" placeholder="Nome *" required>
+            <label for="nome">Nome *</label>
+            <div class="valid-feedback">
+                Looks good!
+            </div>
+            <div class="invalid-feedback">
+                Looks bad!
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="form-floating">
+            <input type="text" class="form-control" id="cognome" placeholder="Cognome *" required>
+            <label for="cognome">Cognome *</label>
+            <div class="valid-feedback">
+                Looks good!
+            </div>
+            <div class="invalid-feedback">
+                Looks bad!
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="form-floating">
+            <input type="email" class="form-control" id="email" placeholder="Email *" required>
+            <label for="email">Email *</label>
+            <div class="valid-feedback">
+                Looks good!
+            </div>
+            <div class="invalid-feedback">
+                Looks bad!
+            </div>
+        </div>
+    </div>   
+    <div class="col-md-6">
+        <div class="form-floating">
+            <select class="form-select" id="tippologiaUtente" aria-label="Tipologia utente *" required>
+                <option selected>Tipologia utente</option>
+                <option value="1">One</option>
+                <option value="2">Two</option>
+                <option value="3">Three</option>
+            </select>
+            <label for="tippologiaUtente">Tipologia utente *</label>
+            <div class="valid-feedback">
+                Looks good!
+            </div>
+            <div class="invalid-feedback">
+                Looks bad!
+            </div>
+        </div>
+    </div>   
+    <div class="col-12">
+        <div class="form-floating">
+            <textarea class="form-control" placeholder="Messaggio" id="messaggio"></textarea>
+            <label for="messaggio">Messaggio</label>
+            <div class="valid-feedback">
+                Looks good!
+            </div>
+            <div class="invalid-feedback">
+                Looks bad!
+            </div>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="privacy">
+            <label class="form-check-label" for="privacy">
+                Dichiaro di aver preso visione dell'<a href="/privacy-policy" target="_blank" class="text-decoration-underline" rel="canonical">informativa privacy</a> ed esprimo il mio consenso al trattamento dei miei dati personali
+</label>
+        </div>
+    </div>
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Invia</button>
+    </div>
+</form>

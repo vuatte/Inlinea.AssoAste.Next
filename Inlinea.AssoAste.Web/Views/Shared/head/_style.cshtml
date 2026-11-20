@@ -1,0 +1,26 @@
+﻿@using Inlinea.AssoAste.Code
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
+
+@if (ViewBag.Page == "home")
+{
+    //Include il file critical a seconda se mobile o desktop
+    var userAgent = Context.Request.Headers.UserAgent.ToString();
+    var isMobile = userAgent.ToLower().Contains("mobile") || userAgent.ToLower().Contains("android") || userAgent.ToLower().Contains("iphone");
+    var criticalCssPath = isMobile
+        ? "assets/dist/critical-mobile.css"
+        : "assets/dist/critical-desktop.css";
+
+    <style>
+        @Html.Raw(System.IO.File.ReadAllText(System.IO.Path.Combine(Env.WebRootPath, criticalCssPath)))
+    </style>
+
+    @*Include in un secondo tempo il file css completo e minificato*@
+    <link rel="preload" href="@CacheHelper.CacheFile("/assets/dist/css/main-style.min.css")" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript>
+        <link rel="stylesheet" href="@CacheHelper.CacheFile("/assets/dist/css/main-style.min.css")">
+    </noscript>
+}
+else
+{
+    <link rel="stylesheet" href="@CacheHelper.CacheFile("/assets/dist/css/main-style.min.css")" media="all">
+}

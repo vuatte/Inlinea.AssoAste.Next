@@ -1,0 +1,90 @@
+.list {
+    &-check {
+        li {
+            padding-left: 0.75rem;
+
+            &::marker {
+                content: '\e876';
+                font-family: 'Material Symbols Outlined';
+            }
+        }
+    }
+
+    &-vLine {
+        &:before {
+            content: '';
+            height: 100%;
+            width: 1px;
+            background-color: var(--bs-gray-500);
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+
+        li {
+            > span {
+                color: var(--bs-gray-500);
+                @include transition--fast;
+                &:before {
+                    content: '';
+                    height: 100%;
+                    width: 1px;
+                    background-color: var(--bs-body-color);
+                    position: absolute;
+                    left: 0;
+                    top: 0;
+                    transform: scaleY(0);
+                    @include transition--fast;
+                }
+
+                &.active {
+                    color: var(--bs-body-color);
+                    &:before {
+                        transform: scaleY(1)
+                    }
+                }
+            }
+        }
+    }
+    /*    &-puzzle {
+        li {
+            position: relative;
+            padding-left: 0.75rem;
+            &::marker {
+                content: none;
+            }
+            &:before {
+                content: url('data:image/svg+xml,<svg version="1.1" id="Livello_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 210 210" style="enable-background:new 0 0 210 210;" xml:space="preserve"><style type="text/css">.st0{fill:%23006DB1;}</style><path class="st0" d="M177.3,108.8c-10.1-3.9-21.6,1.1-25.5,11.2h-6.9V68.1c0-1-0.8-1.8-1.8-1.8H87.9v-8.9c8-2.7,13.5-10.2,13.5-18.7c0-10.9-8.8-19.7-19.7-19.8h0c-8,0-15.2,4.9-18.2,12.3c-4.1,10.1,0.8,21.6,10.9,25.6v9.3H22c-1,0-1.8,0.8-1.8,1.8V117c0,0.7,0.4,1.3,1,1.6c0.9,0.5,2,0.1,2.5-0.8c1.9-3.5,4.8-6.4,8.3-8.3c9.8-5.2,21.8-1.4,27,8.3c5.2,9.8,1.4,21.8-8.3,27c-9.8,5.2-21.8,1.4-27-8.3c-0.3-0.6-0.9-1-1.6-1c-1,0-1.8,0.8-1.8,1.8v51.8c0,1,0.8,1.8,1.8,1.8h50.2c1,0,1.8-0.8,1.8-1.8V188c0-0.7-0.4-1.3-1-1.6c-4.4-2.1-7.9-5.8-9.8-10.4c-4.2-10.2,0.6-21.9,10.8-26.1c10.2-4.2,21.9,0.6,26.1,10.8c4.2,10.2-0.6,21.9-10.8,26.1c-0.7,0.3-1.1,0.9-1.1,1.7v0.7c0,1,0.8,1.8,1.8,1.8h53.1c1,0,1.8-0.8,1.8-1.8v-55.6h6.6c2.8,7.9,10.3,13.2,18.7,13.3c8.1,0,15.4-5,18.3-12.6C192.5,124.2,187.4,112.7,177.3,108.8z"/></svg>');
+                position: absolute;
+                left: -16px;
+                width: 16px;
+                height: 16px;
+            }
+        }
+    }*/
+    // &-arrow {
+    //     &-east {
+    //         li {
+    //             padding-left: 0.75rem;
+    //             &::marker {
+    //                 content: '\eaaa';
+    //                 font-family: "Material Icons Outlined";
+    //             }
+    //         }
+    //     }
+    // }
+    &-primary {
+        li {
+            &::marker {
+                color: var(--bs-primary);
+            }
+        }
+    }
+    /*    &-emphasis {
+        li {
+            &::marker {
+                color: var(--bs-emphasis-color);
+            }
+        }
+    }*/
+}

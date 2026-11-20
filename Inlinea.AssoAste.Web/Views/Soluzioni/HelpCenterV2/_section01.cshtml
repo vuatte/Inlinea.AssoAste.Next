@@ -1,0 +1,76 @@
+﻿@using Inlinea.AssoAste.Code
+
+@{
+    var formats = new[] { "avif", "webp", "jpg" };
+    var sizes = new[]
+    {
+        new { Name = "w320", Media = "(min-width: 250px) and (max-width: 319.98px)" },
+        new { Name = "w576", Media = "(min-width: 320px) and (max-width: 575.98px)" },
+        new { Name = "w576", Media = "(min-width: 576px) and (max-width: 767.98px)" },
+        new { Name = "w576", Media = "(min-width: 768px) and (max-width: 991.98px)" },
+        new { Name = "w576", Media = "(min-width: 992px) and (max-width: 1399.98px)" },
+        new { Name = "w768", Media = "(min-width: 1400px) and (max-width: 9000px)" }
+    };
+}
+
+<section id="trovare" class="container py-8">
+    <div class="row g-5 align-items-center">
+        <div class="col-12 col-lg-6">
+            <div>
+                <div class="text-primary text-uppercase d-flex align-items-center gap-2 hc-section-header" data-aos="fade-up">
+                    <span class="material-symbols-outlined hc-section-icon">search</span>
+                    <span class="fs-5">Trovare</span>
+                </div>
+                <h2 class="fw-bold" data-aos="fade-up" data-aos-delay="100">
+                    Troviamo per te l’immobile giusto
+                </h2>
+                <p class="fw-bold" data-aos="fade-up" data-aos-delay="150">Raccontaci cosa cerchi e ti proponiamo le migliori opportunità.</p>
+                <p data-aos="fade-up" data-aos-delay="200">
+                    Un servizio a zero costi. 
+                    Ti basta creare un account per inserire le tue preferenze e iniziare subito. <br />
+
+                    Scegliere tra centinaia di aste può essere complesso: partiamo dal tuo budget,
+                    dalla zona, dalla tipologia di immobile e dall’obiettivo che vuoi raggiungere. <br />
+
+                    Ti presentiamo una selezione già filtrata:
+                </p>
+                <ul class="list-check list-primary ps-3" data-aos="fade-up" data-aos-delay="250">
+                    <li>
+                        immobili della tipologia che cerchi
+                    </li>
+                    <li>
+                        nella zona di tuo interesse
+                    </li>
+                    <li>
+                        con caratteristiche e prezzo in linea con le tue esigenze
+                    </li>
+                </ul>
+                <div class="d-flex gap-2" data-aos="fade-up" data-aos-delay="300">
+                    <a href="/preferenze?nuovo=true" class="btn btn-outline-primary mb-2">Raccontaci cosa cerchi</a>
+                    <span role="button" class="material-symbols-outlined align-middle md-18 text-body" data-bs-toggle="tooltip" data-bs-html="true" data-bs-title="Sarai indirizzato alla tua area riservata, dove potrai inserire tutte le caratteristiche che cerchi e inviare la tua richiesta in modo semplice.">info</span>
+                </div>
+                @*<div class="text-muted fst-italic small">Servizio gratuito (compreso in tutti i servizi offerti)</div>*@
+            </div>
+        </div>
+        <div class="col-12 col-lg-6" data-aos="fade-up" data-aos-delay="200">
+            <div class="hc-image-wrapper">
+                <picture>
+                    @foreach (var format in formats)
+                    {
+                        foreach (var size in sizes)
+                        {
+                            <source srcset="#" data-srcset="@CacheHelper.CacheFile($"/assets/imagesOk/soluzioni/comeacquistareinasta/troviamo-per-te-limmobile-giusto-{size.Name}.{format}")"
+                                    media="@size.Media"
+                                    type="image/@format">
+                        }
+                    }
+                    <img src="#" data-src="@CacheHelper.CacheFile($"/assets/imagesOk/soluzioni/comeacquistareinasta/troviamo-per-te-limmobile-giusto-w250.jpg")"
+                         width="776"
+                         height="509"
+                         class="lazy w-100 object-fit-cover h-100 hc-image"
+                         alt="Troviamo per te l'immobile giusto - Asso Aste">
+                </picture>
+            </div>
+        </div>
+    </div>
+</section>

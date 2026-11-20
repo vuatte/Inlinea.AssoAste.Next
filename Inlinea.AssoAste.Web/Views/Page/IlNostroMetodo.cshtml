@@ -1,0 +1,35 @@
+﻿@using Inlinea.AssoAste.Code
+@using Inlinea.AssoAste.Models
+
+@section metatags{
+    <title>@ViewBag.SeoTitle</title>
+    <meta name="description" content="@ViewBag.SeoDescription">
+    <meta name="keywords" content="@ViewBag.SeoKeyWords">
+}
+
+@{
+    Layout = "~/Views/Shared/_LayoutNojQuery.cshtml";
+}
+
+
+@{
+    ViewBag.heroPage = "true"; //attiva la hero delle pagine interne
+    ViewBag.HeroImage = "/chisiamo/ilnostrometodo/ilnostromedoto"; //specifica quale immagine utilizzare per la hero
+    ViewBag.Title = "Il nostro metodo"; //Specifica il titolo h1 della hero
+
+
+    List<BreadcrumbItem> breadCrumb = new List<BreadcrumbItem>();
+    breadCrumb.Add(new BreadcrumbItem("Home", "/"));
+    breadCrumb.Add(new BreadcrumbItem("Il nostro metodo", ""));
+
+    ViewBag.Breadcrumb = breadCrumb;
+
+}
+
+@Html.Partial("IlNostroMetodo/_section-01")
+@Html.Partial("IlNostroMetodo/_section-02")
+@Html.Partial("IlNostroMetodo/_section-03")
+
+@section scripts    {
+
+}

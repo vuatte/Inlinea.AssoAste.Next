@@ -1,0 +1,8 @@
+.was-validated {
+    .form-control:not([required]):valid,
+    .form-select:not([required]):valid,
+    .form-check-input:not([required]):valid {
+        border-color: var(--bs-border-color);
+        //background-image: none;
+    }
+}

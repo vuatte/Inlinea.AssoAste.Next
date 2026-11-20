@@ -1,0 +1,42 @@
+﻿@using Inlinea.AssoAste.Code
+
+@{
+    Layout = "~/Views/Shared/_LayoutNojQuery.cshtml";
+}
+
+@section metatags{
+    <title>@ViewBag.SeoTitle</title>
+    <meta name="description" content="@ViewBag.SeoDescription">
+    <meta name="keywords" content="@ViewBag.SeoKeyWords">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.assoaste.it@(Context.Request.Path)">
+    <meta property="og:title" content="@ViewBag.SeoTitle">
+    <meta property="og:description" content="@ViewBag.SeoDescription">
+    <meta property="og:image" content="@ViewBag.SeoImage">
+}
+
+@{
+    ViewBag.heroHome = "true";
+}
+
+@Html.Partial("_chiSiamo2026")
+@Html.Partial("_soluzioni2026")
+@Html.Partial("_approccio2026")
+@Html.Partial("_metodo2026")
+@*@Html.Partial("_soluzioni")*@
+@*@Html.Partial("_chiSiamo")*@
+@*@Html.Partial("_banner")*@
+@*@Html.Partial("_chiSiamo02")*@
+@*@Html.Partial("_puntiForza")*@
+@*@Html.Partial("_cultura")*@
+@*@Html.Partial("_numeri")*@
+@*@Html.Partial("_numeri")*@
+@*@Html.Partial("_team")*@
+
+
+
+@section scripts    {
+    @*<script src="@CacheHelper.CacheFile("/assets/js/auth/swiper-home.js")"></script>
+        <script src="@CacheHelper.CacheFile("/assets/js/auth/swiper-team.js")"></script>*@
+}

@@ -1,0 +1,478 @@
+﻿@using Inlinea.AssoAste.Models;
+@using Inlinea.AssoAste.Code
+
+@section metatags{
+    <title>@ViewBag.SeoTitle</title>
+    <meta name="description" content="@ViewBag.SeoDescription">
+    <meta name="keywords" content="@ViewBag.SeoKeyWords">
+}
+
+@{
+    ViewBag.heroPage = "true";
+    ViewBag.Title = "Investi in aziende da rilanciare";
+    ViewBag.HeroImage = "/soluzioniacquista/investiaziendedarilanciare/investi-in-aziende-da-rilanciare";
+
+    List<BreadcrumbItem> breadCrumb = new List<BreadcrumbItem>();
+    breadCrumb.Add(new BreadcrumbItem("Home", "/"));
+    breadCrumb.Add(new BreadcrumbItem("Investi in aziende da rilanciare", ""));
+
+    ViewBag.Breadcrumb = breadCrumb;
+
+    var acquistaButtonModel = new Inlinea.AssoAste.Models.AcquistaButtonModel
+    {
+        ActionName = "CreateTicket",
+        ControllerName = "AcquistoProdotti",
+        Products = new List<Product> { },
+
+    };
+}
+
+<div class="container py-8">
+    <div class="row g-5">
+        <div class="col-12 col-lg-8">
+            <div class="mb-5">
+                <h2 class="fw-bold mb-4">
+                    Affiancamento strategico per acquisire e rilanciare aziende in crisi
+                </h2>
+                <p>
+                    Investire in <strong>aziende in difficoltà</strong> può rappresentare un’opportunità unica
+                    per ottenere<strong> prezzi d’acquisto competitivi</strong>,
+                    beneficiare di incentivi fiscali e acquisire <strong>know-how</strong> e <strong>clienti già esistenti</strong>.
+                </p>
+                <p class="mb-0">
+                    Con il nostro supporto, trasformiamo le crisi aziendali in occasioni di <strong>rilancio e crescita</strong>.
+                    Il nostro pacchetto <strong>“Investi in aziende da rilanciare”</strong>
+                    ti offre un’assistenza completa e strategica, garantendo che ogni fase dell’acquisizione
+                    o investimento sia gestita in modo professionale, sicuro e vantaggioso.
+                </p>
+            </div>
+        </div>
+        <div class="col-12 col-lg-4">
+            <div>
+                @Html.Partial("cards/_panelSoluzione-statico")
+            </div>
+            <div id="panelSoluzione" class="sticky-top sticky-top-compensate-sidebar card-panelSoluzione">
+                @Html.Partial("cards/_panelSoluzione", acquistaButtonModel)
+            </div>
+        </div>
+    </div>
+</div>
+
+<section id="package">
+    <div>
+        <div class="bannerPlusBase position-relative bg-body-secondary" style="background-image:url('@CacheHelper.CacheFile("/assets/images/soluzioniacquista/bg-pacchetto-acquista-2.jpg")');">
+            <div class="container position-relative z-1">
+                <div class="py-5">
+                    <div class="text-center mb-5">
+                        <h2 class="fw-bold">Cosa include il nostro pacchetto “Investi in aziende da rilanciare”</h2>
+                        @*<p>
+                                I nostri consulenti esperti sono al tuo fianco per fornirti le informazioni e gli strumenti necessari a impostare correttamente il tuo percorso, con servizi flessibili e personalizzabili.<br />
+                                <strong>Dai un’occhiata alle opzioni disponibili e scegli almeno un servizio per iniziare:</strong>
+                            </p>*@
+                    </div>
+                    <div class="p-5 bg-white shadow">
+                        <div class="d-flex flex-column gap-4 flex-nowrap">
+                            <div class="d-flex flex-nowrap align-items-start gap-3">
+                                <div>
+                                    <span class="material-symbols-outlined md-50 text-primary">
+                                        search_insights
+                                    </span>
+                                </div>
+                                <div class="border-bottom">
+                                    <h3 class="fw-bold text-primary">
+                                        Due diligence e analisi del rischio
+                                    </h3>
+                                    <p>
+                                        Eseguiamo un’analisi approfondita e completa della situazione economica,
+                                        finanziaria, legale e fiscale dell’azienda target. Ti forniamo un quadro chiaro dei rischi e delle opportunità,
+                                        aiutandoti a prendere decisioni informate e strategiche.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-nowrap align-items-start gap-3">
+                                <div>
+                                    <span class="material-symbols-outlined md-50 text-primary">
+                                        chess
+                                    </span>
+                                </div>
+                                <div class="border-bottom">
+                                    <h3 class="fw-bold text-primary">
+                                        Pianificazione strategica del rilancio
+                                    </h3>
+                                    <p>
+                                        Elaboriamo insieme un <strong>piano di risanamento</strong> ben strutturato,
+                                        definendo le azioni necessarie per rilanciare l’azienda e migliorarne la redditività.
+                                        Identifichiamo le leve strategiche per ottimizzare i processi,
+                                        ridurre i costi e massimizzare il ritorno sull’investimento.
+                                        Il nostro obiettivo è rendere l’azienda nuovamente <strong>competitiva e profittevole</strong> nel medio-lungo periodo.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-nowrap align-items-start gap-3">
+                                <div>
+                                    <span class="material-symbols-outlined md-50 text-primary">
+                                        contract_edit
+                                    </span>
+                                </div>
+                                <div>
+                                    <h3 class="fw-bold text-primary">
+                                        Supporto contrattuale completo
+                                    </h3>
+                                    <p>
+                                        Ti assistiamo nella <strong>redazione e revisione dei contratti</strong>
+                                        – dal preliminare all’atto finale – garantendo che ogni documento sia conforme alle normative vigenti
+                                        e contenga clausole chiare e tutelanti.
+                                        Il nostro supporto assicura che ogni fase dell’acquisizione sia sicura e protetta legalmente.
+                                    </p>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="d-flex gap-3 align-items-end justify-content-end">
+                                    <div>Costo del servizio: <span class="fw-bold text-primary">a preventivo</span> </div>
+                                    <a href="#" class="btn btn-outline-primary">Richiedi servizio</a>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    @*<div class="row justify-content-center g-3 mb-3">
+                            <div class="col-12 col-md-6 col-xl-4">
+                                <div role="button" class="checkPlus checkPlus_acquista bg-white border border-4 border-secondary-subtle h-100"
+                                        data-action="add"
+                                        data-product='{"Id":"6fcfb979-1042-f011-877a-7c1e5220dbd0","Name":"Stima orientativa dei costi dell’atto di trasferimento","Price":120}'>
+                                    <div class="d-flex flex-column justify-content-between h-100">
+                                        <div>
+                                            <div class="d-flex justify-content-end ps-4">
+                                                <div class="checkPlus_Txt pb-4 fw-bold d-flex align-items-center">
+                                                    Aggiungi il servizio
+                                                    <span class="material-symbols-outlined md-24">
+                                                        arrow_right
+                                                    </span>
+                                                </div>
+                                                <div class="checkPlus_icon checkSol position-relative">
+                                                    <span class="material-symbols-outlined md-36 position-absolute">
+                                                        add
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div class="px-4">
+                                                <h3 class="fw-bold text-primary mb-3 h4">Stima orientativa dei costi dell'atto di trasferimento</h3>
+                                                <p>
+                                                    I nostri esperti ti forniranno una stima chiara e trasparente dei costi delle imposte legati all’acquisto. Questo ti aiuterà a definire il tuo budget con maggiore precisione e a evitare spiacevoli sorprese. Questo servizio è disponibile nell’ambito delle vendite private.
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="px-4 d-flex flex-wrap justify-content-between align-items-baseline mt-5 mb-4 lh-sm">
+                                            <div>Costo del servizio:</div>
+                                            <div>
+                                                <span class="fs-2 text-primary fw-bold">120,00 €</span>
+                                                <span>(+ IVA)</span>
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-6 col-xl-4">
+                                <div role="button" class="checkPlus checkPlus_acquista bg-white border border-4 border-secondary-subtle h-100"
+                                        data-action="add"
+                                        data-product='{"Id":"70806191-1142-f011-877a-7c1e5220dbd0","Name":"Valutazione asta","Price":120}'>
+                                    <div class="d-flex flex-column justify-content-between h-100">
+                                        <div>
+                                            <div class="d-flex justify-content-end ps-4">
+                                                <div class="checkPlus_Txt pb-4 fw-bold d-flex align-items-center">
+                                                    Aggiungi il servizio
+                                                    <span class="material-symbols-outlined md-24">
+                                                        arrow_right
+                                                    </span>
+                                                </div>
+                                                <div class="checkPlus_icon checkSol position-relative">
+                                                    <span class="material-symbols-outlined md-36 position-absolute">
+                                                        add
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div class="px-4">
+                                                <h3 class="fw-bold text-primary mb-3 h4">Valutazione asta</h3>
+                                                <p>
+                                                    Ti forniremo una stima dettagliata dei costi specifici legati alle aste giudiziarie, il calcolo delle imposte (IVA o registro) e delle cancellazioni. Valuteremo anche la possibilità di richiedere eventuali agevolazioni fiscali e di applicare il prezzo valore, nonché il rischio di decadenze (cioè, la perdita del diritto ad acquistare), per darti un quadro completo.
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="px-4 d-flex flex-wrap justify-content-between align-items-baseline mt-5 mb-4 lh-sm">
+                                            <div>Costo del servizio:</div>
+                                            <div>
+                                                <span class="fs-2 text-primary fw-bold">120,00 €</span>
+                                                <span>(+ IVA)</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-6 col-xl-4">
+                                <div role="button" class="checkPlus checkPlus_acquista bg-white border border-4 border-secondary-subtle h-100"
+                                        data-action="add"
+                                        data-product='{"Id":"c3e4ec91-1042-f011-877a-7c1e5220dbd0","Name":"Verifica legale preliminare","Price":120}'>
+                                    <div class="d-flex flex-column justify-content-between h-100">
+                                        <div>
+                                            <div class="d-flex justify-content-end ps-4">
+                                                <div class="checkPlus_Txt pb-4 fw-bold d-flex align-items-center">
+                                                    Aggiungi il servizio
+                                                    <span class="material-symbols-outlined md-24">
+                                                        arrow_right
+                                                    </span>
+                                                </div>
+                                                <div class="checkPlus_icon checkSol position-relative">
+                                                    <span class="material-symbols-outlined md-36 position-absolute">
+                                                        add
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div class="px-4">
+                                                <h3 class="fw-bold text-primary mb-3 h4">Verifica legale preliminare</h3>
+                                                <p>
+                                                    I nostri esperti verificheranno la documentazione di vendita, la titolarità, l’intestazione catastale e l’eventuale presenza di ipoteche o altre trascrizioni pregiudizievoli.
+                                                    Questo primo controllo legale ti fornirà un’indicazione preliminare sull’assenza di problematiche che potrebbero compromettere l’acquisto, prima di passare a verifiche più approfondite.
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="px-4 d-flex flex-wrap justify-content-between align-items-baseline mt-5 mb-4 lh-sm">
+                                            <div>Costo del servizio:</div>
+                                            <div>
+                                                <span class="fs-2 text-primary fw-bold">120,00 €</span>
+                                                <span>(+ IVA)</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>*@
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="container py-8">
+        <div class="row g-3">
+            <div class="col-12 text-center">
+                <div class="mb-5">
+                    <h2 class="fw-bold">
+                        I vantaggi strategici dell’acquisizione di un’azienda in crisi
+                    </h2>
+                    <p>
+                        Investire in un’azienda in difficoltà offre numerosi vantaggi strategici:
+                    </p>
+                </div>
+                <div class="mb-5">
+                    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+                        <div class="col">
+                            <div class="card border-primary rounded-0 h-100">
+                                <div class="card-body p-4">
+                                    <span class="material-symbols-outlined md-50 text-primary my-4">
+                                        savings
+                                    </span>
+                                    <h3 class="card-title h6 text-uppercase"><strong>Ottimizzazione dei costi</strong></h3>
+                                    <p class="card-text pb-4">
+                                        Accesso a strutture e risorse già operative, riducendo tempi e spese iniziali.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="card border-primary rounded-0 h-100">
+                                <div class="card-body p-4">
+                                    <span class="material-symbols-outlined md-50 text-primary my-4">
+                                        arrows_output
+                                    </span>
+                                    <h3 class="card-title h6 text-uppercase"><strong>Espansione immediata</strong></h3>
+                                    <p class="card-text pb-4">
+                                        Ingresso rapido in nuovi mercati e acquisizione di una base clienti consolidata.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="card border-primary rounded-0 h-100">
+                                <div class="card-body p-4">
+                                    <span class="material-symbols-outlined md-50 text-primary my-4">
+                                        monitoring
+                                    </span>
+                                    <h3 class="card-title h6 text-uppercase"><strong>Aumento della redditività</strong></h3>
+                                    <p class="card-text pb-4">
+                                        Potenziale di risanamento e crescita rapida con un piano strategico efficace.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="card border-primary rounded-0 h-100">
+                                <div class="card-body p-4">
+                                    <span class="material-symbols-outlined md-50 text-primary my-4">
+                                        percent
+                                    </span>
+                                    <h3 class="card-title h6 text-uppercase"><strong>Benefici fiscali</strong></h3>
+                                    <p class="card-text pb-4">
+                                        Opportunità di ottimizzare le imposte grazie a incentivi specifici per il risanamento.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="contattaci">
+    <div class="wideColAsymmetric bg-primary d-flex flex-column flex-md-row">
+        <div class="wideColAsymmetric-right">
+            <picture>
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/investiaziendedarilanciare/perche-investire-in-azienda-da-rilanciare-w320.webp")" media="(min-width: 250px) and (max-width: 319.98px)" type="image/webp">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/investiaziendedarilanciare/perche-investire-in-azienda-da-rilanciare-w576.webp")" media="(min-width: 320px) and (max-width: 575.98px)" type="image/webp">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/investiaziendedarilanciare/perche-investire-in-azienda-da-rilanciare-w768.webp")" media="(min-width: 576px) and (max-width: 767.98px)" type="image/webp">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/investiaziendedarilanciare/perche-investire-in-azienda-da-rilanciare-w992.webp")" media="(min-width: 768px) and (max-width: 991.98px)" type="image/webp">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/investiaziendedarilanciare/perche-investire-in-azienda-da-rilanciare-w768.webp")" media="(min-width: 992px) and (max-width: 1399.98px)" type="image/webp">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/investiaziendedarilanciare/perche-investire-in-azienda-da-rilanciare-w992.webp")" media="(min-width: 1400px) and (max-width: 1919.98px)" type="image/webp">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/investiaziendedarilanciare/perche-investire-in-azienda-da-rilanciare-w1200.webp")" media="(min-width: 1920px) and (max-width: 9000px)" type="image/webp">
+
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/investiaziendedarilanciare/perche-investire-in-azienda-da-rilanciare-w320.jpg")" media="(min-width: 250px) and (max-width: 319.98px)" type="image/jpeg">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/investiaziendedarilanciare/perche-investire-in-azienda-da-rilanciare-w576.jpg")" media="(min-width: 320px) and (max-width: 575.98px)" type="image/jpeg">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/investiaziendedarilanciare/perche-investire-in-azienda-da-rilanciare-w768.jpg")" media="(min-width: 576px) and (max-width: 767.98px)" type="image/jpeg">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/investiaziendedarilanciare/perche-investire-in-azienda-da-rilanciare-w992.jpg")" media="(min-width: 768px) and (max-width: 991.98px)" type="image/jpeg">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/investiaziendedarilanciare/perche-investire-in-azienda-da-rilanciare-w768.jpg")" media="(min-width: 992px) and (max-width: 1399.98px)" type="image/jpeg">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/investiaziendedarilanciare/perche-investire-in-azienda-da-rilanciare-w992.jpg")" media="(min-width: 1400px) and (max-width: 1919.98px)" type="image/jpeg">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/investiaziendedarilanciare/perche-investire-in-azienda-da-rilanciare-w1200.jpg")" media="(min-width: 1920px) and (max-width: 9000px)" type="image/jpeg">
+
+                <img src="#" data-src="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/investiaziendedarilanciare/perche-investire-in-azienda-da-rilanciare-w250.jpg")" width="1920" height="1080" class="lazy w-100 h-100 object-fit-cover" alt="Chi dovrebbe scegliere queste soluzioni? - Asso Aste">
+            </picture>
+        </div>
+        <div class="wideColAsymmetric-left d-flex justify-content-start">
+            <div class="wideColAsymmetric-left-inner p-5 d-flex justify-content-center h-100 flex-column">
+                <h2 class="h3 fw-bold text-white mb-4">Chi dovrebbe scegliere queste soluzioni?</h2>
+                <p class="text-white">
+                    Questo pacchetto è specificamente pensato per investitori,
+                    imprenditori e professionisti che intendono acquisire o investire in aziende che attraversano situazioni
+                    di crisi o squilibrio economico. È ideale per chi cerca un supporto completo e specialistico per valutare,
+                    negoziare e formalizzare operazioni complesse, trasformando la difficoltà in opportunità.
+                </p>
+                <p class="text-white fw-bold">
+                    Pianifica ogni passo del tuo investimento. Parla con i nostri esperti e scopri le strategie più adatte ai tuoi obiettivi.
+
+                </p>
+                <div class="mt-5">
+                    <a href="/contatti" class="btn btn-outline-light">Contattaci</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+@section scripts    {
+
+
+    <script>
+        $(document).ready(function () {
+            $(".checkPlus").click(function (e) {
+                e.preventDefault();
+
+                var productData = $(this).data("product");
+
+
+                var button = $(this);
+                var action = button.data("action");
+
+                console.log("URL chiamato:", action === "add"
+                    ? '@Url.Action("AddProduct", "Soluzioni")'
+                    : '@Url.Action("RemoveProduct", "Soluzioni")');
+                console.log("Dati del prodotto inviati:", productData);
+
+                $.ajax({
+                    url: action === "add"
+                        ? '@Url.Action("AddProduct", "Soluzioni")'
+                        : '@Url.Action("RemoveProduct", "Soluzioni")',
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "html",
+
+                    data: JSON.stringify(productData),
+                    success: function (result) {
+                        $("#panelSoluzione").html(result);
+
+                        if (action === "add") {
+                            button.data("action", "remove");
+                            button.find(".checkPlus_Txt").html('Rimuovi servizio <span class="material-symbols-outlined md-24">arrow_left</span>');
+                            //button.find(".checkPlus_icon .material-symbols-outlined").text("check_circle");
+                            button.addClass("is-selected");
+                        } else {
+                            button.data("action", "add");
+                            button.find(".checkPlus_Txt").html('Aggiungi servizio <span class="material-symbols-outlined md-24">arrow_right</span>');
+                            button.find(".checkPlus_icon .material-symbols-outlined").text("add");
+                            button.removeClass("is-selected");
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("Errore durante l'operazione AJAX:", error);
+                        console.error("Status:", status);
+                        console.error("Risposta del server:", xhr.responseText);
+                        alert("Si è verificato un errore durante l'operazione. Controlla la console per i dettagli.");
+                    }
+                });
+            });
+        $("#panelSoluzione").on("click", ".delete-product-btn", function (e) {
+                e.preventDefault();
+
+                var productData = $(this).data("product");
+                var productId = productData ? productData.Id : null;
+
+                if (!productId) {
+                    console.error("ID del prodotto non trovato o non valido.");
+                    alert("Impossibile rimuovere il servizio. ID prodotto mancante.");
+                    return;
+                }
+
+
+                console.log("Chiamata a RemoveProduct per ID:", productId);
+
+                $.ajax({
+                    url: '@Url.Action("RemoveProduct", "Soluzioni")',
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "html",
+                    data: JSON.stringify({ Id: productId }),
+                    success: function (result) {
+                        $("#panelSoluzione").html(result);
+
+
+                        $(".checkPlus[data-product*='" + productId + "']").each(function() {
+                            $(this).data("action", "add");
+                            $(this).find(".checkPlus_Txt").html('Aggiungi servizio <span class="material-symbols-outlined md-24">arrow_right</span>');
+                            $(this).find(".checkPlus_icon .material-symbols-outlined").text("add");
+                            $(this).removeClass("is-selected");
+                            $(this).removeClass("border-primary");
+                            $(this).removeClass("bg-primary");
+                            $(this).addClass("border-secondary-subtle");
+                            $(this).addClass("bg-white");
+                            $(this).find(".checkPlus_icon").removeClass("active");
+                        });
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("Errore durante la rimozione del servizio (bottone elimina):", error);
+                        console.error("Stato:", status);
+                        console.error("Risposta del server:", xhr.responseText);
+                        alert("Si è verificato un errore durante la rimozione. Controlla la console per i dettagli.");
+                    }
+                });
+            });
+        });
+    </script>
+
+}

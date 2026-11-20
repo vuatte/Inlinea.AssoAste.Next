@@ -1,0 +1,89 @@
+﻿@using Inlinea.AssoAste.Models;
+@using Inlinea.AssoAste.Code
+@using Newtonsoft.Json
+
+@section metatags{
+    <title>@ViewBag.SeoTitle</title>
+    <meta name="description" content="@ViewBag.SeoDescription">
+    <meta name="keywords" content="@ViewBag.SeoKeyWords">
+}
+
+@{
+    Layout = "~/Views/Shared/_LayoutNojQuery.cshtml";
+}
+
+@{
+    ViewBag.heroPage = "true"; //attiva la hero delle pagine interne
+    ViewBag.HeroImage = "/soluzioni/comeacquistareinasta/comeacquistareinasta"; //specifica quale immagine utilizzare per la hero
+    ViewBag.Occhiello = "Help center"; //specifica un testo sopra al titolo. Per adesso solo su Help Center v2
+    ViewBag.Title = "Trovare, comprendere, partecipare"; //Specifica il titolo h1 della hero
+    ViewBag.Descrizione = "Con noi individui l'immobile giusto, comprendi ogni dettaglio e presenti la tua offerta telematica correttamente"; //Specifica la descrizione sotto al titolo. Per adesso solo su Help Center v2
+
+
+    List<BreadcrumbItem> breadCrumb = new List<BreadcrumbItem>();
+    breadCrumb.Add(new BreadcrumbItem("Home", "/"));
+    breadCrumb.Add(new BreadcrumbItem("Assistenza offerta telematica", ""));
+
+    ViewBag.Breadcrumb = breadCrumb;
+
+
+    var hcProductsData = new Dictionary<string, object>
+    {
+        ["hc_analisi"] = new Dictionary<string, object>
+        {
+            ["id"] = "d472ff77-861c-f111-8342-000d3ab84aaa",
+            ["name"] = "Analisi preliminare del fascicolo (vincoli o criticità)",
+            ["price"] = 250,
+            ["conflicts"] = new[] { "hc_comprendere_pkg", "hc_pkg" }
+        },
+        ["hc_valutazione"] = new Dictionary<string, object>
+        {
+            ["id"] = "76d1fd95-861c-f111-8342-000d3ab84aaa",
+            ["name"] = "Valutazione dei costi per il trasferimento e regime fiscale",
+            ["price"] = 130,
+            ["conflicts"] = new[] { "hc_comprendere_pkg", "hc_pkg" }
+        },
+        ["hc_comprendere_pkg"] = new Dictionary<string, object>
+        {
+            ["id"] = "37b703dd-861c-f111-8342-000d3ab84aaa",
+            ["name"] = "Servizio di analisi + Valutazione dei costi",
+            ["price"] = 300,
+            ["conflicts"] = new[] { "hc_analisi", "hc_valutazione", "hc_pkg" }
+        },
+        ["hc_partecipare"] = new Dictionary<string, object>
+        {
+            ["id"] = "1b7d7c8d-1342-f011-877a-7c1e5220dbd0",
+            ["name"] = "Assistenza per presentare l'offerta",
+            ["price"] = 250,
+            ["conflicts"] = new[] { "hc_pkg" }
+        },
+        ["hc_pkg"] = new Dictionary<string, object>
+        {
+            ["id"] = "f194757a-891c-f111-8341-000d3ab84eef",
+            ["name"] = "Servizio di analisi + Valutazione dei costi + Assistenza per presentare l'offerta",
+            ["price"] = 500,
+            ["conflicts"] = new[] { "hc_analisi", "hc_valutazione", "hc_comprendere_pkg", "hc_partecipare" }
+        },
+        ["hc_bollo_digitale"] = new Dictionary<string, object>
+        {
+            ["id"] = "018507a9-476a-f111-a826-000d3ab84aaa",
+            ["name"] = "Bollo Digitale",
+            ["price"] = 16,
+            ["autoAdded"] = true,
+            ["noIva"] = true
+        }
+    };
+
+
+}
+
+
+@Html.Partial("HelpCenterV2/_section01")
+@Html.Partial("HelpCenterV2/_section02")
+@Html.Partial("HelpCenterV2/_section03")
+
+<script type="application/json" id="hcProductsData">@Html.Raw(JsonConvert.SerializeObject(hcProductsData))</script>
+
+@Html.Partial("cards/_panelHelpCenter2")
+
+

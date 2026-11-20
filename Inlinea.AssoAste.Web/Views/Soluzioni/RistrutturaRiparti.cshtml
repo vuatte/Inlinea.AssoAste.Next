@@ -1,0 +1,585 @@
+﻿@model Inlinea.AssoAste.Models.TicketModel
+@using Inlinea.AssoAste.Models;
+@using Inlinea.AssoAste.Code
+
+@section metatags{
+    <title>@ViewBag.SeoTitle</title>
+    <meta name="description" content="@ViewBag.SeoDescription">
+    <meta name="keywords" content="@ViewBag.SeoKeyWords">
+}
+
+@{
+    ViewBag.heroPage = "true";
+    ViewBag.Title = "Ristruttura il debito e rilancia";
+
+    List<BreadcrumbItem> breadCrumb = new List<BreadcrumbItem>();
+    breadCrumb.Add(new BreadcrumbItem("Home", "/"));
+    breadCrumb.Add(new BreadcrumbItem("Ristruttura il debito e rilancia", ""));
+    ViewBag.HeroImage = "/soluzionivendi/ristruttura/ristruttura-rilancia";
+
+    ViewBag.Breadcrumb = breadCrumb;
+
+    var acquistaButtonModel = new Inlinea.AssoAste.Models.AcquistaButtonModel
+    {
+        ActionName = "CreateTicket",
+        ControllerName = "AcquistoProdotti",
+        Products = new List<Product> { },
+
+    };
+}
+
+<div class="container py-8">
+    <div class="row g-5">
+        <div class="col-12 col-lg-8">
+            <div class="mb-5">
+                <h2 class="fw-bold mb-4">
+                    Supporto strategico per professionisti che gestiscono crisi d’impresa
+                </h2>
+                <p class="mb-0">
+                    Affiancare clienti che navigano in complessi scenari di crisi economica,
+                    richiede competenze specialistiche e un approccio strutturato.
+                    Il pacchetto “Ristruttura il debito e rilancia” di Asso Aste è la soluzione pensata per te,
+                    professionista, che ti offre un affiancamento concreto rispettando il tuo ruolo.
+                    Ti consentiamo di analizzare a fondo la situazione,
+                    costruire piani di risanamento sostenibili e guidare le imprese verso la ripartenza.
+                </p>
+            </div>
+        </div>
+        <div class="col-12 col-lg-4">
+            <div>
+                @Html.Partial("cards/_panelSoluzione-statico")
+            </div>
+            <div id="panelSoluzione" class="sticky-top sticky-top-compensate-sidebar card-panelSoluzione">
+                @Html.Partial("cards/_panelSoluzione", acquistaButtonModel)
+            </div>
+        </div>
+    </div>
+</div>
+
+<section id="package">
+    <div>
+        <div class="bannerPlusBase position-relative" style="background-image:url('@CacheHelper.CacheFile("/assets/images/soluzionivendi/bg-pacchetto-vendi.jpg")');">
+            <div class="container position-relative z-1">
+                <div class="py-5">
+                    <div class="text-center mb-5">
+                        <h2 class="text-white fw-bold">Cosa include il pacchetto “Ristruttura il debito e rilancia”</h2>
+                        <p class="text-white">
+                            Il nostro team multidisciplinare di commercialisti, revisori legali e avvocati lavora in sinergia per fornirti un supporto completo e strategico:
+                        </p>
+                    </div>
+                    <div class="p-5 bg-white shadow">
+                        <div class="d-flex flex-column gap-4 flex-nowrap">
+                            <div class="d-flex flex-nowrap align-items-start gap-3">
+                                <div>
+                                    <span class="material-symbols-outlined md-50 text-primary">
+                                        search_insights
+                                    </span>
+                                </div>
+                                <div class="border-bottom">
+                                    <h3 class="fw-bold text-primary">
+                                        Analisi economico-finanziaria preventiva
+                                    </h3>
+                                    <p>
+                                        Questo servizio include una raccolta e un’analisi dettagliata dei dati aziendali, con l’obiettivo di verificare gli indici di crisi e gli squilibri patrimoniali. Vengono proiettati i flussi finanziari per simulare scenari di continuità e preparare la documentazione necessaria per l’eventuale composizione negoziata.
+
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-nowrap align-items-start gap-3">
+                                <div>
+                                    <span class="material-symbols-outlined md-50 text-primary">
+                                        support
+                                    </span>
+                                </div>
+                                <div class="border-bottom">
+                                    <h3 class="fw-bold text-primary">
+                                        Supporto alla definizione delle strategie di riequilibrio
+                                    </h3>
+                                    <p>
+                                        Affianchiamo il consulente dell’impresa nella definizione di manovre correttive operative e finanziarie, dall’ottimizzazione dei costi all’analisi di fattibilità per cessioni o riorganizzazioni interne. L’attività prevede anche la redazione di schemi di business plan e piani di intervento.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-nowrap align-items-start gap-3">
+                                <div>
+                                    <span class="material-symbols-outlined md-50 text-primary">
+                                        article_person
+                                    </span>
+                                </div>
+                                <div class="border-bottom">
+                                    <h3 class="fw-bold text-primary">
+                                        Affiancamento nella procedura di composizione negoziata
+                                    </h3>
+                                    <p>
+                                        Il servizio include la predisposizione della documentazione necessaria e il supporto nella compilazione della piattaforma telematica. Viene inoltre garantita la gestione dei rapporti con l’esperto e i creditori, coordinando in maniera efficiente tutte le attività tra impresa, advisor e professionisti esterni.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-nowrap align-items-start gap-3">
+                                <div>
+                                    <span class="material-symbols-outlined md-50 text-primary">
+                                        store
+                                    </span>
+                                </div>
+                                <div>
+                                    <h3 class="fw-bold text-primary">
+                                        Affiancamento a potenziali investitori
+                                    </h3>
+                                    <p>
+                                        Oltre al supporto dedicato alle imprese in crisi, offriamo consulenza specialistica a chi è interessato ad acquisire aziende in difficoltà. Attraverso analisi approfondite e assistenza personalizzata, trasformiamo scenari complessi in opportunità di investimento e sviluppo.
+                                    </p>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="d-flex gap-3 align-items-end justify-content-end">
+                                    <div>Costo del servizio: <span class="fw-bold text-primary">a preventivo</span> </div>
+                                    <a href="#" class="btn btn-outline-primary">Richiedi servizio</a>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    @*<div class="row row row-cols-1 row-cols-md-2 g-3">
+                            <div class="col">
+                                <div role="button" class="checkPlus checkPlus_vendi bg-white border border-4 border-secondary-subtle h-100"
+                                     data-action="add"
+                                     data-product='{"Id":"b1998a02-e941-f011-877a-7c1e5277c7eb","Name":"Analisi economico-finanziaria preventiva","Price":150}'>
+                                    <div class="d-flex flex-column justify-content-between h-100">
+                                        <div>
+                                            <div class="d-flex justify-content-end ps-4">
+                                                <div class="checkPlus_Txt pb-4 fw-bold d-flex align-items-center">
+                                                    Aggiungi servizio
+                                                    <span class="material-symbols-outlined md-24">
+                                                        arrow_right
+                                                    </span>
+                                                </div>
+                                                <div class="checkPlus_icon checkSol position-relative">
+                                                    <span class="material-symbols-outlined md-36 position-absolute">
+                                                        add
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div class="px-4">
+                                                <h3 class="fw-bold text-primary mb-3 h4">Analisi economico-finanziaria preventiva</h3>
+                                                <p>
+                                                    I nostri esperti condurranno un’analisi approfondita della tua situazione economica e finanziaria. Identificheremo le cause della crisi, valuteremo i flussi di cassa, l’esposizione debitoria e la redditività, fornendoti un quadro chiaro e realistico da cui partire per il risanamento.
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="px-4 d-flex flex-wrap justify-content-between align-items-baseline mt-5 mb-4 lh-sm">
+                                            <div>Costo del servizio:</div>
+                                            <div>
+                                                <span class="fs-2 text-primary fw-bold">150,00 €</span>
+                                                <span>(+ IVA)</span>
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div role="button" class="checkPlus checkPlus_vendi bg-white border border-4 border-secondary-subtle h-100"
+                                     data-action="add"
+                                     data-product='{"Id":"54b72069-e941-f011-877a-7c1e5277c7eb","Name":"Strategie di riequilibrio e supporto alla riorganizzazione","Price":150}'>
+                                    <div class="d-flex flex-column justify-content-between h-100">
+                                        <div>
+                                            <div class="d-flex justify-content-end ps-4">
+                                                <div class="checkPlus_Txt pb-4 fw-bold d-flex align-items-center">
+                                                    Aggiungi il servizio
+                                                    <span class="material-symbols-outlined md-24">
+                                                        arrow_right
+                                                    </span>
+                                                </div>
+                                                <div class="checkPlus_icon checkSol position-relative">
+                                                    <span class="material-symbols-outlined md-36 position-absolute">
+                                                        add
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div class="px-4">
+                                                <h3 class="fw-bold text-primary mb-3 h4">Strategie di riequilibrio e supporto alla riorganizzazione</h3>
+                                                <p>
+                                                    Sulla base dell’analisi, svilupperemo strategie mirate per il riequilibrio economico e la riorganizzazione della tua impresa. Ti affiancheremo nella definizione di piani di azione concreti per ottimizzare costi, gestire i debiti, rivedere i processi e, se necessario, riposizionare l’attività sul mercato.
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="px-4 d-flex flex-wrap justify-content-between align-items-baseline mt-5 mb-4 lh-sm">
+                                            <div>Costo del servizio:</div>
+                                            <div>
+                                                <span class="fs-2 text-primary fw-bold">150,00 €</span>
+                                                <span>(+ IVA)</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div role="button" class="checkPlus checkPlus_vendi bg-white border border-4 border-secondary-subtle h-100"
+                                     data-action="add"
+                                     data-product='{"Id":"13ec4b87-e941-f011-877a-7c1e5277c7eb","Name":"Affiancamento operativo nella procedura di composizione negoziata","Price":150}'>
+                                    <div class="d-flex flex-column justify-content-between h-100">
+                                        <div>
+                                            <div class="d-flex justify-content-end ps-4">
+                                                <div class="checkPlus_Txt pb-4 fw-bold d-flex align-items-center">
+                                                    Aggiungi il servizio
+                                                    <span class="material-symbols-outlined md-24">
+                                                        arrow_right
+                                                    </span>
+                                                </div>
+                                                <div class="checkPlus_icon checkSol position-relative">
+                                                    <span class="material-symbols-outlined md-36 position-absolute">
+                                                        add
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div class="px-4">
+                                                <h3 class="fw-bold text-primary mb-3 h4">Affiancamento operativo nella procedura di composizione negoziata</h3>
+                                                <p>
+                                                    Se necessario, il nostro commercialista, in qualità di consulente dell’impresa, ti guiderà passo dopo passo nella procedura di composizione negoziata per la soluzione della crisi d’impresa. Questo strumento consente di negoziare con i creditori in un contesto protetto, cercando soluzioni stragiudiziali che preservino la continuità aziendale.
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="px-4 d-flex flex-wrap justify-content-between align-items-baseline mt-5 mb-4 lh-sm">
+                                            <div>Costo del servizio:</div>
+                                            <div>
+                                                <span class="fs-2 text-primary fw-bold">150,00 €</span>
+                                                <span>(+ IVA)</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="col">
+                                <div role="button" class="checkPlus checkPlus_vendi bg-white border border-4 border-secondary-subtle h-100"
+                                     data-action="add"
+                                     data-product='{"Id":"dd24514e-1142-f011-877a-7c1e5220dbd0","Name":"Redazione di accordi stragiudiziali o piani attestati","Price":150}'>
+                                    <div class="d-flex flex-column justify-content-between h-100">
+                                        <div>
+                                            <div class="d-flex justify-content-end ps-4">
+                                                <div class="checkPlus_Txt pb-4 fw-bold d-flex align-items-center">
+                                                    Aggiungi il servizio
+                                                    <span class="material-symbols-outlined md-24">
+                                                        arrow_right
+                                                    </span>
+                                                </div>
+                                                <div class="checkPlus_icon checkSol position-relative">
+                                                    <span class="material-symbols-outlined md-36 position-absolute">
+                                                        add
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div class="px-4">
+                                                <h3 class="fw-bold text-primary mb-3 h4">Redazione di accordi stragiudiziali o piani attestati</h3>
+                                                <p>
+                                                    I nostri avvocati e commercialisti si occuperanno della redazione di accordi stragiudiziali con i creditori o di piani attestati di risanamento. Questi documenti sono fondamentali per formalizzare le intese raggiunte e dare basi solide al percorso di ristrutturazione e rilancio della tua attività, garantendo la conformità legale e l’efficacia delle soluzioni.
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="px-4 d-flex flex-wrap justify-content-between align-items-baseline mt-5 mb-4 lh-sm">
+                                            <div>Costo del servizio:</div>
+                                            <div>
+                                                <span class="fs-2 text-primary fw-bold">150,00 €</span>
+                                                <span>(+ IVA)</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>*@
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="container py-8">
+        <div class="row g-3">
+            <div class="col-12 text-center">
+                <div class="mb-5">
+                    <h2 class="fw-bold">
+                        Perché scegliere "Ristruttura il debito e rilancia"
+                    </h2>
+                    <p>
+                        Affrontare uno squilibrio economico con il giusto supporto può fare la differenza tra una ripresa possibile e un tracollo inevitabile per i tuoi clienti. Una strategia chiara e mirata, supportata dal nostro advisor, ti consente di:
+                    </p>
+                </div>
+                <div class="mb-5">
+                    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+                        <div class="col">
+                            <div class="card border-primary rounded-0 h-100">
+                                <div class="card-body p-4">
+                                    <span class="material-symbols-outlined md-50 text-primary my-4">
+                                        flood
+                                    </span>
+                                    <h3 class="card-title h6 text-uppercase"><strong>Prevenire</strong></h3>
+                                    <p class="card-text pb-4">
+                                        l’aggravarsi della crisi, intervenendo in tempo prima che la situazione diventi irreversibile
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="card border-primary rounded-0 h-100">
+                                <div class="card-body p-4">
+                                    <span class="material-symbols-outlined md-50 text-primary my-4">
+                                        real_estate_agent
+                                    </span>
+                                    <h3 class="card-title h6 text-uppercase"><strong>Salvaguardare</strong></h3>
+                                    <p class="card-text pb-4">
+                                        il valore aziendale, proteggendo beni e attività da una svalutazione repentina
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="card border-primary rounded-0 h-100">
+                                <div class="card-body p-4">
+                                    <span class="material-symbols-outlined md-50 text-primary my-4">
+                                        person_shield
+                                    </span>
+                                    <h3 class="card-title h6 text-uppercase"><strong>Tutelare</strong></h3>
+                                    <p class="card-text pb-4">
+                                        i tuoi clienti, evitando procedure concorsuali sfavorevoli
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="card border-primary rounded-0 h-100">
+                                <div class="card-body p-4">
+                                    <span class="material-symbols-outlined md-50 text-primary my-4">
+                                        handshake
+                                    </span>
+                                    <h3 class="card-title h6 text-uppercase"><strong>Mantenere</strong></h3>
+                                    <p class="card-text pb-4">
+                                        la credibilità dell’azienda e la tua come professionista, rafforzando fiducia e relazioni con fornitori, clienti e dipendenti
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="contattaci">
+    <div class="wideColAsymmetric bg-primary d-flex flex-column flex-md-row">
+        <div class="wideColAsymmetric-right">
+            <picture>
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzionivendi/ristruttura/perche-ritrutturare-e-rilancia-w320.webp")" media="(min-width: 250px) and (max-width: 319.98px)" type="image/webp">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzionivendi/ristruttura/perche-ritrutturare-e-rilancia-w576.webp")" media="(min-width: 320px) and (max-width: 575.98px)" type="image/webp">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzionivendi/ristruttura/perche-ritrutturare-e-rilancia-w768.webp")" media="(min-width: 576px) and (max-width: 767.98px)" type="image/webp">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzionivendi/ristruttura/perche-ritrutturare-e-rilancia-w992.webp")" media="(min-width: 768px) and (max-width: 991.98px)" type="image/webp">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzionivendi/ristruttura/perche-ritrutturare-e-rilancia-w768.webp")" media="(min-width: 992px) and (max-width: 1399.98px)" type="image/webp">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzionivendi/ristruttura/perche-ritrutturare-e-rilancia-w992.webp")" media="(min-width: 1400px) and (max-width: 1919.98px)" type="image/webp">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzionivendi/ristruttura/perche-ritrutturare-e-rilancia-w1200.webp")" media="(min-width: 1920px) and (max-width: 9000px)" type="image/webp">
+
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzionivendi/ristruttura/perche-ritrutturare-e-rilancia-w320.jpg")" media="(min-width: 250px) and (max-width: 319.98px)" type="image/jpeg">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzionivendi/ristruttura/perche-ritrutturare-e-rilancia-w576.jpg")" media="(min-width: 320px) and (max-width: 575.98px)" type="image/jpeg">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzionivendi/ristruttura/perche-ritrutturare-e-rilancia-w768.jpg")" media="(min-width: 576px) and (max-width: 767.98px)" type="image/jpeg">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzionivendi/ristruttura/perche-ritrutturare-e-rilancia-w992.jpg")" media="(min-width: 768px) and (max-width: 991.98px)" type="image/jpeg">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzionivendi/ristruttura/perche-ritrutturare-e-rilancia-w768.jpg")" media="(min-width: 992px) and (max-width: 1399.98px)" type="image/jpeg">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzionivendi/ristruttura/perche-ritrutturare-e-rilancia-w992.jpg")" media="(min-width: 1400px) and (max-width: 1919.98px)" type="image/jpeg">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzionivendi/ristruttura/perche-ritrutturare-e-rilancia-w1200.jpg")" media="(min-width: 1920px) and (max-width: 9000px)" type="image/jpeg">
+
+                <img src="#" data-src="@CacheHelper.CacheFile("/assets/images/soluzionivendi/ristruttura/perche-ritrutturare-e-rilancia-w250.jpg")" width="1920" height="1080" class="lazy w-100 h-100 object-fit-cover" alt="Chi dovrebbe scegliere queste soluzioni? - Asso Aste">
+            </picture>
+        </div>
+        <div class="wideColAsymmetric-left d-flex justify-content-start">
+            <div class="wideColAsymmetric-left-inner p-5 d-flex justify-content-center h-100 flex-column">
+                <h2 class="h3 fw-bold text-white mb-4">Chi dovrebbe scegliere queste soluzioni?</h2>
+                <p class="text-white">
+                    Questo pacchetto è specificamente pensato per commercialisti, avvocati,
+                    consulenti del lavoro e altri professionisti che assistono aziende
+                    o clienti privati in situazioni di squilibrio economico o crisi d’impresa,
+                    e che necessitano di un supporto specialistico per elaborare un piano concreto
+                    e sostenibile di risanamento e rilancio. Include anche l’affiancamento
+                    a potenziali investitori interessati ad acquisire aziende in difficoltà.
+                </p>
+                <p class="text-white">
+                    Il service <strong>non si sostituisce al professionista</strong>, ma ne <strong>potenzia l’efficacia</strong>,
+                    riducendo tempi e complessità operative. Offre strumenti e know-how tecnico-organizzativo,
+                    lasciando al professionista il governo delle decisioni e delle responsabilità legali e strategiche.
+                </p>
+                <p class="text-white fst-italic">
+                    Non lasciare che la complessità della crisi condizioni il futuro dei tuoi clienti. Contatta Asso Aste per affiancarti a un advisor finanziario specializzato e costruire un percorso di rilancio efficace.
+                </p>
+                <div class="mt-5">
+                    <a href="/contatti" class="btn btn-outline-light">Contattaci</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!--
+<section id="contattaci">
+    <div class="bg-secondary position-relative">
+        <div class="position-absolute top-50 start-50 translate-middle w-100 h-100">
+            <picture>
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w320.webp")" media="(orientation: landscape ) and (min-width: 250px) and (max-width: 319.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w576.webp")" media="(orientation: landscape ) and (min-width: 320px) and (max-width: 575.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w768.webp")" media="(orientation: landscape ) and (min-width: 576px) and (max-width: 767.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w992.webp")" media="(orientation: landscape ) and (min-width: 768px) and (max-width: 991.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w1200.webp")" media="(orientation: landscape ) and (min-width: 992px) and (max-width: 1199.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w1400.webp")" media="(orientation: landscape ) and (min-width: 1200px) and (max-width: 1399.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wFHD.webp")" media="(orientation: landscape ) and (min-width: 1400px) and (max-width: 1919.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wQHD.webp")" media="(orientation: landscape ) and (min-width: 1920px) and (max-width: 2559.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wUHD.webp")" media="(orientation: landscape ) and (min-width: 2560px) and (max-width: 9000px)" type="image/webp">
+
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h560.webp")" media="(orientation: portrait ) and (min-height: 200px) and (max-height: 559.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h844.webp")" media="(orientation: portrait ) and (min-height: 560px) and (max-height: 843.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h1024.webp")" media="(orientation: portrait ) and (min-height: 844px) and (max-height: 1023.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h1366.webp")" media="(orientation: portrait ) and (min-height: 1024px) and (max-height: 2160px)" type="image/webp">
+
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w320.jpg")" media="(orientation: landscape ) and (min-width: 250px) and (max-width: 319.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w576.jpg")" media="(orientation: landscape ) and (min-width: 320px) and (max-width: 575.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w768.jpg")" media="(orientation: landscape ) and (min-width: 576px) and (max-width: 767.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w992.jpg")" media="(orientation: landscape ) and (min-width: 768px) and (max-width: 991.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w1200.jpg")" media="(orientation: landscape ) and (min-width: 992px) and (max-width: 1199.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w1400.jpg")" media="(orientation: landscape ) and (min-width: 1200px) and (max-width: 1399.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wFHD.jpg")" media="(orientation: landscape ) and (min-width: 1400px) and (max-width: 1919.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wQHD.jpg")" media="(orientation: landscape ) and (min-width: 1920px) and (max-width: 2559.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wUHD.jpg")" media="(orientation: landscape ) and (min-width: 2560px) and (max-width: 9000px)" type="image/jpeg">
+
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h560.jpg")" media="(orientation: portrait ) and (min-height: 200px) and (max-height: 559.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h844.jpg")" media="(orientation: portrait ) and (min-height: 560px) and (max-height: 843.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h1024.jpg")" media="(orientation: portrait ) and (min-height: 844px) and (max-height: 1023.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h1366.jpg")" media="(orientation: portrait ) and (min-height: 1024px) and (max-height: 2160px)" type="image/jpeg">
+
+                <img src="@CacheHelper.CacheFile("/assets/images/common/Form-w250.jpg")" width="1920" height="1080" loading="eager" fetchpriority="high" class="w-100 object-fit-cover h-100" alt="Immobili e beni selezionati: trova opportunità per il tuo business - Aste tra privati">
+            </picture>
+        </div>
+        <div class="z-1 position-relative">
+            <div class="container-xxl">
+                <div class="row justify-content-start">
+                    <div class="col-12 col-md-8 col-xl-6 py-5">
+                        <div class="bg-white p-5">
+                            <h2>
+                                <span class="h6 text-primary text-uppercase d-block">
+                                    Vuoi acquistare in asta senza rischi?
+                                </span>
+                                <span class="h3 d-block">
+                                    Contattaci
+                                </span>
+                                <span class="h6 d-block">
+                                    Contattaci per una consulenza personalizzata e scopri la soluzione più adatta alle tue esigenze!
+                                </span>
+                            </h2>
+                            @Html.Partial("forms/_form-acquisto", Model)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+-->
+@section scripts    {
+    @*<script src="@CacheHelper.CacheFile("/assets/js/auth/swiper-pianificaAcquisto.js")"></script>*@
+    @*<script src="@CacheHelper.CacheFile("/assets/js/auth/checkSys.js")"></script>*@
+
+    <script>
+        $(document).ready(function () {
+            $(".checkPlus").click(function (e) {
+                e.preventDefault();
+
+                var productData = $(this).data("product");
+
+
+                var button = $(this);
+                var action = button.data("action");
+
+                console.log("URL chiamato:", action === "add"
+                    ? '@Url.Action("AddProduct", "Soluzioni")'
+                    : '@Url.Action("RemoveProduct", "Soluzioni")');
+                console.log("Dati del prodotto inviati:", productData);
+
+                $.ajax({
+                    url: action === "add"
+                        ? '@Url.Action("AddProduct", "Soluzioni")'
+                        : '@Url.Action("RemoveProduct", "Soluzioni")',
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "html",
+
+                    data: JSON.stringify(productData),
+                    success: function (result) {
+                        $("#panelSoluzione").html(result);
+
+                        if (action === "add") {
+                            button.data("action", "remove");
+                            button.find(".checkPlus_Txt").html('Rimuovi servizio <span class="material-symbols-outlined md-24">arrow_left</span>');
+                            //button.find(".checkPlus_icon .material-symbols-outlined").text("check_circle");
+                            button.addClass("is-selected");
+                        } else {
+                            button.data("action", "add");
+                            button.find(".checkPlus_Txt").html('Aggiungi servizio <span class="material-symbols-outlined md-24">arrow_right</span>');
+                            button.find(".checkPlus_icon .material-symbols-outlined").text("add");
+                            button.removeClass("is-selected");
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("Errore durante l'operazione AJAX:", error);
+                        console.error("Status:", status);
+                        console.error("Risposta del server:", xhr.responseText);
+                        alert("Si è verificato un errore durante l'operazione. Controlla la console per i dettagli.");
+                    }
+                });
+            });
+        $("#panelSoluzione").on("click", ".delete-product-btn", function (e) {
+                e.preventDefault();
+
+                var productData = $(this).data("product");
+                var productId = productData ? productData.Id : null;
+
+                if (!productId) {
+                    console.error("ID del prodotto non trovato o non valido.");
+                    alert("Impossibile rimuovere il servizio. ID prodotto mancante.");
+                    return;
+                }
+
+
+                console.log("Chiamata a RemoveProduct per ID:", productId);
+
+                $.ajax({
+                    url: '@Url.Action("RemoveProduct", "Soluzioni")',
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "html",
+                    data: JSON.stringify({ Id: productId }),
+                    success: function (result) {
+                        $("#panelSoluzione").html(result);
+
+
+                        $(".checkPlus[data-product*='" + productId + "']").each(function() {
+                             $(this).data("action", "add");
+                             $(this).find(".checkPlus_Txt").html('Aggiungi servizio <span class="material-symbols-outlined md-24">arrow_right</span>');
+                            $(this).find(".checkPlus_icon .material-symbols-outlined").text("add");
+                             $(this).removeClass("is-selected");
+                             $(this).removeClass("border-lime");
+                            $(this).removeClass("bg-lime");
+                            $(this).addClass("border-secondary-subtle");
+                             $(this).addClass("bg-white");
+                             $(this).find(".checkPlus_icon").removeClass("active");
+                        });
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("Errore durante la rimozione del servizio (bottone elimina):", error);
+                        console.error("Stato:", status);
+                        console.error("Risposta del server:", xhr.responseText);
+                        alert("Si è verificato un errore durante la rimozione. Controlla la console per i dettagli.");
+                    }
+                });
+            });
+        });
+    </script>
+
+}

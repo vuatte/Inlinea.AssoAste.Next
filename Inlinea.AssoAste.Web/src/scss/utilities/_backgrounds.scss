@@ -1,0 +1,568 @@
+.centerBkgImg {
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+// .rightBkgImg {
+//     background-size: auto;
+//     background-position: center right;
+//     background-repeat: no-repeat;
+// }
+.whiteBarBeforeSX {
+    > div {
+        &:first-child {
+            position: relative;
+            &:before {
+                content: '';
+                background: #ffffff;
+                position: absolute;
+                top: 0;
+                left: 0;
+                height: 96px;
+                width: 100%;
+            }
+            img {
+                position: relative;
+                z-index: 1;
+            }
+        }
+        &:last-child {
+            @include media-breakpoint-up(md) {
+                margin-top: 96px;
+            }
+        }
+    }
+}
+
+/*.bg-icon {
+    &:before {
+        content: url('data:image/svg+xml,<%3Fxml version="1.0" encoding="UTF-8"%3F><svg id="Livello_1" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 156.2 100"><!-- Generator: Adobe Illustrator 29.6.1, SVG Export Plug-In . SVG Version: 2.1.1 Build 9) --><defs><style> .st0 { fill: %23fff; } </style></defs><path class="st0" d="M74.3,17.5c-6.8,9.1-11.7,20.6-14.3,30.3h-23c3.7-16.8,13.2-31.3,25.3-39.4,4.2,2.2,9.2,5.2,12,9.1Z"/><path class="st0" d="M105.8,1.7c21.4-.1,40.7,20.3,46.3,46.1h-23C123.5,26.6,109.6,2.9,86.7,1.7h19.1Z"/><path class="st0" d="M99.6,95c15.4-7.4,25.2-25.9,29.6-42.8h23c-5.3,24.1-22.6,43.6-42.4,45.9-3.7-.5-7.1-1.5-10.2-3.1Z"/><path class="st0" d="M83.4,98.3c-21.4,0-40.7-20.3-46.3-46.1h23c5.6,21.2,19.5,44.9,42.4,46.1h-19.1Z"/><path class="st0" d="M56.5,5c-15.4,7.4-25.2,25.9-29.6,42.8H3.9C9.2,23.7,26.4,4.2,46.3,1.9c3.6.5,7,1.5,10.2,3.1Z"/><path class="st0" d="M72.6,1.7c21.4-.1,40.7,20.3,46.3,46.1h-23C90.4,26.6,76.5,2.9,53.6,1.7h19Z"/><path class="st0" d="M81.7,82.5c7.1-8.8,11.7-20.6,14.2-30.3h23c-3.7,16.8-13.2,31.3-25.3,39.4-3.6-1.6-9.1-5.8-11.9-9.1Z"/><path class="st0" d="M50.2,98.3c-21.4,0-40.7-20.4-46.3-46.1h23c5.5,21.2,19.4,44.9,42.3,46.1h-19Z"/></svg>');
+    }
+}*/
+
+
+
+
+
+///GESTIONE WEBP
+//CARTA VINCENTE IN HOME PAGE
+/* JPG fallback */
+.no-webp .bgWebp-cartaVincente {
+    background-image: url('/assets/images/home/asso-aste-carta-vincente-w320.jpg');
+}
+
+@media (min-width: 320px) and (max-width: 575.98px) {
+    .no-webp .bgWebp-cartaVincente {
+        background-image: url('/assets/images/home/asso-aste-carta-vincente-w576.jpg');
+    }
+}
+
+@media (min-width: 576px) and (max-width: 767.98px) {
+    .no-webp .bgWebp-cartaVincente {
+        background-image: url('/assets/images/home/asso-aste-carta-vincente-w768.jpg');
+    }
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .no-webp .bgWebp-cartaVincente {
+        background-image: url('/assets/images/home/asso-aste-carta-vincente-w992.jpg');
+    }
+}
+
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .no-webp .bgWebp-cartaVincente {
+        background-image: url('/assets/images/home/asso-aste-carta-vincente-w1200.jpg');
+    }
+}
+
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .no-webp .bgWebp-cartaVincente {
+        background-image: url('/assets/images/home/asso-aste-carta-vincente-w1400.jpg');
+    }
+}
+
+@media (min-width: 1400px) and (max-width: 1919.98px) {
+    .no-webp .bgWebp-cartaVincente {
+        background-image: url('/assets/images/home/asso-aste-carta-vincente-wFHD.jpg');
+    }
+}
+
+@media (min-width: 1920px) and (max-width: 2559.98px) {
+    .no-webp .bgWebp-cartaVincente {
+        background-image: url('/assets/images/home/asso-aste-carta-vincente-wQHD.jpg');
+    }
+}
+
+@media (min-width: 2560px) and (max-width: 9000px) {
+    .no-webp .bgWebp-cartaVincente {
+        background-image: url('/assets/images/home/asso-aste-carta-vincente-wUHD.jpg');
+    }
+}
+
+/* WEBP */
+.webp .bgWebp-cartaVincente {
+    background-image: url('/assets/images/home/asso-aste-carta-vincente-w320.webp');
+}
+
+@media (min-width: 320px) and (max-width: 575.98px) {
+    .webp .bgWebp-cartaVincente {
+        background-image: url('/assets/images/home/asso-aste-carta-vincente-w576.webp');
+    }
+}
+
+@media (min-width: 576px) and (max-width: 767.98px) {
+    .webp .bgWebp-cartaVincente {
+        background-image: url('/assets/images/home/asso-aste-carta-vincente-w768.webp');
+    }
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .webp .bgWebp-cartaVincente {
+        background-image: url('/assets/images/home/asso-aste-carta-vincente-w992.webp');
+    }
+}
+
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .webp .bgWebp-cartaVincente {
+        background-image: url('/assets/images/home/asso-aste-carta-vincente-w1200.webp');
+    }
+}
+
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .webp .bgWebp-cartaVincente {
+        background-image: url('/assets/images/home/asso-aste-carta-vincente-w1400.webp');
+    }
+}
+
+@media (min-width: 1400px) and (max-width: 1919.98px) {
+    .webp .bgWebp-cartaVincente {
+        background-image: url('/assets/images/home/asso-aste-carta-vincente-wFHD.webp');
+    }
+}
+@media (min-width: 1920px) and (max-width: 2559.98px) {
+    .webp .bgWebp-cartaVincente {
+        background-image: url('/assets/images/home/asso-aste-carta-vincente-wQHD.webp');
+    }
+}
+@media (min-width: 2560px) and (max-width: 9000px) {
+    .webp .bgWebp-cartaVincente {
+        background-image: url('/assets/images/home/asso-aste-carta-vincente-wUHD.webp');
+    }
+}
+
+//HELP CENTER SOLUZIONE IN HOME PAGE
+/* JPG fallback */
+.no-webp .bgWebp-helpCenter {
+    background-image: url('/assets/images/home/help-center-asso-aste-w320.jpg');
+}
+
+@media (min-width: 320px) and (max-width: 575.98px) {
+    .no-webp .bgWebp-helpCenter {
+        background-image: url('/assets/images/home/help-center-asso-aste-w576.jpg');
+    }
+}
+
+@media (min-width: 576px) and (max-width: 767.98px) {
+    .no-webp .bgWebp-helpCenter {
+        background-image: url('/assets/images/home/help-center-asso-aste-w768.jpg');
+    }
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .no-webp .bgWebp-helpCenter {
+        background-image: url('/assets/images/home/help-center-asso-aste-w992.jpg');
+    }
+}
+@media (min-width: 992px) and (max-width: 9000px) {
+    .no-webp .bgWebp-helpCenter {
+        background-image: url('/assets/images/home/help-center-asso-aste-w1200.jpg');
+    }
+}
+
+/* WEBP */
+.webp .bgWebp-helpCenter {
+    background-image: url('/assets/images/home/help-center-asso-aste-w320.webp');
+}
+
+@media (min-width: 320px) and (max-width: 575.98px) {
+    .webp .bgWebp-helpCenter {
+        background-image: url('/assets/images/home/help-center-asso-aste-w576.webp');
+    }
+}
+
+@media (min-width: 576px) and (max-width: 767.98px) {
+    .webp .bgWebp-helpCenter {
+        background-image: url('/assets/images/home/help-center-asso-aste-w768.webp');
+    }
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .webp .bgWebp-helpCenter {
+        background-image: url('/assets/images/home/help-center-asso-aste-w992.webp');
+    }
+}
+@media (min-width: 992px) and (max-width: 9000px) {
+    .webp .bgWebp-helpCenter {
+        background-image: url('/assets/images/home/help-center-asso-aste-w1200.webp');
+    }
+}
+
+//SOGGETTO SPECIALIZZATO IN HOME PAGE
+/* JPG fallback */
+.no-webp .bgWebp-soggettoSpecializzato {
+    background-image: url('/assets/images/home/soggetto-specializzato-w320.jpg');
+}
+
+@media (min-width: 320px) and (max-width: 575.98px) {
+    .no-webp .bgWebp-soggettoSpecializzato {
+        background-image: url('/assets/images/home/soggetto-specializzato-w576.jpg');
+    }
+}
+
+@media (min-width: 576px) and (max-width: 9000px) {
+    .no-webp .bgWebp-soggettoSpecializzato {
+        background-image: url('/assets/images/home/soggetto-specializzato-w768.jpg');
+    }
+}
+
+/* WEBP */
+.webp .bgWebp-soggettoSpecializzato {
+    background-image: url('/assets/images/home/soggetto-specializzato-w320.webp');
+}
+
+@media (min-width: 320px) and (max-width: 575.98px) {
+    .webp .bgWebp-soggettoSpecializzato {
+        background-image: url('/assets/images/home/soggetto-specializzato-w576.webp');
+    }
+}
+
+@media (min-width: 576px) and (max-width: 9000px) {
+    .webp .bgWebp-soggettoSpecializzato {
+        background-image: url('/assets/images/home/soggetto-specializzato-w768.webp');
+    }
+}
+
+
+
+//Un modello costruito sul valore pagina Chi siamo
+/* JPG fallback */
+.no-webp .bgWebp-modelloValore {
+    background-image: url('/assets/imagesOk/chisiamo/lanostrastoria/modello-costruito-sul-valore-w320.jpg');
+}
+
+@media (min-width: 320px) and (max-width: 575.98px) {
+    .no-webp .bgWebp-modelloValore {
+        background-image: url('/assets/imagesOk/chisiamo/lanostrastoria/modello-costruito-sul-valore-w576.jpg');
+    }
+}
+
+@media (min-width: 576px) and (max-width: 767.98px) {
+    .no-webp .bgWebp-modelloValore {
+        background-image: url('/assets/imagesOk/chisiamo/lanostrastoria/modello-costruito-sul-valore-w768.jpg');
+    }
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .no-webp .bgWebp-modelloValore {
+        background-image: url('/assets/imagesOk/chisiamo/lanostrastoria/modello-costruito-sul-valore-w992.jpg');
+    }
+}
+
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .no-webp .bgWebp-modelloValore {
+        background-image: url('/assets/imagesOk/chisiamo/lanostrastoria/modello-costruito-sul-valore-w1200.jpg');
+    }
+}
+
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .no-webp .bgWebp-modelloValore {
+        background-image: url('/assets/imagesOk/chisiamo/lanostrastoria/modello-costruito-sul-valore-w1400.jpg');
+    }
+}
+
+@media (min-width: 1400px) and (max-width: 1919.98px) {
+    .no-webp .bgWebp-modelloValore {
+        background-image: url('/assets/imagesOk/chisiamo/lanostrastoria/modello-costruito-sul-valore-wFHD.jpg');
+    }
+}
+
+@media (min-width: 1920px) and (max-width: 2559.98px) {
+    .no-webp .bgWebp-modelloValore {
+        background-image: url('/assets/imagesOk/chisiamo/lanostrastoria/modello-costruito-sul-valore-wQHD.jpg');
+    }
+}
+
+@media (min-width: 2560px) and (max-width: 9000px) {
+    .no-webp .bgWebp-modelloValore {
+        background-image: url('/assets/imagesOk/chisiamo/lanostrastoria/modello-costruito-sul-valore-wUHD.jpg');
+    }
+}
+
+/* WEBP */
+.webp .bgWebp-modelloValore {
+    background-image: url('/assets/imagesOk/chisiamo/lanostrastoria/modello-costruito-sul-valore-w320.webp');
+}
+
+@media (min-width: 320px) and (max-width: 575.98px) {
+    .webp .bgWebp-modelloValore {
+        background-image: url('/assets/imagesOk/chisiamo/lanostrastoria/modello-costruito-sul-valore-w576.webp');
+    }
+}
+
+@media (min-width: 576px) and (max-width: 767.98px) {
+    .webp .bgWebp-modelloValore {
+        background-image: url('/assets/imagesOk/chisiamo/lanostrastoria/modello-costruito-sul-valore-w768.webp');
+    }
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .webp .bgWebp-modelloValore {
+        background-image: url('/assets/imagesOk/chisiamo/lanostrastoria/modello-costruito-sul-valore-w992.webp');
+    }
+}
+
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .webp .bgWebp-modelloValore {
+        background-image: url('/assets/imagesOk/chisiamo/lanostrastoria/modello-costruito-sul-valore-w1200.webp');
+    }
+}
+
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .webp .bgWebp-modelloValore {
+        background-image: url('/assets/imagesOk/chisiamo/lanostrastoria/modello-costruito-sul-valore-w1400.webp');
+    }
+}
+
+@media (min-width: 1400px) and (max-width: 1919.98px) {
+    .webp .bgWebp-modelloValore {
+        background-image: url('/assets/imagesOk/chisiamo/lanostrastoria/modello-costruito-sul-valore-wFHD.webp');
+    }
+}
+
+@media (min-width: 1920px) and (max-width: 2559.98px) {
+    .webp .bgWebp-modelloValore {
+        background-image: url('/assets/imagesOk/chisiamo/lanostrastoria/modello-costruito-sul-valore-wQHD.webp');
+    }
+}
+
+@media (min-width: 2560px) and (max-width: 9000px) {
+    .webp .bgWebp-modelloValore {
+        background-image: url('/assets/imagesOk/chisiamo/lanostrastoria/modello-costruito-sul-valore-wUHD.webp');
+    }
+}
+
+
+//pagina Il nostro metodo
+/* JPG fallback */
+.no-webp .bgWebp-metodo {
+    background-image: url('/assets/imagesOk/chisiamo/ilnostrometodo/concretezza-e-fiducia-al-mercato-delle-compravendite-w320.jpg');
+}
+
+@media (min-width: 320px) and (max-width: 575.98px) {
+    .no-webp .bgWebp-metodo {
+        background-image: url('/assets/imagesOk/chisiamo/ilnostrometodo/concretezza-e-fiducia-al-mercato-delle-compravendite-w576.jpg');
+    }
+}
+
+@media (min-width: 576px) and (max-width: 767.98px) {
+    .no-webp .bgWebp-metodo {
+        background-image: url('/assets/imagesOk/chisiamo/ilnostrometodo/concretezza-e-fiducia-al-mercato-delle-compravendite-w768.jpg');
+    }
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .no-webp .bgWebp-metodo {
+        background-image: url('/assets/imagesOk/chisiamo/ilnostrometodo/concretezza-e-fiducia-al-mercato-delle-compravendite-w992.jpg');
+    }
+}
+
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .no-webp .bgWebp-metodo {
+        background-image: url('/assets/imagesOk/chisiamo/ilnostrometodo/concretezza-e-fiducia-al-mercato-delle-compravendite-w1200.jpg');
+    }
+}
+
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .no-webp .bgWebp-metodo {
+        background-image: url('/assets/imagesOk/chisiamo/ilnostrometodo/concretezza-e-fiducia-al-mercato-delle-compravendite-w1400.jpg');
+    }
+}
+
+@media (min-width: 1400px) and (max-width: 1919.98px) {
+    .no-webp .bgWebp-metodo {
+        background-image: url('/assets/imagesOk/chisiamo/ilnostrometodo/concretezza-e-fiducia-al-mercato-delle-compravendite-wFHD.jpg');
+    }
+}
+
+@media (min-width: 1920px) and (max-width: 2559.98px) {
+    .no-webp .bgWebp-metodo {
+        background-image: url('/assets/imagesOk/chisiamo/ilnostrometodo/concretezza-e-fiducia-al-mercato-delle-compravendite-wQHD.jpg');
+    }
+}
+
+@media (min-width: 2560px) and (max-width: 9000px) {
+    .no-webp .bgWebp-metodo {
+        background-image: url('/assets/imagesOk/chisiamo/ilnostrometodo/concretezza-e-fiducia-al-mercato-delle-compravendite-wUHD.jpg');
+    }
+}
+
+/* WEBP */
+.webp .bgWebp-metodo {
+    background-image: url('/assets/imagesOk/chisiamo/ilnostrometodo/concretezza-e-fiducia-al-mercato-delle-compravendite-w320.webp');
+}
+
+@media (min-width: 320px) and (max-width: 575.98px) {
+    .webp .bgWebp-metodo {
+        background-image: url('/assets/imagesOk/chisiamo/ilnostrometodo/concretezza-e-fiducia-al-mercato-delle-compravendite-w576.webp');
+    }
+}
+
+@media (min-width: 576px) and (max-width: 767.98px) {
+    .webp .bgWebp-metodo {
+        background-image: url('/assets/imagesOk/chisiamo/ilnostrometodo/concretezza-e-fiducia-al-mercato-delle-compravendite-w768.webp');
+    }
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .webp .bgWebp-metodo {
+        background-image: url('/assets/imagesOk/chisiamo/ilnostrometodo/concretezza-e-fiducia-al-mercato-delle-compravendite-w992.webp');
+    }
+}
+
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .webp .bgWebp-metodo {
+        background-image: url('/assets/imagesOk/chisiamo/ilnostrometodo/concretezza-e-fiducia-al-mercato-delle-compravendite-w1200.webp');
+    }
+}
+
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .webp .bgWebp-metodo {
+        background-image: url('/assets/imagesOk/chisiamo/ilnostrometodo/concretezza-e-fiducia-al-mercato-delle-compravendite-w1400.webp');
+    }
+}
+
+@media (min-width: 1400px) and (max-width: 1919.98px) {
+    .webp .bgWebp-metodo {
+        background-image: url('/assets/imagesOk/chisiamo/ilnostrometodo/concretezza-e-fiducia-al-mercato-delle-compravendite-wFHD.webp');
+    }
+}
+
+@media (min-width: 1920px) and (max-width: 2559.98px) {
+    .webp .bgWebp-metodo {
+        background-image: url('/assets/imagesOk/chisiamo/ilnostrometodo/concretezza-e-fiducia-al-mercato-delle-compravendite-wQHD.webp');
+    }
+}
+
+@media (min-width: 2560px) and (max-width: 9000px) {
+    .webp .bgWebp-metodo {
+        background-image: url('/assets/imagesOk/chisiamo/ilnostrometodo/concretezza-e-fiducia-al-mercato-delle-compravendite-wUHD.webp');
+    }
+}
+
+
+//pagina Le nostre competenze
+/* JPG fallback */
+.no-webp .bgWebp-competenze {
+    background-image: url('/assets/imagesOk/chisiamo/perchesceglierci/gestione-strutturata-delle-fasi-operative-w320.jpg');
+}
+
+@media (min-width: 320px) and (max-width: 575.98px) {
+    .no-webp .bgWebp-competenze {
+        background-image: url('/assets/imagesOk/chisiamo/perchesceglierci/gestione-strutturata-delle-fasi-operative-w576.jpg');
+    }
+}
+
+@media (min-width: 576px) and (max-width: 767.98px) {
+    .no-webp .bgWebp-competenze {
+        background-image: url('/assets/imagesOk/chisiamo/perchesceglierci/gestione-strutturata-delle-fasi-operative-w768.jpg');
+    }
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .no-webp .bgWebp-competenze {
+        background-image: url('/assets/imagesOk/chisiamo/perchesceglierci/gestione-strutturata-delle-fasi-operative-w992.jpg');
+    }
+}
+
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .no-webp .bgWebp-competenze {
+        background-image: url('/assets/imagesOk/chisiamo/perchesceglierci/gestione-strutturata-delle-fasi-operative-w1200.jpg');
+    }
+}
+
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .no-webp .bgWebp-competenze {
+        background-image: url('/assets/imagesOk/chisiamo/perchesceglierci/gestione-strutturata-delle-fasi-operative-w1400.jpg');
+    }
+}
+
+@media (min-width: 1400px) and (max-width: 1919.98px) {
+    .no-webp .bgWebp-competenze {
+        background-image: url('/assets/imagesOk/chisiamo/perchesceglierci/gestione-strutturata-delle-fasi-operative-wFHD.jpg');
+    }
+}
+
+@media (min-width: 1920px) and (max-width: 2559.98px) {
+    .no-webp .bgWebp-competenze {
+        background-image: url('/assets/imagesOk/chisiamo/perchesceglierci/gestione-strutturata-delle-fasi-operative-wQHD.jpg');
+    }
+}
+
+@media (min-width: 2560px) and (max-width: 9000px) {
+    .no-webp .bgWebp-competenze {
+        background-image: url('/assets/imagesOk/chisiamo/perchesceglierci/gestione-strutturata-delle-fasi-operative-wUHD.jpg');
+    }
+}
+
+/* WEBP */
+.webp .bgWebp-competenze {
+    background-image: url('/assets/imagesOk/chisiamo/perchesceglierci/gestione-strutturata-delle-fasi-operative-w320.webp');
+}
+
+@media (min-width: 320px) and (max-width: 575.98px) {
+    .webp .bgWebp-competenze {
+        background-image: url('/assets/imagesOk/chisiamo/perchesceglierci/gestione-strutturata-delle-fasi-operative-w576.webp');
+    }
+}
+
+@media (min-width: 576px) and (max-width: 767.98px) {
+    .webp .bgWebp-competenze {
+        background-image: url('/assets/imagesOk/chisiamo/perchesceglierci/gestione-strutturata-delle-fasi-operative-w768.webp');
+    }
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .webp .bgWebp-competenze {
+        background-image: url('/assets/imagesOk/chisiamo/perchesceglierci/gestione-strutturata-delle-fasi-operative-w992.webp');
+    }
+}
+
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .webp .bgWebp-competenze {
+        background-image: url('/assets/imagesOk/chisiamo/perchesceglierci/gestione-strutturata-delle-fasi-operative-w1200.webp');
+    }
+}
+
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .webp .bgWebp-competenze {
+        background-image: url('/assets/imagesOk/chisiamo/perchesceglierci/gestione-strutturata-delle-fasi-operative-w1400.webp');
+    }
+}
+
+@media (min-width: 1400px) and (max-width: 1919.98px) {
+    .webp .bgWebp-competenze {
+        background-image: url('/assets/imagesOk/chisiamo/perchesceglierci/gestione-strutturata-delle-fasi-operative-wFHD.webp');
+    }
+}
+
+@media (min-width: 1920px) and (max-width: 2559.98px) {
+    .webp .bgWebp-competenze {
+        background-image: url('/assets/imagesOk/chisiamo/perchesceglierci/gestione-strutturata-delle-fasi-operative-wQHD.webp');
+    }
+}
+
+@media (min-width: 2560px) and (max-width: 9000px) {
+    .webp .bgWebp-competenze {
+        background-image: url('/assets/imagesOk/chisiamo/perchesceglierci/gestione-strutturata-delle-fasi-operative-wUHD.webp');
+    }
+}

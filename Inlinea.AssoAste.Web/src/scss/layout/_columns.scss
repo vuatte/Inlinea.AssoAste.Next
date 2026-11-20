@@ -1,0 +1,209 @@
+.wideCol {
+    .wideCol__overlay {
+        position: relative;
+        @include media-breakpoint-up(md) {
+            position: absolute;
+        }
+    }
+
+    .wideCol__bkg {
+        display: flex;
+        flex-direction: column;
+        .ratio {
+            overflow-x: hidden;
+        }
+
+        @include media-breakpoint-up(md) {
+            flex-direction: row;
+        }
+
+        > div {
+            width: 100%;
+
+            @include media-breakpoint-up(md) {
+                width: 50%;
+            }
+        }
+    }
+}
+
+.wideColBoot {
+    > div {
+        width: 100%;
+
+        @include media-breakpoint-up(lg) {
+            width: 50%;
+        }
+    }
+}
+
+
+.wideColTwo {
+    display: flex;
+
+    &-left {
+        width: 100%;
+
+        @include media-breakpoint-up(lg) {
+            width: 50%;
+        }
+    }
+
+    &-right {
+        width: 100%;
+
+        @include media-breakpoint-up(lg) {
+            width: 50%;
+        }
+
+        &-inner {
+            padding: 128px 7% 0 7%;
+
+            @include media-breakpoint-up(md) {
+                padding: 80px 0 0 48px;
+            }
+
+            @include media-breakpoint-up(lg) {
+                padding: 80px 0 0 134px;
+            }
+
+            @include media-breakpoint-up(xl) {
+                padding: 132px 0 0 111px;
+            }
+        }
+    }
+}
+.wideColOne {
+    display: flex;
+
+    &-left {
+        width: 100%;
+
+        @include media-breakpoint-up(lg) {
+            width: 50%;
+        }
+
+        &-inner {
+            padding: 128px 7% 0 7%;
+            width: 100%;
+
+            @include media-breakpoint-up(md) {
+                padding: 80px 0 0 48px;
+            }
+
+            @include media-breakpoint-up(lg) {
+                padding: 80px 0 0 134px;
+            }
+
+            @include media-breakpoint-up(xl) {
+                padding: 132px 0 0 111px;
+            }
+
+            @include media-breakpoint-up(xxl) {
+                width: 75%;
+            }
+        }
+    }
+
+    &-right {
+        width: 100%;
+
+        @include media-breakpoint-up(lg) {
+            width: 50%;
+        }
+    }
+}
+
+.wideColAsymmetric {
+    display: flex;
+
+    &-left {
+        width: 100%;
+
+        @include media-breakpoint-up(lg) {
+            width: 40%;
+        }
+
+        &-inner {
+            padding: 128px 7% 0 7%;
+            width: 100%;
+
+            @include media-breakpoint-up(md) {
+                padding: 80px 0 0 48px;
+            }
+
+            @include media-breakpoint-up(lg) {
+                padding: 80px 0 0 134px;
+            }
+
+            @include media-breakpoint-up(xl) {
+                padding: 132px 0 0 111px;
+            }
+
+           /* @include media-breakpoint-up(xxl) {
+                width: 75%;
+            }*/
+        }
+    }
+
+    &-right {
+        width: 100%;
+
+        @include media-breakpoint-up(lg) {
+            width: 60%;
+        }
+    }
+}
+
+.wideColThird {
+    display: flex;
+
+    &-left {
+        width: 100%;
+
+        @include media-breakpoint-up(md) {
+            width: 50%;
+        }
+
+        @include media-breakpoint-up(lg) {
+            width: 35%;
+        }
+
+        @include media-breakpoint-up(xl) {
+            width: 30%;
+        }
+
+        &-inner {
+            padding: 128px 7% 0 7%;
+            width: 100%;
+
+            @include media-breakpoint-up(md) {
+                padding: 80px 0 0 48px;
+            }
+
+            @include media-breakpoint-up(lg) {
+                padding: 80px 0 0 134px;
+            }
+
+            @include media-breakpoint-up(xl) {
+                padding: 132px 0 0 111px;
+            }
+        }
+    }
+
+    &-right {
+        width: 100%;
+
+        @include media-breakpoint-up(md) {
+            width: 50%;
+        }
+
+        @include media-breakpoint-up(lg) {
+            width: 65%;
+        }
+
+        @include media-breakpoint-up(xl) {
+            width: 70%;
+        }
+    }
+}

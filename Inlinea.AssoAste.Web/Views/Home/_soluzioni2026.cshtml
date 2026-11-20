@@ -1,0 +1,245 @@
+﻿@using Inlinea.AssoAste.Code
+
+@{
+    var formats = new[] { "avif", "webp", "jpg" };
+    var sizes = new[]
+    {
+        new { Name = "w320", Media = "(min-width: 250px) and (max-width: 319.98px)" },
+        new { Name = "w576", Media = "(min-width: 320px) and (max-width: 575.98px)" },
+        new { Name = "w576", Media = "(min-width: 576px) and (max-width: 767.98px)" },
+        new { Name = "w576", Media = "(min-width: 768px) and (max-width: 991.98px)" },
+        new { Name = "w576", Media = "(min-width: 992px) and (max-width: 1399.98px)" },
+        new { Name = "w768", Media = "(min-width: 1400px) and (max-width: 9000px)" }
+    };
+}
+
+<section class="bg-body-secondary py-5">
+    <div class="container">
+        <div class="mb-5 pb-3">
+            <div id="voglioAcquistare" class="text-start mb-4">
+                <div>
+                    <h2 class="fw-bold" data-aos="fade-up">Acquistare in asta con metodo e sicurezza</h2>
+                    <p data-aos="fade-up" data-aos-delay="100">
+                        Ti accompagniamo ONLINE nel tuo acquisto con un percorso chiaro e strutturato. Prima si comprende. Poi si presenta l’offerta.
+                    </p>
+                </div>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-6 col-xl-4" data-aos="fade-up" data-aos-delay="150">
+                    <div class="p-4 rounded-4 bg-body shadow h-100 solution-card position-relative">
+                        <a href="/come-acquistare-in-asta#trovare" class="stretched-link"></a>
+                        <div class="d-flex flex-column justify-content-between h-100">
+                            <div class="mb-3">
+                                <div class="lh-base text-primary text-uppercase d-flex flex-nowrap align-items-center gap-2 mb-4 solution-icon-wrapper">
+                                    <span class="material-symbols-outlined md-28 solution-icon">search</span>
+                                    <span class="fs-5">Trovare</span>
+                                </div>
+                                <h3 class="h4 fw-bold mb-3">
+                                    Troviamo per te l'immobile giusto
+                                </h3>
+                                <p class="lh-base">
+                                    Scegliere tra centinaia di aste può essere complesso.
+                                    Partiamo dalle tue esigenze, dal budget, 
+                                    dalla zona e dall’obiettivo per individuare 
+                                    gli immobili più in linea con ciò che cerchi.
+                                </p>
+                            </div>
+                            <div class="d-none d-lg-block px-5 position-relative">
+                                <picture>
+                                    @foreach (var format in formats)
+                                    {
+                                        foreach (var size in sizes)
+                                        {
+                                            <source srcset="#" data-srcset="@CacheHelper.CacheFile($"/assets/imagesOk/soluzioni/comeacquistareinasta/troviamo-per-te-limmobile-giusto-{size.Name}.{format}")"
+                                                    media="@size.Media"
+                                                    type="image/@format">
+                                        }
+                                    }
+                                    <img src="#" data-src="@CacheHelper.CacheFile("/assets/imagesOk/soluzioni/comeacquistareinasta/troviamo-per-te-limmobile-giusto-w250.jpg")"
+                                         width="880"
+                                         height="561"
+                                         class="lazy w-100 h-100 object-fit-contain solution-image"
+                                         alt="Troviamo per te l'immobile giusto - Asso Aste">
+                                </picture>
+                            </div>
+                            <div>
+                                <div class="mt-3 btn btn-primary text-uppercase px-4">Scopri</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-4" data-aos="fade-up" data-aos-delay="250">
+                    <div class="p-4 rounded-4 bg-body shadow h-100 solution-card position-relative">
+                        <a href="/come-acquistare-in-asta#comprendere" class="stretched-link"></a>
+                        <div class="d-flex flex-column justify-content-between h-100">
+                            <div class="mb-3">
+                                <div class="lh-base text-primary text-uppercase d-flex flex-nowrap align-items-center gap-2 mb-4 solution-icon-wrapper">
+                                    <span class="material-symbols-outlined md-28 solution-icon">psychology</span>
+                                    <span class="fs-5">Comprendere</span>
+                                </div>
+                                <h3 class="h4 fw-bold mb-3">
+                                    Hai trovato l'immobile che ti interessa?
+                                </h3>
+                                <p class="lh-base">
+                                    Prima di partecipare, analizziamo documenti, vincoli,
+                                    costi e aspetti fiscali per aiutarti 
+                                    a valutare l’operazione nel suo complesso.
+                                </p>
+                            </div>
+                            <div class="d-none d-lg-block px-5 position-relative">
+                                <picture>
+                                    @foreach (var format in formats)
+                                    {
+                                        foreach (var size in sizes)
+                                        {
+                                            <source srcset="#" data-srcset="@CacheHelper.CacheFile($"/assets/imagesOk/soluzioni/supportotecnicoalprofessionista/analisi-preventiva-del-fascicolo-{size.Name}.{format}")"
+                                                    media="@size.Media"
+                                                    type="image/@format">
+                                        }
+                                    }
+                                    <img src="#" data-src="@CacheHelper.CacheFile("/assets/imagesOk/soluzioni/supportotecnicoalprofessionista/analisi-preventiva-del-fascicolo-w250.jpg")"
+                                         width="880"
+                                         height="561"
+                                         class="lazy w-100 h-100 object-fit-contain solution-image"
+                                         alt="Troviamo per te l'immobile giusto - Asso Aste">
+                                </picture>
+                            </div>
+                            <div>
+                                <div class="mt-3 btn btn-primary text-uppercase px-4">Scopri</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-4" data-aos="fade-up" data-aos-delay="350">
+                    <div class="card-parteciparePkgHp centerBkgImg rounded-4 bg-body shadow h-100 overlay-bg overlay-bg-rounded-4 overlay-bg-gray-40 position-relative solution-card"
+                         style="background-image:url('@CacheHelper.CacheFile("/assets/imagesOk/soluzioni/comeacquistareinasta/partecipa-allasta-con-il-nostro-supporto-w1400.jpg")');">
+                        <div class="position-relative z-1 p-4 overflow-hidden h-100 rounded-4">
+                            <a href="/come-acquistare-in-asta#partecipare" class="stretched-link"></a>
+                            <div class="row g-0 h-100">
+                                <div class="">
+                                    <div class="d-flex flex-column justify-content-between h-100">
+                                        <div class="mb-8 text-light">
+                                            <div class="lh-base text-uppercase d-flex flex-nowrap align-items-center gap-2 mb-4 solution-icon-wrapper">
+                                                <span class="material-symbols-outlined md-28 solution-icon">gavel</span>
+                                                <span class="fs-5">Presentare l'offerta</span>
+                                            </div>
+                                            <h3 class="h4 fw-bold mb-3">
+                                                Prepariamo insieme la tua offerta
+                                            </h3>
+                                            <p class="lh-base">
+                                                Ti assistiamo ONLINE nella compilazione e 
+                                                nell’invio dell’offerta telematica, 
+                                                aiutandoti a completare la procedura 
+                                                e a trasmettere la documentazione che 
+                                                hai predisposto.
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <div class="mt-3 btn btn-light text-uppercase px-4">Scopri</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-none d-lg-block">
+                                <img width="887" height="700" class="position-absolute w-100 h-100 object-fit-contain z-n1" src="@CacheHelper.CacheFile("/assets/imagesOk/soluzioni/comeacquistareinasta/partecipa-allasta-con-il-nostro-supporto-02-w768.png")" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @*<div class="col-12">
+                    <div class="text-center">
+                        <a href="/come-acquistare-in-asta" class="mt-3 btn btn-primary text-uppercase px-4">Scopri</a>
+                    </div>
+                </div>*@
+            </div>
+        </div>
+
+        <div>
+            <div id="voglioVendere" class="text-start mb-4">
+                <div>
+                    <h2 class="fw-bold" data-aos="fade-up">Vendere nel giudiziario e nel privato</h2>
+                    <p data-aos="fade-up" data-aos-delay="100">
+                        Operiamo a supporto di professionisti e venditori nella gestione di vendite liquidatorie e immobiliari.
+                    </p>
+                </div>
+            </div>
+            <div class="row g-4">
+                <div class="col-xl-4" data-aos="zoom-in" data-aos-delay="150">
+                    <div class="p-4 rounded-4 centerBkgImg bg-body shadow h-100 overlay-bg overlay-bg-rounded-4 overlay-bg-gray-40 position-relative solution-card"
+                         style="background-image:url('@CacheHelper.CacheFile("/assets/imagesOk/soluzioni/affidacilatuavenditagiudiziaria/affidaci-la-tua-vendita-giudiziaria-w1400.jpg")');">
+                        <div class="d-flex flex-column justify-content-between h-100 text-light position-relative z-1">
+                            <a href="/affidaci-la-tua-vendita-giudiziaria" class="stretched-link"></a>
+                            <div class="mb-3">
+                                <div class="lh-base text-uppercase d-flex flex-column flex-nowrap align-items-start mb-4 solution-icon-wrapper">
+                                    <span class="material-symbols-outlined md-28 solution-icon">crown</span>
+                                    <span class="fs-5">Gestione della vendita come soggetto specializzato</span>
+                                </div>
+                                <h3 class="h4 fw-bold mb-3">
+                                    Aumenta la competitività e migliora i risultati nelle vendite giudiziarie
+                                </h3>
+                                <p class="lh-base">
+                                    Come soggetto specializzato nelle procedure concorsuali gestiamo
+                                    ogni fase della vendita: strategia, operatività e finalizzazione,
+                                    garantendo un processo efficiente e trasparente.
+                                </p>
+                            </div>
+                            <div>
+                                <div class="mt-3 btn btn-light text-uppercase px-4">Scopri</div>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                <div class="col-md-6 col-xl-4" data-aos="zoom-in" data-aos-delay="250">
+                    <div class="p-4 rounded-4 bg-body shadow h-100 solution-card">
+                        <div class="d-flex flex-column justify-content-between h-100">
+                            <a href="/supporto-tecnico-operativo-al-professionista" class="stretched-link"></a>
+                            <div class="mb-3">
+                                <div class="lh-base text-primary text-uppercase d-flex flex-column flex-nowrap align-items-start mb-4 solution-icon-wrapper">
+                                    <span class="material-symbols-outlined md-28 solution-icon">calculate</span>
+                                    <span class="fs-5">Supporto tecnico operativo al professionista</span>
+                                </div>
+                                <h3 class="h4 fw-bold mb-3">
+                                    Riduci il carico delle attività tecniche, aumenta l’efficacia del tuo incarico
+                                </h3>
+                                <p class="lh-base">
+                                    Affianchiamo curatori, delegati e professionisti nelle fasi tecniche della procedura,
+                                    offrendo supporto specialistico nelle attività più complesse.
+                                </p>
+                            </div>
+                            <div>
+                                <div class="mt-3 btn btn-primary text-uppercase px-4">Scopri</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-4" data-aos="zoom-in" data-aos-delay="350">
+                    <div class="p-4 rounded-4 bg-body shadow h-100 solution-card">
+                        <div class="d-flex flex-column justify-content-between h-100">
+                            <a href="/vendere-nel-privato" class="stretched-link"></a>
+                            <div class="mb-3">
+                                <div class="lh-base text-primary text-uppercase d-flex flex-column flex-nowrap align-items-start mb-4 solution-icon-wrapper">
+                                    <span class="material-symbols-outlined md-28 solution-icon">real_estate_agent</span>
+                                    <span class="fs-5">Vendere nel privato</span>
+                                </div>
+                                <h3 class="h4 fw-bold mb-3">
+                                    Vendita in sicurezza, senza complicazioni
+                                </h3>
+                                <p class="lh-base">
+                                    Che tu sia un professionista con clienti da assistere o un
+                                    privato che vuole vendere, ti affianchiamo in ogni fase
+                                    della vendita. Dalla verifica tecnica alla scelta del
+                                    metodo più efficace, garantiamo supporto chiaro,
+                                    organizzato e senza rischi.
+
+                                </p>
+                            </div>
+                            <div>
+                                <div class="mt-3 btn btn-primary text-uppercase px-4">Scopri</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>    
+</section>

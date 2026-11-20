@@ -1,0 +1,39 @@
+:root {
+    //--bs-body-color: $gray-800;
+    //--bs-body-color-rgb: 52, 58, 64;
+    //--bs-heading-color: $gray-800;
+    --bs-primary: #{$primary};
+    --bs-primary-rgb: 10, 123, 157;
+    --bs-primary-emphasis: #{$primary-emphasis};
+    //--bs-primary-text-emphasis-plus: #{$primary-emphasis-plus};
+    //--bs-primary-text-emphasis-rgb: 8, 108, 114;
+    --bs-primary-bg-subtle: #{$primary-bg-subtle};
+    --bs-primary-bg-light: #{$primary-bg-light};
+    //--bs-primary-border-subtle: #{$primary-border-subtle};
+    --bs-emphasis-color: #{$emphasis} !important;
+    --bs-emphasis-color-rgb: 188, 239, 255 !important;
+    --bs-lime: #{$lime};
+    --bs-limelight: #{$limelight};
+    //--bs-emphasis-emphasis-color: #{$emphasis-emphasis};
+    //--bs-emphasis-emphasis-color-rgb: 138, 75, 94;
+    //--bs-body-font-weight: 400;
+    //--bs-font-sans-serif: 'Open Sans', system-ui, -apple-system, "Segoe UI", "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    --bs-body-line-height: 1.75;
+    //--bs-secondary: #{$secondary};
+    //--bs-secondary-light: #{$secondary-light};
+    //--bs-secondary-rgb: 8,50,83;
+    //--bs-link-color: var(--bs-primary);
+    //--bs-link-color-rgb: var(--bs-primary-rgb);
+    // --bs-link-decoration: none;
+    //--bs-link-hover-color: var(--bs-primary-text-emphasis);
+    //--bs-link-hover-color-rgb: var(--bs-primary-text-emphasis-rgb);
+    // --bs-border-radius: 0.25rem;
+    // --bs-border-radius-sm: 0.125rem;
+    // --bs-border-radius-lg: 0.375rem;
+    //--bs-border-radius-xl: 1rem;
+    //--bs-border-radius-2xl: 2rem;
+    //--bs-border-radius-pill: 50rem;
+    // --animate-duration: 1s;
+    // --animate-delay: 1s;
+    // --animate-repeat: 1
+}

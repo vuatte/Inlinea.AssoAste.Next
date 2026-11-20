@@ -1,0 +1,55 @@
+﻿@using Inlinea.AssoAste.Code
+
+@{
+    var formats = new[] { "avif", "webp", "jpg" };
+    var sizes = new[]
+{
+        new { Name = "w320", Media = "(orientation: landscape) and (min-width: 250px) and (max-width: 319.98px)" },
+        new { Name = "w576", Media = "(orientation: landscape) and (min-width: 320px) and (max-width: 575.98px)" },
+        new { Name = "w768", Media = "(orientation: landscape) and (min-width: 576px) and (max-width: 767.98px)" },
+        new { Name = "w992", Media = "(orientation: landscape) and (min-width: 768px) and (max-width: 991.98px)" },
+        new { Name = "w1200", Media = "(orientation: landscape) and (min-width: 992px) and (max-width: 1199.98px)" },
+        new { Name = "w1400", Media = "(orientation: landscape) and (min-width: 1200px) and (max-width: 1399.98px)" },
+        new { Name = "wFHD", Media = "(orientation: landscape) and (min-width: 1400px) and (max-width: 1919.98px)" },
+        new { Name = "wQHD", Media = "(orientation: landscape) and (min-width: 1920px) and (max-width: 2559.98px)" },
+        new { Name = "wUHD", Media = "(orientation: landscape) and (min-width: 2560px) and (max-width: 9000px)" }
+    };
+}
+
+<section>
+    <div class="wideColAsymmetric bg-primary d-flex flex-column flex-md-row">
+        <div class="wideColAsymmetric-right">
+            <picture>
+                @foreach (var format in formats)
+                {
+                    foreach (var size in sizes)
+                    {
+                        <source srcset="#" data-srcset="@CacheHelper.CacheFile($"/assets/imagesOk/home/metodo-sicurezza-risultati-{size.Name}.{format}")"
+                                media="@size.Media"
+                                type="image/@format">
+                    }                   
+                }
+                <img src="#" data-src="@CacheHelper.CacheFile("/assets/imagesOk/home/metodo-sicurezza-risultati-w250.jpg")"
+                     width="1920"
+                     height="1080"
+                     loading="lazy"
+                     class="lazy w-100 h-100 object-fit-cover"
+                     alt="Vuoi affrontare una compravendita con il giusto metodo? - Asso Aste">
+            </picture>
+        </div>
+        <div class="wideColAsymmetric-left d-flex justify-content-start">
+            <div class="wideColAsymmetric-left-inner p-5 d-flex justify-content-center h-100 flex-column">
+                <h2 class="h3 fw-bold text-white">Vuoi affrontare una compravendita con il giusto metodo?</h2>
+                <p class="text-white">
+                    Asso Aste è al tuo fianco per valutare, pianificare e decidere con consapevolezza.
+                </p>
+                <p class="text-white">
+                    Perché ogni operazione ben condotta può diventare un’opportunità concreta di valore.
+                </p>
+                <div>
+                    <a href="/contatti" class="btn btn-outline-light">Contattaci</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

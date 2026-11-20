@@ -198,7 +198,51 @@ Senza `CartellaPickup` né `Host` il Backend non parte. In sviluppo imposta l'in
 
 ---
 
-## 8. Problemi comuni
+## 8. Sito pubblico (`Inlinea.AssoAste.Web`)
+
+Port del sito legacy (`..\Inlinea.AssoAste\Inlinea.AssoAste`, che resta com'è) su ASP.NET Core: stesse viste Razor, stessi URL, stessa SEO. Fase 1: home, pagine statiche, soluzioni, contatti, errori. Parla col Backend via HTTP con un token di servizio, non col DB.
+
+**Asset** (una volta, e dopo ogni modifica a `src/` o alle viste: PurgeCSS legge i `.cshtml`):
+
+```powershell
+cd Inlinea.AssoAste.Web
+npm ci
+npm run build        # -> wwwroot/assets/dist (min.js, min.css) usati dal layout
+```
+
+**Segreti** (user-secrets del progetto Web; mai nel repo):
+
+| Chiave | A cosa serve |
+|---|---|
+| `Backend:Token` | token di servizio del sito, con `allowedControllers` = `contact,incident,email` |
+| `Recaptcha:SiteKey`, `Recaptcha:SecretKey` | reCAPTCHA v3 del form Contatti (vuote = verifica saltata, come il legacy) |
+| `Recaptcha:MinScore` | facoltativa, predefinita 0.5 |
+
+`Backend:BaseUrl` è già in `appsettings.Development.json` (`https://localhost:7064/api/`).
+
+**Token di servizio**: lo emette il Backend a un utente elencato in `Auth:ServiceTokenAdmins` (user-secrets del Backend), con login Windows:
+
+```powershell
+$t = Invoke-RestMethod https://localhost:7064/auth/service-token -Method Post -UseDefaultCredentials -ContentType application/json `
+  -Body '{"client":"sito-dev","controllers":["contact","incident","email"],"networks":["127.0.0.1","::1"],"giorni":90}'
+dotnet user-secrets set "Backend:Token" $t.access_token --project Inlinea.AssoAste.Web
+```
+
+**Avvio**: `.\riavvia.ps1 -Solo Web` → https://localhost:7180 (il Backend serve solo per il form Contatti).
+
+**Confronto con il legacy** (legacy avviato da Visual Studio su https://localhost:44311):
+
+```powershell
+.\Inlinea.AssoAste.Web\scripts\confronta-pagine.ps1 -Legacy https://localhost:44311 -Nuovo https://localhost:7180
+```
+
+Differenze attese in fase 1: i form delle pagine Soluzioni puntano a controller delle fasi successive (Ticket, AcquistoProdotti); il layout usa gli asset minificati (`assets/dist`) dove il legacy usa ancora quelli di sviluppo; le pagine d'errore non mostrano più messaggio e stack trace.
+
+**Test**: `dotnet test Inlinea.AssoAste.Web.Tests -c Release`.
+
+---
+
+## 9. Problemi comuni
 
 | Sintomo | Causa probabile | Rimedio |
 |---|---|---|

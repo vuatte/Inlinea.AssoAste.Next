@@ -1,0 +1,566 @@
+﻿@model Inlinea.AssoAste.Models.TicketModel
+@using Inlinea.AssoAste.Models;
+@using Inlinea.AssoAste.Code
+
+@section metatags{
+    <title>@ViewBag.SeoTitle</title>
+    <meta name="description" content="@ViewBag.SeoDescription">
+    <meta name="keywords" content="@ViewBag.SeoKeyWords">
+}
+
+@{
+    ViewBag.heroPage = "true"; //attiva la hero delle pagine interne
+    ViewBag.HeroImage = "/soluzioniacquista/helpcenter/hero-help-center"; //specifica quale immagine utilizzare per la hero
+    ViewBag.Title = "Help Center - Assistenza offerta telematica"; //Specifica il titolo h1 della hero
+
+
+    List<BreadcrumbItem> breadCrumb = new List<BreadcrumbItem>();
+    breadCrumb.Add(new BreadcrumbItem("Home", "/"));
+    breadCrumb.Add(new BreadcrumbItem("Assistenza offerta telematica", ""));
+
+    ViewBag.Breadcrumb = breadCrumb;
+
+    var acquistaButtonModel = new Inlinea.AssoAste.Models.AcquistaButtonModel
+    {
+        ActionName = "CreateTicket",
+        ControllerName = "AcquistoProdotti",
+        Products = new List<Product>
+{
+                    new Product
+                    {
+                        Id = new Guid("45026a07-1442-f011-877a-7c1e5220dbd0"),
+                        Name = "Affidati all'Help Center",
+                        Price = 350
+                    },
+                },
+
+    };
+}
+
+<div class="container py-8">
+    <div class="row g-5">
+        <div class="col-12 col-lg-8">
+            <div class="mb-5">
+                <h2 class="fw-bold">
+                    <span class="text-primary">Affidati all’Help Center</span>
+                    <br>
+                    Assistenza completa per partecipare all’asta telematica in sicurezza
+                </h2>
+                <p>
+                    Partecipare a un’asta significa sapersi muovere con sicurezza tra procedure digitali e regole precise. Per chi si avvicina a questo mondo per la prima volta, o per chi desidera evitare errori formali che potrebbero compromettere la validità dell’offerta, il nostro <strong>Help Center</strong> è il punto di partenza giusto: una guida chiara, accessibile, pensata per accompagnarti passo dopo passo.
+                </p>
+            </div>
+        </div>
+        <div class="col-12 col-lg-4">
+            <div>
+                @Html.Partial("cards/_panelSoluzione-statico-helpcenter", acquistaButtonModel)
+            </div>
+            @*<div id="panelSoluzione" class="sticky-top sticky-top-compensate-sidebar card-panelSoluzione">
+                @Html.Partial("cards/_panelSoluzione", acquistaButtonModel)
+            </div>*@
+        </div>
+    </div>
+</div>
+
+<section>
+    <div class="wideColOne whiteBarBeforeSX d-flex flex-column flex-md-row">
+        <div class="bg-primary wideColOne-right ">
+            <picture>
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/helpcenter/help-center-asso-aste-w320.webp")" media="(min-width: 250px) and (max-width: 319.98px)" type="image/webp">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/helpcenter/help-center-asso-aste-w576.webp")" media="(min-width: 320px) and (max-width: 575.98px)" type="image/webp">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/helpcenter/help-center-asso-aste-w768.webp")" media="(min-width: 576px) and (max-width: 767.98px)" type="image/webp">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/helpcenter/help-center-asso-aste-w992.webp")" media="(min-width: 768px) and (max-width: 991.98px)" type="image/webp">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/helpcenter/help-center-asso-aste-w1200.webp")" media="(min-width: 992px) and (max-width: 1199.98px)" type="image/webp">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/helpcenter/help-center-asso-aste-w1400.webp")" media="(min-width: 1200px) and (max-width: 1399.98px)" type="image/webp">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/helpcenter/help-center-asso-aste-wFHD.webp")" media="(min-width: 1400px) and (max-width: 9000px)" type="image/webp">
+
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/helpcenter/help-center-asso-aste-w320.jpg")" media="(min-width: 250px) and (max-width: 319.98px)" type="image/jpeg">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/helpcenter/help-center-asso-aste-w576.jpg")" media="(min-width: 320px) and (max-width: 575.98px)" type="image/jpeg">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/helpcenter/help-center-asso-aste-w768.jpg")" media="(min-width: 576px) and (max-width: 767.98px)" type="image/jpeg">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/helpcenter/help-center-asso-aste-w992.jpg")" media="(min-width: 768px) and (max-width: 991.98px)" type="image/jpeg">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/helpcenter/help-center-asso-aste-w1200.jpg")" media="(min-width: 992px) and (max-width: 1199.98px)" type="image/jpeg">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/helpcenter/help-center-asso-aste-w1400.jpg")" media="(min-width: 1200px) and (max-width: 1399.98px)" type="image/jpeg">
+                <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/helpcenter/help-center-asso-aste-wFHD.jpg")" media="(min-width: 1400px) and (max-width: 9000px)" type="image/jpeg">
+
+                <img src="#" data-src="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/helpcenter/help-center-asso-aste-w250.jpg")" width="1920" height="1080" class="lazy w-100 h-100 object-fit-cover" alt="Una guida esperta per la presentazione dell’offerta telematica - Asso Aste">
+            </picture>
+        </div>
+        <div class="bg-primary wideColOne-left d-flex justify-content-start">
+            <div class="wideColOne-left-inner p-5 d-flex justify-content-center h-100 flex-column">
+                <h2 class="fw-bold text-white">Help Center: una guida esperta per la presentazione dell’offerta telematica</h2>
+                <p class="text-white">
+                    L'<strong>Help Center</strong> di Asso Aste è gestito da uno staff altamente qualificato, con anni di esperienza nel mondo delle aste. I nostri professionisti conoscono a fondo le normative e le regole, e sono abili nel navigare tra la complessità del modulo ministeriale e nella gestione della sua corretta compilazione. Siamo in grado di semplificare il processo di presentazione dell’offerta telematica, garantendo che ogni passaggio venga effettuato in modo corretto e conforme alle normative, evitando errori e incomprensioni.
+                </p>
+                <!--
+                <div class="mt-4">
+                    <a href="#" class="btn btn-outline-light">Call to action</a>
+                </div>
+                    -->
+            </div>
+        </div>
+    </div>
+</section>
+
+@*<section>
+        <div class="bg-body-secondary py-5">
+            <div class="container">
+                <div class="row">
+                    <div class="col-12 col-md-6">
+                        <div class="ratio ratio-4x3">
+                            <img src="@CacheHelper.CacheFile("/assets/images/chisiamo/ChiSiamo-professionisti.jpeg")" width="1920" height="1080" class="w-100 object-fit-cover h-100" alt="Immobili e beni selezionati: trova opportunità per il tuo business - Aste tra privati">
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <div>
+                            <div class="text-primary text-uppercase small mb-2">Cosa include il pacchetto "Affidati all'Help Center"?</div>
+                            <h2 class="h4 text-primary fw-bold mb-4">
+                                Scopri la nostra consulenza passo dopo passo
+                            </h2>
+                            <div class="accordion accordionTrasp accordion-flush" id="accordionSoluzioniProf">
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOneProf" aria-expanded="true" aria-controls="collapseOneProf">
+                                            <span class="d-flex flex-nowrap flex-grow-1">
+                                                <span class="fw-medium me-2">01</span>
+                                                <span class="fw-bold text-primary">Compilazione guidata dell’offerta telematica</span>
+                                            </span>
+                                        </button>
+                                    </h2>
+                                    <div id="collapseOneProf" class="accordion-collapse collapse show" data-bs-parent="accordionSoluzioniProf">
+                                        <div class="accordion-body">
+                                            Assistenza da remoto per compilare correttamente il modulo ministeriale
+                                            e verificare che tutti i dati siano conformi alla procedura. 
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwoProf" aria-expanded="false" aria-controls="collapseTwoProf">
+                                            <span class="d-flex flex-nowrap flex-grow-1">
+                                                <span class="fw-medium me-2">02</span>
+                                                <span class="fw-bold text-primary">Verifica documenti</span>
+                                            </span>
+                                        </button>
+                                    </h2>
+                                    <div id="collapseTwoProf" class="accordion-collapse collapse" data-bs-parent="accordionSoluzioniProf">
+                                        <div class="accordion-body">
+                                            Controllo della documentazione richiesta
+                                            (identità dell’offerente, dichiarazioni, versamenti),
+                                            per garantirne la completezza e la validità. 
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThreeProf" aria-expanded="false" aria-controls="collapseThreeProf">
+                                            <span class="d-flex flex-nowrap flex-grow-1">
+                                                <span class="fw-medium me-2">03</span>
+                                                <span class="fw-bold text-primary">Deposito telematico dell’offerta</span>
+                                            </span>
+                                        </button>
+                                    </h2>
+                                    <div id="collapseThreeProf" class="accordion-collapse collapse" data-bs-parent="accordionSoluzioniProf">
+                                        <div class="accordion-body">
+                                            Gestiamo l’invio dell’offerta tramite il portale ministeriale,
+                                            garantendo la corretta trasmissione e la ricezione della ricevuta telematica,
+                                            prova essenziale della partecipazione all’asta.
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFourProf" aria-expanded="false" aria-controls="collapseFourProf">
+                                            <span class="d-flex flex-nowrap flex-grow-1">
+                                                <span class="fw-medium me-2">04</span>
+                                                <span class="fw-bold text-primary">Attivazione firma digitale</span>
+                                            </span>
+                                        </button>
+                                    </h2>
+                                    <div id="collapseFourProf" class="accordion-collapse collapse" data-bs-parent="accordionSoluzioniProf">
+                                        <div class="accordion-body">
+                                            <p>
+                                                Forniamo la firma digitale, essenziale per la sottoscrizione dell’offerta,
+                                                a garanzia dell’autenticità e della validità legale.
+                                                e il supporto tecnico necessario per garantire
+                                                un deposito dell’offerta sicuro e conforme alla normativa.
+                                            </p>
+                                            <p>
+                                                <em>
+                                                    Inoltre, se necessario, ti aiuteremo a ottenere una casella PEC,
+                                                    indispensabile per la trasmissione delle offerte telematiche.
+                                                </em>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>*@
+
+<section>
+    <div class="container py-8">
+        <div class="row g-3">
+            <div class="col-12 text-center">
+                <div class="mb-5">
+                    <h2 class="fw-bold">
+                        Perché affidarsi al nostro Help Center?
+                    </h2>
+                    <p>
+                        Con il supporto del nostro team puoi affrontare ogni fase con sicurezza e semplicità. Ti aiutiamo a:  
+                    </p>
+                </div>
+                <div class="mb-5">
+                    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+                        <div class="col">
+                            <div class="card border-primary rounded-0 h-100">
+                                <div class="card-body p-4">
+                                    <span class="material-symbols-outlined md-50 text-primary my-4">
+                                        checkbook
+                                    </span>
+                                    <h3 class="card-title h6 text-uppercase"><strong>Compilare tutto in modo corretto</strong></h3>
+                                    <p class="card-text pb-4">
+                                        assicurandoti che ogni modulo e documento sia perfettamente conforme
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="card border-primary rounded-0 h-100">
+                                <div class="card-body p-4">
+                                    <span class="material-symbols-outlined md-50 text-primary my-4">
+                                        sync_saved_locally
+                                    </span>
+                                    <h3 class="card-title h6 text-uppercase"><strong>Usare la piattaforma con facilità</strong></h3>
+                                    <p class="card-text pb-4">
+                                        guidandoti passo dopo passo nelle operazioni più importanti
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="card border-primary rounded-0 h-100">
+                                <div class="card-body p-4">
+                                    <span class="material-symbols-outlined md-50 text-primary my-4">
+                                        approval_delegation
+                                    </span>
+                                    <h3 class="card-title h6 text-uppercase"><strong>Evitare errori che invalidano l’offerta</strong></h3>
+                                    <p class="card-text pb-4">
+                                        garantendoti una partecipazione efficace e senza intoppi
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="card border-primary rounded-0 h-100">
+                                <div class="card-body p-4">
+                                    <span class="material-symbols-outlined md-50 text-primary my-4">
+                                        ink_pen
+                                    </span>
+                                    <h3 class="card-title h6 text-uppercase"><strong>Gestire gli strumenti digitali</strong></h3>
+                                    <p class="card-text pb-4">
+                                        come firma elettronica e PEC, con il nostro supporto sempre a disposizione
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+@*ROBE*@
+<section>
+    <div class="overflow-hidden">
+        <div class="row g-0 g-lg-4">
+            <div class="col-12 col-lg-4">
+                <div class="d-flex justify-content-center align-items-center p-5 pb-3 bg-primary text-white w-100 h-100">
+                    <div>
+                        <h2 class="h4 fw-bold text-center text-lg-start">
+                            Cosa include il pacchetto “Affidati all’Help Center”
+                        </h2>
+                        <p class="text-center text-lg-start">
+                            Scopri la nostra consulenza passo dopo passo
+                        </p>
+                        <div class="swiper-pagination swiper-pagination-inverse text-lg-start position-relative"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-lg-8">
+                <!-- swiper slide -->
+
+                <div id="swiperHelpCenter" class="swiper">
+                    <div class="swiper-wrapper">
+                        <div class="swiper-slide h-100">
+                            <div class="position-relative overlay-bg overlay-bg-gray-50 h-100">
+                                <img src="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/helpcenter/help-verifica-documenti.jpg")" width="1920" height="1920" class="w-100 h-100 object-fit-cover" alt="Verifica documenti  offerta telematica - Asso Aste">
+
+                                <div class="position-absolute text-white top-0 start-0 end-0 bottom-0 z-1 p-4 mt-3">
+                                    <h3 class="fw-bold h5 text-uppercase">
+                                        Verifica documenti 
+                                    </h3>
+                                    <p class="mb-0">
+                                        Effettuiamo un controllo della documentazione richiesta (identità dell’offerente, dichiarazioni, versamenti), per garantirne la completezza e la validità. 
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="swiper-slide h-100">
+                            <div class="position-relative overlay-bg overlay-bg-gray-50 h-100">
+
+                                <img src="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/helpcenter/help-firma-digitale.jpg")" width="1920" height="1920" class="w-100 h-100 object-fit-cover" alt="Attivazione firma digitale - Asso Aste">
+
+                                <div class="position-absolute text-white top-0 start-0 end-0 bottom-0 z-1 p-4 mt-3">
+                                    <h3 class="fw-bold h5 text-uppercase">Attivazione firma digitale  </h3>
+                                    <p class="mb-0">
+                                        Forniamo la firma digitale, essenziale per la sottoscrizione dell’offerta, a garanzia dell’autenticità e della validità legale. e il supporto tecnico necessario per garantire un deposito dell’offerta sicuro e conforme alla normativa. 
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="swiper-slide h-100">
+                            <div class="position-relative overlay-bg overlay-bg-gray-50 h-100">
+                                <img src="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/helpcenter/help-compilazione-guidata.jpg")" width="1920" height="1920" class="w-100 h-100 object-fit-cover" alt="Compilazione guidata dell'offerta telematica - Asso Aste">
+
+                                <div class="position-absolute text-white top-0 start-0 end-0 bottom-0 z-1 p-4 mt-3">
+                                    <h3 class="fw-bold h5 text-uppercase">Compilazione guidata dell’offerta telematica  </h3>
+                                    <p class="mb-0">
+                                        Offriamo assistenza da remoto per compilare correttamente il modulo ministeriale e verificare che tutti i dati siano conformi alla procedura.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="swiper-slide h-100">
+                            <div class="position-relative overlay-bg overlay-bg-gray-50 h-100">
+
+                                <img src="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/helpcenter/help-deposito-telematico.jpg")" width="1920" height="1920" class="w-100 h-100 object-fit-cover" alt="Deposito telematico dell’offerta - Asso Aste">
+
+                                <div class="position-absolute text-white top-0 start-0 end-0 bottom-0 z-1 p-4 mt-3">
+                                    <h3 class="fw-bold h5 text-uppercase">Deposito telematico dell’offerta  </h3>
+                                    <p class="mb-0">
+                                        Gestiamo l’invio dell’offerta tramite il portale ministeriale, garantendo la corretta trasmissione e la ricezione della ricevuta telematica, prova essenziale della partecipazione all’asta.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- swiper slide -->
+            </div>
+        </div>
+    </div>
+
+</section>
+
+
+<!--<section>
+    <div class="wideColThird d-flex flex-column flex-md-row position-relative">
+        <div class="wideColThird-left d-flex justify-content-start bg-primary text-white">
+            <div class="wideColThird-left-inner p-3 p-lg-5 d-flex justify-content-center h-100 flex-column">
+                <h2 class="h4 fw-bold">
+                    Cosa include il pacchetto “Affidati all’Help Center”
+                </h2>
+                <p>
+                    Scopri la nostra consulenza passo dopo passo
+                </p>
+            </div>
+        </div>
+
+        <div class="wideColThird-right">-->
+<!-- swiper slide -->
+<!--<div>
+    <div id="swiperHelpCenter" class="swiper ms-0 ms-md-4 mt-4 mt-md-0">
+        <div class="swiper-wrapper">
+            <div class="swiper-slide">
+                <div class="position-relative overlay-bg overlay-bg-gray-50">
+                    <div class="ratio ratio-1x1">
+                        <img src="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/helpcenter/help-compilazione-guidata.jpg")" width="1920" height="1920" class="w-100 h-100 object-fit-cover" alt="Compilazione guidata dell'offerta telematica - Asso Aste">
+                    </div>
+                    <div class="position-absolute text-white top-0 start-0 end-0 bottom-0 z-1 p-4 mt-3">
+                        <h3 class="fw-bold h5 text-uppercase">Compilazione guidata dell’offerta telematica  </h3>
+                        <p>
+                            Assistenza da remoto per compilare correttamente il modulo ministeriale e verificare che tutti i dati siano conformi alla procedura. 
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="swiper-slide">
+                <div class="position-relative overlay-bg overlay-bg-gray-50">
+                    <div class="ratio ratio-1x1">
+                        <img src="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/helpcenter/help-verifica-documenti.jpg")" width="1920" height="1920" class="w-100 h-100 object-fit-cover" alt="Verifica documenti  offerta telematica - Asso Aste">
+                    </div>
+                    <div class="position-absolute text-white top-0 start-0 end-0 bottom-0 z-1 p-4 mt-3">
+                        <h3 class="fw-bold h5 text-uppercase">
+                            Verifica documenti 
+                        </h3>
+                        <p>
+                            Controllo della documentazione richiesta (identità dell’offerente, dichiarazioni, versamenti), per garantirne la completezza e la validità. 
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="swiper-slide">
+                <div class="position-relative overlay-bg overlay-bg-gray-50">
+                    <div class="ratio ratio-1x1">
+                        <img src="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/helpcenter/help-deposito-telematico.jpg")" width="1920" height="1920" class="w-100 h-100 object-fit-cover" alt="Deposito telematico dell’offerta - Asso Aste">
+                    </div>
+                    <div class="position-absolute text-white top-0 start-0 end-0 bottom-0 z-1 p-4 mt-3">
+                        <h3 class="fw-bold h5 text-uppercase">Deposito telematico dell’offerta  </h3>
+                        <p>
+                            Gestiamo l’invio dell’offerta tramite il portale ministeriale, garantendo la corretta trasmissione e la ricezione della ricevuta telematica, prova essenziale della partecipazione all’asta.  
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="swiper-slide">
+                <div class="position-relative overlay-bg overlay-bg-gray-50">
+                    <div class="ratio ratio-1x1">
+                        <img src="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/helpcenter/help-firma-digitale.jpg")" width="1920" height="1920" class="w-100 h-100 object-fit-cover" alt="Attivazione firma digitale - Asso Aste">
+                    </div>
+                    <div class="position-absolute text-white top-0 start-0 end-0 bottom-0 z-1 p-4 mt-3">
+                        <h3 class="fw-bold h5 text-uppercase">Attivazione firma digitale  </h3>
+                        <p>
+                            Forniamo la firma digitale, essenziale per la sottoscrizione dell’offerta, a garanzia dell’autenticità e della validità legale e il supporto tecnico necessario per garantire un deposito dell’offerta sicuro e conforme alla normativa.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="swiper-pagination position-absolute bottom-0 start-0 w-auto p-3 p-lg-5"></div>
+</div>-->
+<!-- swiper slide -->
+<!--</div>
+    </div>
+</section>-->
+
+<section>
+    <div class="container py-5">
+        <div class="row g-3">
+            <div class="col-12">
+                <div class="d-block d-md-flex align-items-center bg-primary p-4 text-primary border-bottom border-primary border-4 w-100" style="--bs-bg-opacity: .1;">
+                    <div class="d-block d-md-flex text-center mx-4">
+                        <span class="material-symbols-outlined md-50 align-self-center">
+                            notifications_active
+                        </span>
+                    </div>
+                    <div class="d-block d-md-flex ms-md-4 text-center text-md-start">
+                        <p class="mb-0">
+                            <span class="text-uppercase"><strong>Servizio extra</strong></span>
+                            <br>
+                            <i>Se necessario, ti aiuteremo a ottenere una casella PEC, indispensabile per la trasmissione delle offerte telematiche.</i>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="pt-4 pb-8">
+    <div class="wideColOne d-flex flex-column flex-md-row">
+        <div class="wideColOne-right">
+            <img src="~/assets/images/soluzioniacquista/helpcenter/help-pacchetto.jpg" data-src="~/assets/images/soluzioniacquista/helpcenter/help-pacchetto.jpg" width="1920" height="1080" class="lazy w-100 h-100 object-fit-cover entered loaded" alt="Asso Aste - Aste tra privati - chi dovrebbe acquistare questo pacchetto" data-ll-status="loaded">
+        </div>
+        <div class="wideColOne-left d-flex justify-content-start">
+            <div class="wideColOne-left-inner p-5 d-flex justify-content-center h-100 flex-column">
+                <h2 class="h4 fw-bold">Chi dovrebbe scegliere questo pacchetto? </h2>
+                <p>
+                    Questo pacchetto è ideale per chi si avvicina al mondo delle aste per la prima volta, per chi desidera evitare errori formali che potrebbero compromettere la validità dell’offerta, o per chi cerca un supporto esperto nella partecipazione a un’asta telematica.
+                </p>
+                <p>
+                    <strong>
+                        Il tuo successo in asta, a portata di click. Scopri come il nostro Help Center può trasformare la tua partecipazione da complessa a vincente. Contattaci ora.
+                    </strong>
+                </p>
+                <div class="mt-4">
+                    <a href="/contatti" class="btn btn-primary">Contattaci</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+<section id="contattaci"></section>
+<!--
+<section id="contattaci">
+    <div class="bg-secondary position-relative">
+        <div class="position-absolute top-50 start-50 translate-middle w-100 h-100">
+            <picture>
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w320.webp")" media="(orientation: landscape ) and (min-width: 250px) and (max-width: 319.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w576.webp")" media="(orientation: landscape ) and (min-width: 320px) and (max-width: 575.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w768.webp")" media="(orientation: landscape ) and (min-width: 576px) and (max-width: 767.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w992.webp")" media="(orientation: landscape ) and (min-width: 768px) and (max-width: 991.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w1200.webp")" media="(orientation: landscape ) and (min-width: 992px) and (max-width: 1199.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w1400.webp")" media="(orientation: landscape ) and (min-width: 1200px) and (max-width: 1399.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wFHD.webp")" media="(orientation: landscape ) and (min-width: 1400px) and (max-width: 1919.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wQHD.webp")" media="(orientation: landscape ) and (min-width: 1920px) and (max-width: 2559.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wUHD.webp")" media="(orientation: landscape ) and (min-width: 2560px) and (max-width: 9000px)" type="image/webp">
+
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h560.webp")" media="(orientation: portrait ) and (min-height: 200px) and (max-height: 559.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h844.webp")" media="(orientation: portrait ) and (min-height: 560px) and (max-height: 843.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h1024.webp")" media="(orientation: portrait ) and (min-height: 844px) and (max-height: 1023.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h1366.webp")" media="(orientation: portrait ) and (min-height: 1024px) and (max-height: 2160px)" type="image/webp">
+
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w320.jpg")" media="(orientation: landscape ) and (min-width: 250px) and (max-width: 319.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w576.jpg")" media="(orientation: landscape ) and (min-width: 320px) and (max-width: 575.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w768.jpg")" media="(orientation: landscape ) and (min-width: 576px) and (max-width: 767.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w992.jpg")" media="(orientation: landscape ) and (min-width: 768px) and (max-width: 991.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w1200.jpg")" media="(orientation: landscape ) and (min-width: 992px) and (max-width: 1199.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w1400.jpg")" media="(orientation: landscape ) and (min-width: 1200px) and (max-width: 1399.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wFHD.jpg")" media="(orientation: landscape ) and (min-width: 1400px) and (max-width: 1919.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wQHD.jpg")" media="(orientation: landscape ) and (min-width: 1920px) and (max-width: 2559.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wUHD.jpg")" media="(orientation: landscape ) and (min-width: 2560px) and (max-width: 9000px)" type="image/jpeg">
+
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h560.jpg")" media="(orientation: portrait ) and (min-height: 200px) and (max-height: 559.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h844.jpg")" media="(orientation: portrait ) and (min-height: 560px) and (max-height: 843.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h1024.jpg")" media="(orientation: portrait ) and (min-height: 844px) and (max-height: 1023.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h1366.jpg")" media="(orientation: portrait ) and (min-height: 1024px) and (max-height: 2160px)" type="image/jpeg">
+
+                <img src="@CacheHelper.CacheFile("/assets/images/common/Form-w250.jpg")" width="1920" height="1080" loading="eager" fetchpriority="high" class="w-100 object-fit-cover h-100" alt="Immobili e beni selezionati: trova opportunità per il tuo business - Aste tra privati">
+            </picture>
+        </div>
+        <div class="z-1 position-relative">
+            <div class="container-xxl">
+                <div class="row justify-content-start">
+                    <div class="col-12 col-md-8 col-xl-6 py-5">
+                        <div class="bg-white p-5">
+                            <h2>
+                                <span class="h6 text-primary text-uppercase d-block">
+                                    Vuoi acquistare in asta senza rischi?
+                                </span>
+                                <span class="h3 d-block">
+                                    Contattaci
+                                </span>
+                                <span class="h6 d-block">
+                                    Contattaci per una consulenza personalizzata e scopri la soluzione più adatta alle tue esigenze!
+                                </span>
+                            </h2>
+                            @Html.Partial("forms/_form-acquisto", Model)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+-->
+
+
+
+
+@section scripts    {
+    @*<script src="@CacheHelper.CacheFile("/assets/js/auth/swiper-helpcenter.js")"></script>*@
+}

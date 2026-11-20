@@ -1,0 +1,90 @@
+﻿.table {
+    /*    --bs-table-color-type: initial;
+    --bs-table-bg-type: initial;
+    --bs-table-color-state: initial;
+    --bs-table-bg-state: initial;
+    --bs-table-color: var(--bs-emphasis-color);
+    --bs-table-bg: var(--bs-body-bg);*/
+    --bs-table-border-color: var(--bs-border-color);
+    /*    --bs-table-accent-bg: transparent;
+    --bs-table-striped-color: var(--bs-emphasis-color);
+    --bs-table-striped-bg: rgba(var(--bs-emphasis-color-rgb), 0.05);
+    --bs-table-active-color: var(--bs-emphasis-color);
+    --bs-table-active-bg: rgba(var(--bs-emphasis-color-rgb), 0.1);
+    --bs-table-hover-color: var(--bs-emphasis-color);
+    --bs-table-hover-bg: rgba(var(--bs-emphasis-color-rgb), 0.075);
+    width: 100%;
+    margin-bottom: 1rem;
+    vertical-align: top;
+    border-color: var(--bs-table-border-color);*/
+}
+
+.table-light {
+    /*    --bs-table-color: #000;
+    --bs-table-bg: #f8f9fa;*/
+    --bs-table-border-color: #{$gray-300};
+    /*    --bs-table-striped-bg: #ecedee;
+    --bs-table-striped-color: #000;
+    --bs-table-active-bg: #dfe0e1;
+    --bs-table-active-color: #000;
+    --bs-table-hover-bg: #e5e6e7;
+    --bs-table-hover-color: #000;
+    color: var(--bs-table-color);*/
+    border-color: var(--bs-table-border-color);
+}
+
+.table > :not(caption) > * > * {
+    padding: 0.75rem 1.25rem;
+    color: var(--bs-body-color);
+}
+
+table {
+    tr {
+        td {
+            //padding: 1rem !important;
+            //vertical-align: middle;
+        }
+    }
+}
+
+@include media-breakpoint-down(md) {
+    table thead {
+        display: none;
+    }
+
+    table {
+        tr {
+            display: block;
+            box-shadow: $box-shadow;
+            border-radius: $border-radius;
+            margin-bottom: 1rem;
+
+            &:last-child {
+                margin-bottom: 0;
+            }
+
+            td {
+                display: block;
+                text-align: right;
+                padding: 1rem !important;
+                background-color: var(--bs-tertiary-bg) !important;
+                border-bottom: $border-width $border-style $border-color !important;
+
+                &:before {
+                    content: attr(data-label);
+                    float: left;
+                    font-weight: $font-weight-bold;
+                }
+
+                &:first-child {
+                    border-radius: $border-radius $border-radius 0 0;
+                }
+
+                &:last-child {
+                    border-radius: 0 0 $border-radius $border-radius;
+                    border-bottom: none !important;
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,38 @@
+// ============================================
+// Tooltips personalizzati
+// ============================================
+
+.tooltip {
+    // Tooltip con sfondo scuro e testo chiaro
+    .tooltip-inner {
+        background-color: $body-color;
+        color: $body-bg;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        padding: 0.5rem 0.75rem;
+        max-width: 280px;
+        text-align: left;
+        font-size: 0.875rem;
+        line-height: 1.5;
+    }
+
+    // Freccia del tooltip
+    &.bs-tooltip-top .tooltip-arrow::before,
+    &.bs-tooltip-auto[data-popper-placement^="top"] .tooltip-arrow::before {
+        border-top-color: $body-color;
+    }
+
+    &.bs-tooltip-end .tooltip-arrow::before,
+    &.bs-tooltip-auto[data-popper-placement^="right"] .tooltip-arrow::before {
+        border-right-color: $body-color;
+    }
+
+    &.bs-tooltip-bottom .tooltip-arrow::before,
+    &.bs-tooltip-auto[data-popper-placement^="bottom"] .tooltip-arrow::before {
+        border-bottom-color: $body-color;
+    }
+
+    &.bs-tooltip-start .tooltip-arrow::before,
+    &.bs-tooltip-auto[data-popper-placement^="left"] .tooltip-arrow::before {
+        border-left-color: $body-color;
+    }
+}

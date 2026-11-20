@@ -1,0 +1,21 @@
+.offcanvas-header {
+    a {
+        position: absolute;
+        right: 32px;
+        top: 44px;
+    }
+}
+.offcanvas-body {
+    padding-top: 6rem;
+    .logo {
+        svg {
+            width: 240px;
+            height: 40px;
+        }
+    }
+    .icon {
+        width: 16px;
+        height: 16px;
+
+    }
+}

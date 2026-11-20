@@ -1,0 +1,94 @@
+$custom-spacers: (
+    6: $spacer * 3.5,
+    7: $spacer * 4,
+    8: $spacer * 5,
+    //9: $spacer * 6,
+    //10: $spacer * 7
+);
+$spacers: map-merge($spacers, $custom-spacers);
+
+
+$custom-font-sizes: (
+    //1: $h1-font-size,
+    //2: $h2-font-size,
+    //3: $h3-font-size,
+    //4: $h4-font-size,
+    //5: $h5-font-size,
+    //6: $h6-font-size,
+    7: 0.875rem,
+    8: 0.75rem
+);
+$font-sizes: map-merge($font-sizes, $custom-font-sizes);
+
+
+// // Create your own map
+// $custom-theme-colors: (
+//   "custom-color": #900
+// );
+
+//// Merge the maps
+//$theme-colors: map-merge($theme-colors, $custom-theme-colors);
+//// Remove the colors you don't want
+//$theme-colors: map-remove($theme-colors, "danger");
+
+
+// $custom-grid-breakpoints: (
+//     //xs: 0,
+//     xsm: 480px,
+//     //sm: 576px,
+//     //md: 768px,
+//     //lg: 992px,
+//     //xl: 1200px,
+//     //xxl: 1400px
+//     xxxl: 1600px
+// );
+// $grid-breakpoints: map-merge($grid-breakpoints, $custom-grid-breakpoints);
+
+
+// @each $breakpoint in map-keys($grid-breakpoints) {
+//     @include media-breakpoint-up($breakpoint) {
+//         $infix: breakpoint-infix($breakpoint, $grid-breakpoints);
+
+//         .border#{$infix}-top {
+//             border-top: $border-width solid $border-color !important;
+//         }
+
+//         .border#{$infix}-end {
+//             border-right: $border-width solid $border-color !important;
+//         }
+
+//         .border#{$infix}-bottom {
+//             border-bottom: $border-width solid $border-color !important;
+//         }
+
+//         .border#{$infix}-start {
+//             border-left: $border-width solid $border-color !important;
+//         }
+
+//         .border#{$infix}-top-0 {
+//             border-top: 0 !important;
+//         }
+
+//         .border#{$infix}-end-0 {
+//             border-right: 0 !important;
+//         }
+
+//         .border#{$infix}-bottom-0 {
+//             border-bottom: 0 !important;
+//         }
+
+//         .border#{$infix}-start-0 {
+//             border-left: 0 !important;
+//         }
+
+//         .border#{$infix}-x {
+//             border-left: $border-width solid $border-color !important;
+//             border-right: $border-width solid $border-color !important;
+//         }
+
+//         .border#{$infix}-y {
+//             border-top: $border-width solid $border-color !important;
+//             border-bottom: $border-width solid $border-color !important;
+//         }
+//     }
+// }

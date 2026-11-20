@@ -1,0 +1,239 @@
+﻿@using Inlinea.AssoAste.Code
+
+@{
+    var formats = new[] { "avif", "webp", "jpg" };
+    var sizes = new[]
+    {
+        new { Name = "w320", Media = "(min-width: 250px) and (max-width: 1399.98px)" },
+        new { Name = "w576", Media = "(min-width: 1400px) and (max-width: 9000px)" }
+    };
+}
+
+<section>
+    <div>
+        <div class="bannerPlusBase position-relative bgWebp-metodo">
+            <div class="container position-relative z-1">
+                <div class="pt-10 pb-16">
+                    <div class="text-white">
+                        <h6 class="fw-bold fs-5 mb-0 text-center">
+                            Per noi l’asta non è un semplice strumento tecnico,
+                            ma un metodo che restituisce chiarezza,
+                            concretezza e fiducia al mercato delle compravendite.
+                        </h6>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mt-n10 position-relative mb-8 z-1">
+    <div class="container">
+        <div class="bg-white rounded shadow p-4">
+            <ul class="nav navUnderline justify-content-between mb-5" id="metodoTab" role="tablist">
+                <li class="nav-item flex-grow-1 flex-basis-0" role="presentation">
+                    <button class="nav-link w-100 white-space-nowrap text-start text-uppercase active" id="metodo01-tab" data-bs-toggle="tab" data-bs-target="#metodo01-tab-pane" type="button" role="tab" aria-controls="metodo01-tab-pane" aria-selected="true">Il nostro ruolo</button>
+                </li>
+                <li class="nav-item flex-grow-1 flex-basis-0" role="presentation">
+                    <button class="nav-link w-100 white-space-nowrap text-start text-uppercase" id="metodo02-tab" data-bs-toggle="tab" data-bs-target="#metodo02-tab-pane" type="button" role="tab" aria-controls="metodo02-tab-pane" aria-selected="false">Perché scegliere l'asta</button>
+                </li>
+                @*<li class="nav-item flex-grow-1 flex-basis-0" role="presentation">
+                        <button class="nav-link w-100 white-space-nowrap text-start text-uppercase" id="metodo03-tab" data-bs-toggle="tab" data-bs-target="#metodo03-tab-pane" type="button" role="tab" aria-controls="metodo03-tab-pane" aria-selected="false">I vantaggi</button>
+                    </li>*@
+                <li class="nav-item flex-grow-1 flex-basis-0" role="presentation">
+                    <button class="nav-link w-100 white-space-nowrap text-start text-uppercase" id="metodo04-tab" data-bs-toggle="tab" data-bs-target="#metodo04-tab-pane" type="button" role="tab" aria-controls="metodo04-tab-pane" aria-selected="false">Il nostro contributo</button>
+                </li>
+            </ul>
+            <div class="tab-content" id="metodoTabContent">
+                <div class="tab-pane fade show active" id="metodo01-tab-pane" role="tabpanel" aria-labelledby="metodo01-tab" tabindex="0">
+                    <div class="row">
+                        <div class="d-none d-lg-block col-md-4">
+                            <div class="ratio ratio-1x1">
+                                <picture>
+                                    @foreach (var format in formats)
+                                    {
+                                        foreach (var size in sizes)
+                                        {
+                                            <source srcset="#" data-srcset="@CacheHelper.CacheFile($"/assets/imagesOk/chisiamo/ilnostrometodo/il-ruolo-di-asso-aste-{size.Name}.{format}")"
+                                                    media="@size.Media"
+                                                    type="image/@format">
+                                        }
+                                    }
+                                    <img src="#" data-src="@CacheHelper.CacheFile($"/assets/imagesOk/chisiamo/ilnostrometodo/il-ruolo-di-asso-aste-w250.jpg")"
+                                         width="1920"
+                                         height="1080"
+                                         class="lazy w-100 h-100 object-fit-cover rounded"
+                                         alt="Il nostro metodo - Asso Aste">
+                                </picture>
+                            </div>
+                        </div>
+                        <div class="col-12 col-lg-8">
+                            <div>
+                                <h3 class="text-primary fw-bold">Il nostro ruolo</h3>
+                                <p class="fw-bold">
+                                    Siamo specializzati nelle vendite competitive, un metodo che favorisce il confronto tra più interessati e permette al valore reale del bene di emergere in modo coerente con il mercato.
+                                </p>
+                                <p>
+                                    Creiamo un contesto <strong>aperto e trasparente</strong>, in cui ogni partecipante può presentare la propria offerta in modo chiaro e consapevole. Questo approccio si applica sia alle procedure giudiziarie sia alle compravendite tra privati.
+                                </p>
+                                <p>
+                                    Ogni operazione è gestita con <strong>un metodo organizzato e verificabile</strong>, che consente di:
+                                </p>
+                                <ul class="list-check ps-3">
+                                    <li>
+                                        definire regole chiare e comprensibili
+                                    </li>
+                                    <li>
+                                        gestire le offerte in modo ordinato e tracciabile
+                                    </li>
+                                    <li>
+                                        affrontare anche situazioni complesse con coerenza
+                                    </li>
+                                </ul>
+                                <p>
+                                    Il nostro team integra competenze legali, tecniche e fiscali, adattandole alle diverse tipologie di vendita.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="metodo02-tab-pane" role="tabpanel" aria-labelledby="metodo02-tab" tabindex="0">
+                    <div class="row">
+                        <div class="d-none d-lg-block col-md-4">
+                            <div class="ratio ratio-1x1">
+                                <picture>
+                                    @foreach (var format in formats)
+                                    {
+                                        foreach (var size in sizes)
+                                        {
+                                            <source srcset="#" data-srcset="@CacheHelper.CacheFile($"/assets/imagesOk/chisiamo/ilnostrometodo/perche-asso-aste-{size.Name}.{format}")"
+                                                    media="@size.Media"
+                                                    type="image/@format">
+                                        }
+                                    }
+                                    <img src="#" data-src="@CacheHelper.CacheFile($"/assets/imagesOk/chisiamo/ilnostrometodo/perche-asso-aste-w250.jpg")"
+                                         width="1920"
+                                         height="1080"
+                                         class="lazy w-100 h-100 object-fit-cover rounded"
+                                         alt="Perché scegliere l'asta - Asso Aste">
+                                </picture>
+                            </div>
+                        </div>
+                        <div class="col-12 col-lg-8">
+                            <div>
+                                <h3 class="text-primary fw-bold">Perchè scegliere l'asta</h3>
+                                <p>
+                                    <strong>Se correttamente impostata, la vendita competitiva consente di superare le incertezze della trattativa tradizionale, grazie a:</strong>
+                                </p>
+                                <ul class="list-check ps-3">
+                                    <li>
+                                        tempistiche definite
+                                    </li>
+                                    <li>
+                                        regole condivise
+                                    </li>
+                                    <li>
+                                        confronto trasparente tra soggetti interessati
+                                    </li>
+                                </ul>
+                                <p>
+                                    È un modello applicabile in ambito giudiziario, concorsuale e, sempre più spesso, anche nel mercato privato evoluto.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @*<div class="tab-pane fade" id="metodo03-tab-pane" role="tabpanel" aria-labelledby="metodo03-tab" tabindex="0">
+                        <div class="row">
+                            <div class="d-none d-lg-block col-md-4">
+                                <div class="ratio ratio-1x1">
+                                    <picture>
+                                        <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/chisiamo/i-vantaggi-asso-aste-w320.webp")" media="(min-width: 250px) and (max-width: 1399.98px)" type="image/webp">
+                                        <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/chisiamo/i-vantaggi-asso-aste-w576.webp")" media="(min-width: 1400px) and (max-width: 9000px)" type="image/webp">
+
+                                        <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/chisiamo/i-vantaggi-asso-aste-w320.jpg")" media="(min-width: 250px) and (max-width: 1399.98px)" type="image/jpeg">
+                                        <source srcset="#" data-srcset="@CacheHelper.CacheFile("/assets/images/chisiamo/i-vantaggi-asso-aste-w576.jpg")" media="(min-width: 1400px) and (max-width: 9000px)" type="image/jpeg">
+
+                                        <img src="#" data-src="@CacheHelper.CacheFile("/assets/images/chisiamo/i-vantaggi-asso-aste-w250.jpg")" width="1920" height="1080" class="lazy w-100 h-100 object-fit-cover" alt="I vantaggi della nostra consulenza - Asso Aste">
+                                    </picture>
+                                </div>
+                            </div>
+                            <div class="col-12 col-lg-8">
+                                <div>
+                                    <h3 class="text-primary fw-bold">I vantaggi della nostra consulenza</h3>
+                                    <p class="fw-bold">
+                                        Affidarsi ad Asso Aste significa avere al proprio fianco una guida esperta in ogni fase dell’operazione. Offriamo:
+                                    </p>
+                                    <ul class="list-check ps-3">
+                                        <li>
+                                            processi strutturati, verificati e tracciabili
+                                        </li>
+                                        <li>
+                                            strategie personalizzate, calibrate su obiettivi e contesto
+                                        </li>
+                                        <li>
+                                            ottimizzazione di tempi e risultati, grazie a una gestione professionale e senza sorprese
+                                        </li>
+                                    </ul>
+                                    <p>
+                                        Il nostro supporto concreto consente di affrontare le complessità con maggiore consapevolezza, trasformandole in opportunità e assicurando il raggiungimento dei migliori esiti.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>*@
+                <div class="tab-pane fade" id="metodo04-tab-pane" role="tabpanel" aria-labelledby="metodo04-tab" tabindex="0">
+                    <div class="row">
+                        <div class="d-none d-lg-block col-md-4">
+                            <div class="ratio ratio-1x1">
+                                <picture>
+                                    @foreach (var format in formats)
+                                    {
+                                        foreach (var size in sizes)
+                                        {
+                                            <source srcset="#" data-srcset="@CacheHelper.CacheFile($"/assets/imagesOk/chisiamo/ilnostrometodo/il-valore-asso-aste-{size.Name}.{format}")"
+                                                    media="@size.Media"
+                                                    type="image/@format">
+                                        }
+                                    }
+                                    <img src="#" data-src="@CacheHelper.CacheFile($"/assets/imagesOk/chisiamo/ilnostrometodo/il-valore-asso-aste-w250.jpg")"
+                                         width="1920"
+                                         height="1080"
+                                         class="lazy w-100 h-100 object-fit-cover rounded"
+                                         alt="Il nostro contributo - Asso Aste">
+                                </picture>
+                            </div>
+                        </div>
+                        <div class="col-12 col-lg-8">
+                            <div>
+                                <h3 class="text-primary fw-bold">Il nostro contributo</h3>
+                                <p class="fw-bold">
+                                    Promuoviamo un approccio fondato su metodo, trasparenza e valorizzazione del bene.
+
+                                </p>
+                                <p>
+                                    La vendita competitiva, se gestita con competenza e rigore, consente di:
+                                </p>
+                                <ul>
+                                    <li>
+                                        ridurre margini di incertezza
+                                    </li>
+                                    <li>
+                                        rendere il processo più chiaro per tutte le parti
+                                    </li>
+                                    <li>
+                                        favorire l’emersione del valore di mercato
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+</section>

@@ -1,0 +1,401 @@
+﻿@using Inlinea.AssoAste.Models;
+@using Inlinea.AssoAste.Code
+
+@section metatags{
+    <title>@ViewBag.SeoTitle</title>
+    <meta name="description" content="@ViewBag.SeoDescription">
+    <meta name="keywords" content="@ViewBag.SeoKeyWords">
+}
+
+@{
+    ViewBag.heroPage = "true";
+    ViewBag.Title = "Pianifica l'acquisto";
+    ViewBag.HeroImage = "/soluzioniacquista/pianificaacquisto/hero-pianifica-acquisto";
+
+    List<BreadcrumbItem> breadCrumb = new List<BreadcrumbItem>();
+    breadCrumb.Add(new BreadcrumbItem("Home", "/"));
+    breadCrumb.Add(new BreadcrumbItem("Pianifica l'acquisto", ""));
+
+    ViewBag.Breadcrumb = breadCrumb;
+
+    var acquistaButtonModel = new Inlinea.AssoAste.Models.AcquistaButtonModel
+    {
+        ActionName = "CreateTicket",
+        ControllerName = "AcquistoProdotti",
+        Products = new List<Product> { },
+
+    };
+}
+
+<div class="container py-8">
+    <div class="row">
+        <div class="col-12 col-lg-8">
+            <div class="mb-5 mb-lg-0 p-0 pe-lg-5">
+                <h2 class="fw-bold mb-4">
+                    Servizi modulari per impostare correttamente il tuo percorso di acquisto
+                </h2>
+                <p>
+                    Stai pensando di comprare un immobile o un altro bene,
+                    ma non sai da dove cominciare? Il mercato può essere vasto e pieno di informazioni,
+                    e capire quali opportunità sono adatte a te e come muoverti
+                    è la chiave per un acquisto di successo.
+                </p>
+                <p class="mb-0">
+                    Il pacchetto <strong>"Pianifica l'acquisto"</strong> di Asso Aste
+                    è stato creato proprio per questo: darti il punto di partenza ideale,
+                    guidandoti passo dopo passo nella definizione della tua strategia
+                    e nell’individuazione delle migliori opportunità.
+                </p>
+            </div>
+        </div>
+        <div class="col-12 col-lg-4">
+            <div>
+                @Html.Partial("cards/_panelSoluzione-statico")
+            </div>
+            <div id="panelSoluzione" class="sticky-top sticky-top-compensate-sidebar card-panelSoluzione">
+                @Html.Partial("cards/_panelSoluzione", acquistaButtonModel)
+            </div>
+        </div>
+    </div>
+</div>
+
+<section id="package">
+    <div>
+        <div class="bannerPlusBase position-relative bg-body-secondary" style="background-image:url('@CacheHelper.CacheFile("/assets/images/soluzioniacquista/bg-pacchetto-acquista-2.jpg")');">
+            <div class="container position-relative z-1">
+                <div class="py-5">
+                    <div class="text-center mb-5">
+                        <h2 class="fw-bold">Cosa include il pacchetto "Pianifica l'acquisto"</h2>
+                        <p>
+                            I nostri consulenti esperti sono al tuo fianco per fornirti le informazioni e gli strumenti necessari a impostare correttamente il tuo percorso, con servizi flessibili e personalizzabili.<br />
+                            <strong>Dai un’occhiata alle opzioni disponibili e scegli almeno un servizio per iniziare:</strong>
+                        </p>
+                    </div>
+                    <div class="row justify-content-center g-3 mb-3">
+                        <div class="col-12 col-md-6 col-xl-4">
+                            <div role="button" class="checkPlus checkPlus_acquista bg-white border border-4 border-secondary-subtle h-100"
+                                 data-action="add"
+                                 data-product='{"Id":"6fcfb979-1042-f011-877a-7c1e5220dbd0","Name":"Stima orientativa dei costi dell’atto di trasferimento","Price":0, "isPreventivo":1}'>
+                                <div class="d-flex flex-column justify-content-between h-100">
+                                    <div>
+                                        <div class="d-flex justify-content-end ps-4">
+                                            <div class="checkPlus_Txt pb-4 fw-bold d-flex align-items-center">
+                                                Aggiungi il servizio
+                                                <span class="material-symbols-outlined md-24">
+                                                    arrow_right
+                                                </span>
+                                            </div>
+                                            <div class="checkPlus_icon checkSol position-relative">
+                                                <span class="material-symbols-outlined md-36 position-absolute">
+                                                    add
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="px-4">
+                                            <h3 class="fw-bold text-primary mb-3 h4">Stima orientativa dei costi dell'atto di trasferimento</h3>
+                                            <p>
+                                                I nostri esperti ti forniranno una stima chiara e trasparente dei costi delle imposte legati all’acquisto. Questo ti aiuterà a definire il tuo budget con maggiore precisione e a evitare spiacevoli sorprese. Questo servizio è disponibile nell’ambito delle vendite private.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="px-4 mt-3 mb-4">
+                                        <div>
+                                            <div>Costo del servizio:</div>
+                                            <div>
+                                                <span class="fs-4 fw-bold">A preventivo</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6 col-xl-4">
+                            <div role="button" class="checkPlus checkPlus_acquista bg-white border border-4 border-secondary-subtle h-100"
+                                 data-action="add"
+                                 data-product='{"Id":"653f2d23-f941-f011-877a-7c1e5277c7eb","Name":"Valutazione asta","Price":0, "isPreventivo": 1}'>
+                                <div class="d-flex flex-column justify-content-between h-100">
+                                    <div>
+                                        <div class="d-flex justify-content-end ps-4">
+                                            <div class="checkPlus_Txt pb-4 fw-bold d-flex align-items-center">
+                                                Aggiungi il servizio
+                                                <span class="material-symbols-outlined md-24">
+                                                    arrow_right
+                                                </span>
+                                            </div>
+                                            <div class="checkPlus_icon checkSol position-relative">
+                                                <span class="material-symbols-outlined md-36 position-absolute">
+                                                    add
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="px-4">
+                                            <h3 class="fw-bold text-primary mb-3 h4">Valutazione asta</h3>
+                                            <p>
+                                                Ti forniremo una stima dettagliata dei costi specifici legati alle aste giudiziarie, il calcolo delle imposte (IVA o registro) e delle cancellazioni. Valuteremo anche la possibilità di richiedere eventuali agevolazioni fiscali e di applicare il prezzo valore, nonché il rischio di decadenze (cioè, la perdita del diritto ad acquistare), per darti un quadro completo.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="px-4 mt-3 mb-4">
+                                        <div>
+                                            <div>Costo del servizio:</div>
+                                            <div>
+                                                <span class="fs-4 fw-bold">A preventivo</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6 col-xl-4">
+                            <div role="button" class="checkPlus checkPlus_acquista bg-white border border-4 border-secondary-subtle h-100"
+                                 data-action="add"
+                                 data-product='{"Id":"c3e4ec91-1042-f011-877a-7c1e5220dbd0","Name":"Verifica legale preliminare","Price":0, "isPreventivo": 1}'>
+                                <div class="d-flex flex-column justify-content-between h-100">
+                                    <div>
+                                        <div class="d-flex justify-content-end ps-4">
+                                            <div class="checkPlus_Txt pb-4 fw-bold d-flex align-items-center">
+                                                Aggiungi il servizio
+                                                <span class="material-symbols-outlined md-24">
+                                                    arrow_right
+                                                </span>
+                                            </div>
+                                            <div class="checkPlus_icon checkSol position-relative">
+                                                <span class="material-symbols-outlined md-36 position-absolute">
+                                                    add
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="px-4">
+                                            <h3 class="fw-bold text-primary mb-3 h4">Verifica legale preliminare</h3>
+                                            <p>
+                                                I nostri esperti verificheranno la documentazione di vendita, la titolarità, l’intestazione catastale e l’eventuale presenza di ipoteche o altre trascrizioni pregiudizievoli.
+                                                Questo primo controllo legale ti fornirà un’indicazione preliminare sull’assenza di problematiche che potrebbero compromettere l’acquisto, prima di passare a verifiche più approfondite.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="px-4 mt-3 mb-4">
+                                        <div>
+                                            <div>Costo del servizio:</div>
+                                            <div>
+                                                <span class="fs-4 fw-bold">A preventivo</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="container py-8">
+        <div class="row g-3">
+            <div class="col-12 text-center">
+                <div class="mb-5">
+                    <h2 class="fw-bold">
+                        Perché una buona pianificazione è fondamentale prima di comprare?
+                    </h2>
+                    <p>
+                        Avere una direzione chiara fin dall’inizio fa la differenza. Ti consente di:
+                    </p>
+                </div>
+                <div class="mb-5">
+                    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+                        <div class="col">
+                            <div class="card border-primary rounded-0 h-100">
+                                <div class="card-body p-4">
+                                    <span class="material-symbols-outlined md-50 text-primary my-4">
+                                        access_time
+                                    </span>
+                                    <h3 class="card-title h6 text-uppercase"><strong>Risparmiare tempo</strong></h3>
+                                    <p class="card-text pb-4">
+                                        concentrandoti solo sugli annunci davvero in linea con le tue esigenze
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="card border-primary rounded-0 h-100">
+                                <div class="card-body p-4">
+                                    <span class="material-symbols-outlined md-50 text-primary my-4">
+                                        chess_pawn
+                                    </span>
+                                    <h3 class="card-title h6 text-uppercase"><strong>Avere certezze</strong></h3>
+                                    <p class="card-text pb-4">
+                                        conoscendo il valore reale dell’immobile, le tasse da pagare e l’eventuale presenza di costi nascosti
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="card border-primary rounded-0 h-100">
+                                <div class="card-body p-4">
+                                    <span class="material-symbols-outlined md-50 text-primary my-4">
+                                        money_bag
+                                    </span>
+                                    <h3 class="card-title h6 text-uppercase"><strong>Cogliere le opportunità</strong></h3>
+                                    <p class="card-text pb-4">
+                                        accedendo ai canali e alle modalità di acquisto più vantaggiose per te
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="card border-primary rounded-0 h-100">
+                                <div class="card-body p-4">
+                                    <span class="material-symbols-outlined md-50 text-primary my-4">
+                                        support_agent
+                                    </span>
+                                    <h3 class="card-title h6 text-uppercase"><strong>Procedere serenamente</strong></h3>
+                                    <p class="card-text pb-4">
+                                        grazie al supporto di chi conosce bene ogni fase del processo
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="contattaci">
+    <div class="wideColAsymmetric bg-primary d-flex flex-column flex-md-row">
+        <div class="wideColAsymmetric-right">
+            <img src="#" data-src="@CacheHelper.CacheFile("/assets/images/soluzioniacquista/pianificaacquisto/asso-aste-pianifica-acquisto-contattaci.jpg")" width="1920" height="1076" class="lazy w-100 h-100 object-fit-cover" alt="Asso Aste - Aste tra privati">
+        </div>
+        <div class="wideColAsymmetric-left d-flex justify-content-start">
+            <div class="wideColAsymmetric-left-inner p-5 d-flex justify-content-center h-100 flex-column">
+                <h2 class="h3 fw-bold text-white mb-4">Chi dovrebbe scegliere queste soluzioni?</h2>
+                <p class="text-white">
+                    Il pacchetto <strong>“Pianifica l’acquisto”</strong> è ideale per chi vuole orientarsi con metodo, informazioni chiare e supporto professionale nel mercato degli acquisti (privati o giudiziari). È il primo passo per un investimento consapevole.
+                </p>
+                <p class="text-white fw-bold">
+                    Fai il primo passo in sicurezza. <br />
+                    Contatta Asso Aste per un acquisto pianificato e di successo.
+
+                </p>
+                <p class="text-white">
+                    <em>
+                        (Tutti i servizi inclusi in questo pacchetto sono acquistabili anche singolarmente, per offrirti la massima flessibilità in base alle tue esigenze.)
+                    </em>
+                </p>
+                <div class="mt-5">
+                    <a href="/contatti" class="btn btn-outline-light">Contattaci</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+@section scripts    {
+
+
+    <script>
+        $(document).ready(function () {
+            $(".checkPlus").click(function (e) {
+                e.preventDefault();
+
+                var productData = $(this).data("product");
+
+
+                var button = $(this);
+                var action = button.data("action");
+
+                console.log("URL chiamato:", action === "add"
+                    ? '@Url.Action("AddProduct", "Soluzioni")'
+                    : '@Url.Action("RemoveProduct", "Soluzioni")');
+                console.log("Dati del prodotto inviati:", productData);
+
+                $.ajax({
+                    url: action === "add"
+                        ? '@Url.Action("AddProduct", "Soluzioni")'
+                        : '@Url.Action("RemoveProduct", "Soluzioni")',
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "html",
+
+                    data: JSON.stringify(productData),
+                    success: function (result) {
+                        $("#panelSoluzione").html(result);
+
+                        if (action === "add") {
+                            button.data("action", "remove");
+                            button.find(".checkPlus_Txt").html('Rimuovi servizio <span class="material-symbols-outlined md-24">arrow_left</span>');
+                            button.addClass("is-selected");
+                        } else {
+                            button.data("action", "add");
+                            button.find(".checkPlus_Txt").html('Aggiungi servizio <span class="material-symbols-outlined md-24">arrow_right</span>');
+                            button.find(".checkPlus_icon .material-symbols-outlined").text("add");
+                            button.removeClass("is-selected");
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("Errore durante l'operazione AJAX:", error);
+                        console.error("Status:", status);
+                        console.error("Risposta del server:", xhr.responseText);
+                        alert("Si è verificato un errore durante l'operazione. Controlla la console per i dettagli.");
+                    }
+                });
+            });
+        $("#panelSoluzione").on("click", ".delete-product-btn", function (e) {
+                e.preventDefault();
+
+                var productData = $(this).data("product");
+                var productId = productData ? productData.Id : null;
+
+                if (!productId) {
+                    console.error("ID del prodotto non trovato o non valido.");
+                    alert("Impossibile rimuovere il servizio. ID prodotto mancante.");
+                    return;
+                }
+
+
+                console.log("Chiamata a RemoveProduct per ID:", productId);
+
+                $.ajax({
+                    url: '@Url.Action("RemoveProduct", "Soluzioni")',
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "html",
+                    data: JSON.stringify({ Id: productId }),
+                    success: function (result) {
+                        $("#panelSoluzione").html(result);
+
+
+                        $(".checkPlus[data-product*='" + productId + "']").each(function() {
+                            $(this).data("action", "add");
+                            $(this).find(".checkPlus_Txt").html('Aggiungi servizio <span class="material-symbols-outlined md-24">arrow_right</span>');
+                            $(this).find(".checkPlus_icon .material-symbols-outlined").text("add");
+                            $(this).removeClass("is-selected");
+                            $(this).removeClass("border-primary");
+                            $(this).removeClass("bg-primary");
+                            $(this).addClass("border-secondary-subtle");
+                            $(this).addClass("bg-white");
+                            $(this).find(".checkPlus_icon").removeClass("active");
+                        });
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("Errore durante la rimozione del servizio (bottone elimina):", error);
+                        console.error("Stato:", status);
+                        console.error("Risposta del server:", xhr.responseText);
+                        alert("Si è verificato un errore durante la rimozione. Controlla la console per i dettagli.");
+                    }
+                });
+            });
+        });
+    </script>
+
+}

@@ -1,0 +1,35 @@
+﻿@model Inlinea.AssoAste.Models.AcquistaButtonModel
+@using Newtonsoft.Json;
+
+<div class="p-4 panelSoluzione bg-primary-light" id="">
+    <div>
+        <div class="mb-4">
+            <div>
+                <h2 class="mb-0 h5 fw-bold text-black toggleFixedBox d-flex justify-content-between align-items-center" role="button">                  
+                    <span>Assistenza per la presentazione dell'offerta</span>                 
+                </h2>
+                <div>
+                    <span class="fw-bold fs-5">
+                        <span>@(((IEnumerable<Inlinea.AssoAste.Models.Product>)Model.Products).Sum(s => (decimal)s.Price)) €</span>
+                    </span>
+                    <span class="small text-muted">(+ IVA)</span>
+                        
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <form action="@Url.Action(Model.ActionName, Model.ControllerName)" method="post">
+                @if (Model?.Products != null)
+                {
+                    for (int i = 0; i < Model.Products.Count; i++)
+                    {
+                        @Html.HiddenFor(m => m.Products[i].Id, new { name = $"Products[{i}].Id" })
+                        @Html.HiddenFor(m => m.Products[i].Name, new { name = $"Products[{i}].Name" })
+                    }
+                }
+                <button type="submit" class="btn btn-primary w-100" hidden="@(Model?.Products.Count <= 0)">Procedi</button>
+            </form>
+        </div>
+    </div>
+</div>

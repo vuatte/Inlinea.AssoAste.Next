@@ -1,0 +1,323 @@
+// .randomColor {
+//     .card {
+//         &-simple {
+//             > div {
+//                 background-color: #000;
+//             }
+//         }
+//     }
+// }
+
+
+/*#swiperSolutionAcqGiu {
+    .card {
+        &-soluzione {
+            min-height: 351px !important;
+        }
+    }
+}*/
+
+/* Stili per categorie e tipologie */
+.tipologie-container {
+    display: none;
+    animation: fadeInDown-sm 0.3s ease;
+}
+
+.tipologie-container.active {
+    display: block;
+}
+
+.preferenze-box {
+    transition: all 0.3s ease;
+    cursor: pointer;
+    &:hover {
+        transform: translateY(-5px);
+    }
+    &.active {
+        background-color: var(--bs-primary) !important;
+        color: white !important;
+        .material-symbols-outlined {
+            color: white !important;
+        }
+    }
+}
+
+
+
+
+.card {
+    &Bene {
+        &__visual {
+            display: block;
+            position: relative;
+            width: 100%;
+            border-top-left-radius: $border-radius-sm;
+            border-top-right-radius: $border-radius-sm;
+
+            @include media-breakpoint-up(lg) {
+                min-width: 300px;
+                max-width: 300px;
+                border-top-left-radius: $border-radius-sm;
+                border-top-right-radius: 0;
+                border-bottom-left-radius: $border-radius-sm;
+            }
+
+            img, .cardBene__placeholder, .cardEvidenza__placeholder {
+                border-top-left-radius: $border-radius-sm;
+                border-top-right-radius: $border-radius-sm;
+
+                @include media-breakpoint-up(lg) {
+                    border-top-left-radius: $border-radius-sm;
+                    border-top-right-radius: 0;
+                    border-bottom-left-radius: $border-radius-sm;
+                }
+            }
+        }
+
+        &__txt {
+            &__body {
+                padding-top: 2.25rem !important;
+            }
+        }
+    }
+
+    &-soluzione {
+        &-feat {
+            position: relative;
+            outline-color: var(--bs-primary);
+            outline-offset: -6px;
+            outline-style: solid;
+            outline-width: 6px;
+            @include transition--fast;
+
+            &:before {
+                content: '';
+                position: absolute;
+                width: 0px;
+                height: 0px;
+                right: 0;
+                top: 0;
+                border-style: solid;
+                border-width: 0 80px 80px 0;
+                border-color: transparent var(--bs-primary) transparent transparent;
+                transform: rotate(0deg);
+            }
+
+            &:after {
+                content: '\ead5';
+                font-family: 'Material Symbols Outlined';
+                color: var(--bs-white);
+                position: absolute;
+                top: 4px;
+                right: 8px;
+                font-size: 2rem;
+            }
+            /*            @media(hover: hover) and (pointer: fine) {
+                &:hover {
+                    background-color: var(--bs-secondary);
+
+                }
+
+            }*/
+        }
+    }
+    //STILI PANNELLO SOLUZIONE
+    // Gestisce la trasformazione del pannello sticky
+    &-panelSoluzione {
+        &.paneSolFixedBottom {
+            position: fixed;
+            top: initial;
+            bottom: 0;
+            width: 100%;
+            //left: 0;
+            right: 0;
+            transform: translateY(0);
+            opacity: 1;
+            @include transition--medium;
+
+            @include media-breakpoint-up(lg) {
+                width: 50%;
+                max-width: 480px;
+            }
+
+            &.hidden {
+                transform: translateY(256px);
+                opacity: 0;
+            }
+
+            .panelSoluzione:not(.populate) {
+                display: none;
+            }
+            //sovrascrittura aspetto panelSoluzione quando fixed
+            .panelSoluzione {
+                //border-radius: 0;
+                //background-color: var(--bs-secondary-bg-subtle);
+                position: absolute;
+                bottom: 0;
+                width: 100%;
+                transform: translateY(calc( 100% - 56px) );
+                @include transition--medium;
+
+                .toggleFixedBox {
+                    .material-symbols-outlined {
+                        display: block;
+                    }
+                }
+
+                &.fixedBoxOpened {
+                    transform: translateY(0);
+                }
+
+                .accordion-button {
+                    padding: var(--bs-accordion-btn-padding-y) var(--bs-accordion-btn-padding-x);
+                }
+
+                .accordion-body {
+                    padding: var(--bs-accordion-body-padding-y) var(--bs-accordion-body-padding-x);
+                }
+            }
+        }
+        //aspetto panelSoluzione quando normale
+        .panelSoluzione {
+            border-radius: var(--bs-border-radius);
+            box-shadow: var(--bs-box-shadow);
+            background-color: var(--bs-white);
+
+            .toggleFixedBox {
+                .material-symbols-outlined {
+                    display: none;
+                }
+            }
+
+            .accordion-button {
+                padding: 0 0 var(--bs-accordion-btn-padding-y) 0;
+            }
+
+            .accordion-body {
+                padding: 0;
+            }
+        }
+    }
+
+
+    &-plus-pane {
+        border-width: 4px;
+        border-style: solid;
+        border-color: var(--bs-secondary-bg-subtle);
+
+        &.feat {
+            border-color: var(--bs-primary);
+
+            &:before {
+                content: '';
+                position: absolute;
+                width: 0px;
+                height: 0px;
+                right: 0;
+                top: 0;
+                border-style: solid;
+                border-width: 0 80px 80px 0;
+                border-color: transparent var(--bs-primary) transparent transparent;
+                transform: rotate(0deg);
+            }
+
+            &:after {
+                content: '\e5ca';
+                font-family: 'Material Symbols Outlined';
+                color: var(--bs-white);
+                position: absolute;
+                top: 4px;
+                right: 8px;
+                font-size: 2rem;
+            }
+        }
+    }
+
+    &-blog-md {
+        h3 {
+            @include media-breakpoint-up(sm) {
+                @include text-truncate-multiline;
+                -webkit-line-clamp: 3;
+            }
+
+            @include media-breakpoint-up(md) {
+                -webkit-line-clamp: none;
+            }
+
+            @include media-breakpoint-up(lg) {
+                -webkit-line-clamp: 3;
+            }
+        }
+
+        p {
+            @include media-breakpoint-up(lg) {
+                @include text-truncate-multiline;
+                -webkit-line-clamp: 4;
+            }
+
+            @include media-breakpoint-up(xl) {
+                display: none !important;
+            }
+
+            @include media-breakpoint-up(xxl) {
+                @include text-truncate-multiline;
+                -webkit-line-clamp: 4;
+            }
+        }
+    }
+
+    &-parteciparePkg {
+        img {
+            min-height: 346px;
+            object-position: bottom;
+            bottom: calc(0px - 1.5rem);
+        }
+    }
+
+    &-parteciparePkgHp {
+        img {
+            min-height: 248px;
+            max-height: 248px;
+            width: auto !important;
+            bottom: 0;
+            right: -36px;
+        }
+    }
+    /*    &-product {
+        &:before {
+            content: "";
+            background-color: rgba(0, 0, 0, 0);
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 1;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            @include transition--fast;
+        }
+        &__txt {
+            opacity: 0;
+            @include transition--fast;
+            background-color: rgba($black,0.3) !important;
+        }
+        &:hover {
+            &:before {
+                background-color: rgba(0, 0, 0, .1);
+            }
+            .card-product__txt {
+                opacity: 1;                
+            }            
+        }
+        @media (pointer: coarse)  {
+            &:before {
+                background-color: rgba(0, 0, 0, .1);
+            }
+            .card-product__txt {
+                opacity: 1;
+            }
+        }
+    }*/
+}

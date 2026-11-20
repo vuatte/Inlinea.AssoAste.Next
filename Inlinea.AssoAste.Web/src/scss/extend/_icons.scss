@@ -1,0 +1,99 @@
+/*i {
+    vertical-align: middle;
+}*/
+
+
+/*.logo {
+    // &-sm {
+    //     svg {
+    //         width: 80px;
+    //         height: 38px;
+    //     }
+    // }*/
+/*    &-md {
+        svg {
+            width: 272px;
+            height: 60px;
+        }
+        // > span {
+        //     font-size: 0.6rem !important;
+        //     @include media-breakpoint-up(sm) {
+        //         font-size: 0.75rem !important;
+        //     }
+        // }
+    }*/
+    /*// &-white {
+    //     svg {
+    //         .st01, .st02 {
+    //             fill: $white;
+    //         }
+    //     }
+    // }
+    // &-colored {
+    //     svg {
+    //         .st01 {
+    //             fill: var(--bs-primary);
+    //         }
+    //         .st02 {
+    //             fill: var(--bs-secondary);
+    //         }
+    //     }
+    // }
+}*/
+
+
+
+.material-symbols, .material-symbols-outlined {
+    &.md-18 {
+        font-size: 18px !important;
+        height: 18px !important;
+        width: 18px !important;
+    }
+    //     &.md-24 {
+    //         font-size: 24px !important;
+    //         height: 24px !important;
+    //         width: 24px !important;
+    //     }
+    &.md-28 {
+        font-size: 28px !important;
+        height: 28px !important;
+        width: 28px !important;
+    }
+
+    &.md-36 {
+        font-size: 36px !important;
+        height: 36px !important;
+        width: 36px !important;
+    }
+    //     &.md-48 {
+    //         font-size: 48px !important;
+    //         height: 48px !important;
+    //         width: 48px !important;
+    //     }
+    &.md-50 {
+        font-size: 50px !important;
+        height: 50px !important;
+        width: 50px !important;
+    }
+
+    &.md-64 {
+        font-size: 64px !important;
+        height: 64px !important;
+        width: 64px !important;
+    }
+    //     &.md-80 {
+    //         font-size: 80px !important;
+    //         height: 80px !important;
+    //         width: 80px !important;
+    //     }
+    //     &.md-96 {
+    //         font-size: 96px !important;
+    //         height: 96px !important;
+    //         width: 96px !important;
+    //     }
+}
+
+// don't show mat-icon until font is loaded, unless using a different font set
+/*:not(.material-icons-loaded) .mat-icon:not([fontSet]) {
+    display: none;
+}*/

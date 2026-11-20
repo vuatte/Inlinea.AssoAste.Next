@@ -1,0 +1,16 @@
+.threebox {
+    & > div {
+        background-color: var(--bs-primary);
+        .threebox__item {
+            
+        }
+        &:first-child {
+            background-color: var(--bs-primary-text-emphasis);      
+        }
+        &:last-child {
+            background-color: var(--bs-primary-bg-subtle);
+        }
+    }
+    // &__title {}
+    // &__description {}
+}

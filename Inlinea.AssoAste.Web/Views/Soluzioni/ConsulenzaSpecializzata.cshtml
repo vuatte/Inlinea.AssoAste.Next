@@ -1,0 +1,252 @@
+﻿@using Inlinea.AssoAste.Code;
+@using Inlinea.AssoAste.Models;
+
+
+@{
+    ViewBag.heroPage = "true";
+    ViewBag.Title = "Consulenza specializzata";
+    ViewBag.Image = "DomandaDiPartecipazione.jpg";
+
+
+    List<BreadcrumbItem> breadCrumb = new List<BreadcrumbItem>();
+    breadCrumb.Add(new BreadcrumbItem("Home", "/"));
+    breadCrumb.Add(new BreadcrumbItem("Consulenza Specializzata", ""));
+
+    ViewBag.Breadcrumb = breadCrumb;
+
+    var acquistaButtonModel = new Inlinea.AssoAste.Models.AcquistaButtonModel
+    {
+        ActionName = "CreateTicket",
+        ControllerName = "AcquistoProdotti",
+        Products = new List<Product> { },
+
+    };
+    }
+
+
+<div class="container pb-5">
+    <div class="row g-3">
+        <div class="col-12 col-lg-8">
+            <div class="mb-5">
+                <h2 class="fw-bold">Consulenza specializzata per un acquisto sicuro e senza rischi </h2>
+                <p>
+                    Partecipare a un’asta giudiziaria richiede competenze specifiche per evitare criticità
+                    che compromettono la sicurezza dell’operazione.
+                </p>
+                <p>
+                    Verificare attentamente ogni aspetto dell’immobile e della procedura è essenziale
+                    per prevenire problemi tecnici, legali e fiscali, che potrebbero generare
+                    costi imprevisti o rendere difficoltoso il trasferimento della proprietà.
+                </p>
+                <p>
+                    Con Asso Aste, hai a disposizione un team di esperti che ti supporta con
+                    pareri scritti e consulenze specializzate, individuando soluzioni efficaci
+                    per ogni esigenza. Il nostro servizio si basa su un’analisi approfondita della
+                    documentazione, fornita dal Cliente, e su un supporto mirato per garantire
+                    che ogni fase dell’acquisto sia gestita con sicurezza e precisione.
+                </p>
+                <h2 class="fw-bold">Scopri i nostri servizi e scegli la soluzione più adatta alle tue necessità</h2>
+                <p>Seleziona i vari plus e compini la tua soluzione personalizzata</p>
+            </div>
+            <div>
+                <div class="plus-pane card-plus-pane p-4 mb-3 position-relative">
+                    <div>
+                        <h3 class="text-primary h4">Verifica tecnica avanzata per la regolarità dell’immobile </h3>
+                        <p class="fw-bold">Evita problemi strutturali, urbanistici e catastali</p>
+                    </div>
+                    <p>
+                        Prima di effettuare un'offerta, è fondamentale assicurarsi che l’immobile
+                        sia conforme sotto il profilo <strong>urbanistico e catastale</strong>.
+                        Una mancata verifica può comportare
+                        <strong>difficoltà nella compravendita o costi elevati per sanare eventuali irregolarità</strong>.
+                    </p>
+                    <p>
+                        Il nostro team tecnico analizza tutta la documentazione disponibile
+                        e fornisce un <strong>parere scritto</strong> sulla regolarità dell’immobile.
+                        In caso di criticità, ti indicheremo <strong>le possibili soluzioni</strong>
+                        prima della partecipazione all’asta.
+                    </p>
+                    <ul class="list-check lh-lg">
+                        <li>
+                            <strong>Controllo della conformità urbanistica e catastale</strong> – Verifichiamo che i dati riportati in perizia siano aggiornati e coerenti con la realtà.
+                        </li>
+                        <li>
+                            <strong>Analisi dello stato dell’immobile</strong> – Individuiamo eventuali necessità di ristrutturazione o adeguamento.
+                        </li>
+                        <li>
+                            <strong>Verifica della presenza di abusi edilizi</strong> – Ti informiamo sulla possibilità di sanatorie o su problematiche che potrebbero ostacolare la compravendita.
+                        </li>
+                    </ul>
+                    <p>
+                        Costo del servizio:
+                        <span class="mb-2">
+                            <span class="fw-bold fs-5">120,00 € </span>
+                            <span class="small text-muted">(+ IVA)</span>
+                        </span>
+                    </p>
+                    <button class="plus-add btn btn-primary"
+                            data-product='{"Name": "Verifica tecnica avanzata per la regolarità dell’immobile", "Price": 120.00, "Id": "0926d4f5-aa43-ec11-8c60-000d3ab875e1"}'
+                            data-plus-container=".plus-pane-tecnica" data-action="add">
+                        <span>+</span>
+                        <span>Aggiungi</span>
+                    </button>
+                </div>
+
+                <div class="plus-pane card-plus-pane p-4 mb-3 position-relative">
+                    <div>
+                        <h3 class="text-primary h4">Consulenza Legale per la tutela del tuo investimento</h3>
+                        <p class="fw-bold">Affronta l’asta con la sicurezza di un’analisi giuridica approfondita</p>
+                    </div>
+                    <p>
+                        Un’asta giudiziaria può presentare criticità legali che solo un’analisi
+                        dettagliata può evidenziare. Il nostro team legale analizza ogni aspetto
+                        giuridico e fornisce un parere scritto, evidenziando eventuali rischi o
+                        vincoli che potrebbero compromettere l’acquisto.
+                    </p>
+                    <ul class="list-check lh-lg">
+                        <li>
+                            <strong>Verifica di vincoli legali sull’immobile</strong> – Controlliamo la presenza di diritti di terzi (usufrutto, diritto di abitazione, prelazioni).
+                        </li>
+                        <li>
+                            <strong>Situazione di occupazione dell’immobile</strong> – Ti informiamo sulle implicazioni di eventuali inquilini o occupanti e sui tempi per il rilascio dell’immobile.
+                        </li>
+                        <li>
+                            <strong>Analisi di contenziosi e impugnazioni</strong> – Analizziamo eventuali cause legali in corso che potrebbero influire sul trasferimento di proprietà.
+                        </li>
+                    </ul>
+                    <p>Richiedi un parere al nostro consulente legale per gli acquisti in asta.</p>
+                    <p>
+                        Costo del servizio:
+                        <span class="mb-2">
+                            <span class="fw-bold fs-5">150,00 € </span>
+                            <span class="small text-muted">(+ IVA)</span>
+                        </span>
+                    </p>
+                    <button class="plus-add btn btn-primary"
+                            data-product='{"Name": "Consulenza Legale per la tutela del tuo investimento", "Price": 150.00, "Id": "1126d4f5-aa43-ec11-8c60-000d3ab875e1"}'
+                            data-plus-container=".plus-pane-legale" data-action="add">
+                        <span>+</span>
+                        <span>Aggiungi</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-4">
+            <div id="panelSoluzione" class="sticky-top sticky-top-compensate-sidebar card-panelSoluzione">
+                @Html.Partial("cards/_panelSoluzione", acquistaButtonModel)
+            </div>
+        </div>
+    </div>
+</div>
+
+<section id="contattaci"></section>
+<!--
+<section id="contattaci">
+    <div class="bg-secondary position-relative">
+        <div class="position-absolute top-50 start-50 translate-middle w-100 h-100">
+            <picture>
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w320.webp")" media="(orientation: landscape ) and (min-width: 250px) and (max-width: 319.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w576.webp")" media="(orientation: landscape ) and (min-width: 320px) and (max-width: 575.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w768.webp")" media="(orientation: landscape ) and (min-width: 576px) and (max-width: 767.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w992.webp")" media="(orientation: landscape ) and (min-width: 768px) and (max-width: 991.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w1200.webp")" media="(orientation: landscape ) and (min-width: 992px) and (max-width: 1199.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w1400.webp")" media="(orientation: landscape ) and (min-width: 1200px) and (max-width: 1399.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wFHD.webp")" media="(orientation: landscape ) and (min-width: 1400px) and (max-width: 1919.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wQHD.webp")" media="(orientation: landscape ) and (min-width: 1920px) and (max-width: 2559.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wUHD.webp")" media="(orientation: landscape ) and (min-width: 2560px) and (max-width: 9000px)" type="image/webp">
+
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h560.webp")" media="(orientation: portrait ) and (min-height: 200px) and (max-height: 559.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h844.webp")" media="(orientation: portrait ) and (min-height: 560px) and (max-height: 843.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h1024.webp")" media="(orientation: portrait ) and (min-height: 844px) and (max-height: 1023.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h1366.webp")" media="(orientation: portrait ) and (min-height: 1024px) and (max-height: 2160px)" type="image/webp">
+
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w320.jpg")" media="(orientation: landscape ) and (min-width: 250px) and (max-width: 319.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w576.jpg")" media="(orientation: landscape ) and (min-width: 320px) and (max-width: 575.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w768.jpg")" media="(orientation: landscape ) and (min-width: 576px) and (max-width: 767.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w992.jpg")" media="(orientation: landscape ) and (min-width: 768px) and (max-width: 991.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w1200.jpg")" media="(orientation: landscape ) and (min-width: 992px) and (max-width: 1199.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w1400.jpg")" media="(orientation: landscape ) and (min-width: 1200px) and (max-width: 1399.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wFHD.jpg")" media="(orientation: landscape ) and (min-width: 1400px) and (max-width: 1919.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wQHD.jpg")" media="(orientation: landscape ) and (min-width: 1920px) and (max-width: 2559.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wUHD.jpg")" media="(orientation: landscape ) and (min-width: 2560px) and (max-width: 9000px)" type="image/jpeg">
+
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h560.jpg")" media="(orientation: portrait ) and (min-height: 200px) and (max-height: 559.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h844.jpg")" media="(orientation: portrait ) and (min-height: 560px) and (max-height: 843.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h1024.jpg")" media="(orientation: portrait ) and (min-height: 844px) and (max-height: 1023.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h1366.jpg")" media="(orientation: portrait ) and (min-height: 1024px) and (max-height: 2160px)" type="image/jpeg">
+
+                <img src="@CacheHelper.CacheFile("/assets/images/common/Form-w250.jpg")" width="1920" height="1080" loading="eager" fetchpriority="high" class="w-100 object-fit-cover h-100" alt="Immobili e beni selezionati: trova opportunità per il tuo business - Aste tra privati">
+            </picture>
+        </div>
+        <div class="z-1 position-relative">
+            <div class="container-xxl">
+                <div class="row justify-content-start">
+                    <div class="col-12 col-md-8 col-xl-6 py-5">
+                        <div class="bg-white p-5">
+                            <h2>
+                                <span class="h6 text-primary text-uppercase d-block">
+                                    Vuoi acquistare in asta senza rischi?
+                                </span>
+                                <span class="h3 d-block">
+                                    Contattaci
+                                </span>
+                                <span class="h6 d-block">
+                                    Contattaci per una consulenza personalizzata e scopri la soluzione più adatta alle tue esigenze!
+                                </span>
+                            </h2>
+                            @Html.Partial("forms/_form-acquisto")
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+-->
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $(".plus-add").click(function (e) {
+                e.preventDefault();
+
+                var productData = $(this).data("product");
+                var plusContainer = $(this).data("plus-container");
+                var button = $(this);
+                var action = button.data("action");
+
+                   console.log("URL chiamato:", action === "add"
+                   ? '@Url.Action("AddProduct", "Soluzioni")'
+                   : '@Url.Action("RemoveProduct", "Soluzioni")');
+
+                $.ajax({
+                    url: action === "add"
+                        ? '@Url.Action("AddProduct", "Soluzioni")'
+                        : '@Url.Action("RemoveProduct", "Soluzioni")',
+                    type: "POST",
+                    contentType: "application/json",
+                    data: JSON.stringify({ product: JSON.stringify(productData) }),
+                    success: function (result) {
+                        $("#panelSoluzione").html(result);
+
+
+
+                        if (action === "add") {
+                            button.data("action", "remove");
+                            button.find("span:first").text("-");
+                            button.find("span:last").text("Rimuovi");
+                        } else {
+                            button.data("action", "add");
+                            button.find("span:first").text("+");
+                            button.find("span:last").text("Aggiungi");
+                        }
+                    },
+                    error: function (error) {
+                        console.error("Errore durante l'operazione:", error);
+                        alert("Si è verificato un errore durante l'operazione.");
+                    }
+                });
+            });
+        });
+
+    </script>
+}

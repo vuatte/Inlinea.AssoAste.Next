@@ -1,0 +1,13 @@
+﻿@mixin text-truncate-multiline {
+    overflow: hidden;
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical;
+}
+
+/*@mixin text-truncate-multiline-3 {
+    -webkit-line-clamp: 3;
+}
+
+@mixin text-truncate-multiline-4 {
+    -webkit-line-clamp: 4;
+}*/

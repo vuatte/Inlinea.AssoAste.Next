@@ -1,0 +1,42 @@
+.borderRa {
+    &--thin {
+        height: 3px;
+    }
+    &--thick {
+        height: 6px;
+    }
+    &--primary {
+        background-color: var(--bs-primary);
+    }
+}
+
+.shadow {
+    &-sm {
+        box-shadow: 0 0.125rem 0.25rem rgba(var(--bs-body-color-rgb), 0.2) !important;
+    }
+}
+
+.overlayTextDivider {
+    position: relative;
+    text-align: center;
+    &:before, &:after {
+        content: '';
+        border-top: 1px solid $gray-400;
+        width: calc(50% - 58px);
+        display: block;
+        position: absolute;
+        top: 50%;
+    }
+    &:before {
+        left: 0;
+    }
+    &:after {
+        right: 0;
+    }
+    span {
+        background-color: $white;
+        padding: 0.25rem 1rem;
+        position: relative;
+        z-index: 1;
+    }
+}

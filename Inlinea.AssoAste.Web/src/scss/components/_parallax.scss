@@ -1,0 +1,24 @@
+/*.parallax {
+    min-height: 75vh;
+    display: grid;
+    grid-template-areas: stack;
+}*/
+/*.parallax > * {
+    grid-area: stack;
+}*/
+/*header {
+    z-index: 3;
+}
+#slide {
+    z-index: 1;
+}
+main {
+    z-index: 2;
+}*/
+
+/*.scene {
+    position: absolute;
+    width: 100%;
+    transform: translateY(var(--translateY));
+    will-change: transform;
+}*/

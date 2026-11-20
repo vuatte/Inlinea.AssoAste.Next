@@ -1,0 +1,97 @@
+$primary: #0A7B9D; //Brand color
+$primary-emphasis: #23505D;
+//$blue: #342d76;
+$primary-bg-subtle: lighten($primary, 10%);
+$primary-bg-light: #E5F1F3;
+//$primary-border-subtle: lighten($primary, 20%);
+//$primary-emphasis: darken($primary, 5%);
+//$primary-emphasis-plus: darken($primary, 10%);
+$emphasis: #BCEFFF;
+//$emphasis-emphasis: darken($emphasis, 5%);
+$lime: #00FF9C;
+$limelight: #E7FDF4;
+$link-color: $primary;
+$link-hover-color: $primary-emphasis;
+$form-check-input-checked-bg-color: $primary;
+$form-check-input-checked-border-color: $primary;
+$form-check-input-focus-box-shadow: 0 0 0 0.25rem rgba($primary, 0.25);
+//$border-radius: 0;
+
+$font-family-sans-serif: 'Open Sans', sans-serif;
+
+// 4. Include any default map overrides here
+/*$grid-breakpoints: (
+    xs: 0,
+    xxs: 480px,
+    sm: 576px,
+    md: 768px,
+    lg: 992px,
+    xl: 1200px,
+    xxl: 1400px,
+    xxxl: 2560px,
+);*/
+/*$custom-container-max-widths: (
+    //xs: 0,
+    //xsm: 480px,
+    //sm: 576px,
+    //md: 768px,
+    //lg: 992px,
+    //xl: 1200px,
+    //xxl: 1400px,
+    //xxxl: 2560px,
+);
+$container-max-widths: map-merge($container-max-widths, $custom-container-max-widths);*/
+
+/*$custom-grid-breakpoints: (
+    //xs: 0,
+    //xsm: 480px,
+    //sm: 576px,
+    //md: 768px,
+    //lg: 992px,
+    //xl: 1200px,
+    //xxl: 1400px
+    //xxxl: 2560px,
+);
+$grid-breakpoints: map-merge($grid-breakpoints, $custom-grid-breakpoints);*/
+
+/*$custom-spacers: (
+    6: $spacer * 3.5,
+    7: $spacer * 4,
+    8: $spacer * 5,
+    9: $spacer * 6,
+    10: $spacer * 7
+    11: $spacer * 8
+);
+$spacers: map-merge($spacers, $custom-spacers);*/
+
+$custom-font-sizes: (
+//1: $h1-font-size,
+//2: $h2-font-size,
+//3: $h3-font-size,
+//4: $h4-font-size,
+//5: $h5-font-size,
+//6: $h6-font-size,
+7: 0.875rem
+//8: 0.75rem
+);
+$font-sizes: map-merge($font-sizes, $custom-font-sizes);
+
+//$theme-colors: map-remove($theme-colors, "success","danger","warning","info","light","dark");
+// $theme-colors-bg-subtle: map-remove($theme-colors-bg-subtle, "warning-bg");
+// $theme-colors-border-subtle: map-remove($theme-colors-border-subtle, "warning-border");
+
+// 5a. Custom utilities
+//@import "./utilities/custom-utilities";
+//@import "./utilities/remove-bootstrap-class";
+
+// :root {
+//     @each $spacer, $value in $spacers {
+//         --theme-spacer-#{$spacer}: #{$value};
+//     }
+//     @each $font-size, $value in $font-sizes {
+//         --theme-font-sizes-#{$font-size}: #{$value};
+//     }
+//     @each $grid-breakpoint, $value in $grid-breakpoints {
+//         --theme-breakpoint-sizes-#{$grid-breakpoint}: #{$value};
+//     }
+// }

@@ -1,0 +1,119 @@
+﻿@using Inlinea.AssoAste.BL.CRM
+@using Inlinea.AssoAste.Helpers
+@model Inlinea.AssoAste.Models.TicketModel
+
+@{
+    string action = "index";
+    string controller = "home";
+
+    if (Model != null)
+    {
+        action = Model.actionName;
+        controller = Model.controllerName;
+    }
+
+
+
+    List<SelectListItem> tipologiaOfferenteList = new List<SelectListItem>();
+    foreach (var value in Enum.GetValues(typeof(TipologiaDiOfferente)))
+    {
+        tipologiaOfferenteList.Add(new SelectListItem
+        {
+            Value = ((int)value).ToString(),
+            Text = ((Enum)value).GetDescription()
+        });
+    }
+
+}
+
+@using (Html.BeginForm(action, controller, FormMethod.Post, new { @class = "row g-3 needs-validation", novalidate = "novalidate" }))
+{
+    @Html.AntiForgeryToken()
+
+    @Html.HiddenFor(model => model.Procedura.var_procedure_number)
+
+
+    if (Model?.Products != null)
+    {
+        for (int i = 0; i < Model.Products.Count; i++)
+        {
+            @Html.HiddenFor(m => m.Products[i].Id, new { name = $"Products[{i}].Id" })
+            @Html.HiddenFor(m => m.Products[i].Name, new { name = $"Products[{i}].Name" })
+        }
+    }
+
+    <div class="col-md-6">
+        <div class="form-floating">
+            @Html.TextBoxFor(model => model.Nome, new { @class = "form-control", @id = "nome", @placeholder = "Nome *", required = "required" })
+            <label for="nome">Nome *</label>
+            @Html.ValidationMessageFor(model => model.Nome, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="form-floating">
+            @Html.TextBoxFor(model => model.Cognome, new { @class = "form-control", @id = "cognome", @placeholder = "Cognome *", required = "required" })
+            <label for="cognome">Cognome *</label>
+            @Html.ValidationMessageFor(model => model.Cognome, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="form-floating">
+            @Html.TextBoxFor(model => model.Email, new { @class = "form-control", @id = "email", @placeholder = "Email *", type = "email", required = "required" })
+            <label for="email">Email *</label>
+            @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
+        </div>
+    </div>
+
+    if (Model != null)
+    {
+        <div class="col-md-6">
+            <div class="form-floating">
+                @Html.TextBoxFor(model => model.CF, new { @class = "form-control", @id = "cf", @placeholder = "Codice Fiscale", required = "required" })
+                <label for="cf">Codice Fiscale *</label>
+                @Html.ValidationMessageFor(model => model.CF, "", new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-floating">
+                @Html.DropDownListFor(model => model.TipologiaOfferente, tipologiaOfferenteList, "Seleziona Tipologia", new { @class = "form-select", @id = "TipologiaOfferente", required = "required" })
+                <label for="TipologiaOfferente">Tipologia Offerente *</label>
+                @Html.ValidationMessageFor(model => model.TipologiaOfferente, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    }
+
+
+    <div class="col-12">
+        <div class="form-check">
+            @Html.CheckBoxFor(model => model.Privacy, new { @class = "form-check-input", @id = "privacy", required = "required" })
+            <label class="form-check-label" for="privacy">
+                Dichiaro di aver preso visione dell'<a href="/privacy-policy" target="_blank" class="text-decoration-underline" rel="canonical">informativa privacy</a> ed esprimo il mio consenso al trattamento dei miei dati personali *
+</label>
+            @Html.ValidationMessageFor(model => model.Privacy, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Invia</button>
+    </div>
+}
+
+@section scripts {
+    <script src="~/Scripts/jquery.validate.js"></script><script src="~/Scripts/jquery.validate.unobtrusive.js"></script>
+    <script>(function () {
+            'use strict'
+
+            var forms = document.querySelectorAll('.needs-validation')
+
+            Array.prototype.slice.call(forms)
+                .forEach(function (form) {
+                    form.addEventListener('submit', function (event) {
+                        if (!form.checkValidity()) {
+                            event.preventDefault()
+                            event.stopPropagation()
+                        }
+
+                        form.classList.add('was-validated')
+                    }, false)
+                })
+        })()</script>
+}

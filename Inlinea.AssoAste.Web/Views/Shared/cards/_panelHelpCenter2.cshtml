@@ -1,0 +1,52 @@
+
+<div class="p-4 panelSoluzione position-fixed z-1 bg-body end-0 bottom-0 mb-3 me-3 shadow rounded d-none"
+     id="panelHelpCenter2"
+     style="min-width:260px;max-width:320px;">
+    <div>
+        <div class="d-flex gap-3 justify-content-between align-items-center">
+            <div>
+                <h3 class="fw-bold h6 mb-1">Servizio selezionato</h3>
+                <div id="panelHeaderInfo" class="text-secondary small lh-sm">(i prezzi indicati si riferiscono a un singolo lotto)</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-link text-decoration-none p-0" id="togglePanelBtn">
+                <span class="material-symbols-outlined">expand_less</span>
+            </button>
+        </div>
+        <div id="panelContent" class="mt-3 pt-3 border-top">
+            <div class="listaContainer"></div>
+            <div id="totaleContainer" class="mt-3 pt-3 border-top" style="display:none;">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <div class="fw-bold">Totale</div>
+                        @*<div class="small text-muted">IVA inclusa</div>*@
+                    </div>
+                    <span class="fw-bold fs-5" id="totalePrezzo">€ 0</span>
+                </div>
+            </div>
+            <form id="hcOrderForm" action="@Url.Action("SelectProducts", "AcquistoProdotti")" method="post">
+                <input type="hidden" id="hcProductsJson" name="productsJson" value="" />
+                <input type="hidden" name="idAsta" value="@(ViewBag.IdAsta != null ? ViewBag.IdAsta.ToString() : "")" />
+                <button type="submit" class="btn btn-primary w-100 mt-3" id="hcSubmitBtn" style="display:none;">
+                    Continua
+                </button>
+            </form>
+            <div class="mt-4 mb-1 text-center">
+                <a href="tel:+390586095333" class="text-decoration-underline text-center lh-base">
+                    Ti aiutiamo a compilare il form <br />
+                    Chiamaci
+                </a>
+            </div>
+            <script>
+                (function () {
+                    var form = document.getElementById('hcOrderForm');
+                    if (form) {
+                        form.addEventListener('submit', function () {
+                            var loading = document.getElementById('loading');
+                            if (loading) loading.classList.remove('d-none');
+                        });
+                    }
+                })();
+            </script>
+        </div>
+    </div>
+</div>

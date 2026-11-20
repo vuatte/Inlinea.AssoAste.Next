@@ -1,0 +1,457 @@
+﻿@using Inlinea.AssoAste.Code
+
+@{
+    var formats = new[] { "avif", "webp", "jpg" };
+    var sizes = new[]
+    {
+        new { Name = "w320", Media = "(min-width: 250px) and (max-width: 319.98px)" },
+        new { Name = "w576", Media = "(min-width: 320px) and (max-width: 575.98px)" },
+        new { Name = "w576", Media = "(min-width: 576px) and (max-width: 767.98px)" },
+        new { Name = "w576", Media = "(min-width: 768px) and (max-width: 991.98px)" },
+        new { Name = "w576", Media = "(min-width: 992px) and (max-width: 1399.98px)" },
+        new { Name = "w768", Media = "(min-width: 1400px) and (max-width: 9000px)" }
+    };
+}
+
+<section class="bg-body-secondary py-8">
+    <div class="container">
+        <div>
+            Offriamo supporto <strong>tecnico-specialistico</strong> per procedure esecutive e concorsuali,
+            affiancando curatori, professionisti delegati e incaricati nella gestione di attività complesse.
+            Il nostro servizio è pensato per ridurre il carico documentale, garantire coerenza degli atti 
+            e rispettare pienamente responsabilità e ruolo del professionista.
+            L’attività viene svolta esclusivamente sulla base della documentazione e delle informazioni 
+            fornite al momento dell’incarico, con eventuale segnalazione di elementi mancanti o criticità rilevate.
+        </div>    
+        <div>
+            <h2 class="fw-bold mt-5 mb-3">
+                Attiva servizi utili per la tua procedura
+            </h2>
+            <div class="mb-4">
+                <div class="text-primary text-uppercase d-flex align-items-center gap-2 mb-2">
+                    <span class="material-symbols-outlined">map_search</span>
+                    <span class="fs-5">Verificare</span>
+                </div>
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <div id="hc_verificare_rep" class="hc_pacchetti bg-white rounded shadow-sm p-4 p-lg-5 h-100 position-relative">
+                            <div class="d-flex flex-column h-100 justify-content-between">
+                                <div class="mb-3">
+                                    <h3 class="mb-2">
+                                        <span class="fw-bold">€ 150</span>
+                                        <span class="h6">+ iva</span>
+                                    </h3>
+                                    <h3 class="fw-bold h5">Reperimento dell’atto di provenienza</h3>
+                                    <p>
+                                        Ricerchiamo e acquisiamo copia dell’atto di provenienza dell’immobile attraverso i servizi di pubblicità immobiliare dell’Agenzia delle Entrate, nei limiti della documentazione disponibile.
+                                    </p>
+                                    <ul class="list-check list-primary">
+                                        <li>
+                                            Eventuali visure catastali e ispezioni ipotecarie preliminari all’individuazione dell’atto
+                                        </li>
+
+                                        <li>
+                                            Ricerca dell’atto di provenienza
+                                        </li>
+                                        <li>
+                                            Consultazione dei servizi telematici
+                                        </li>
+                                        <li>
+                                            Acquisizione della copia digitale o richiesta di copia cartacea presso i competenti Uffici di pubblicità immobiliare dell’Agenzia delle Entrate
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <button type="button" class="hc_pacchetti_btn btn btn-primary d-flex align-items-center gap-2">
+                                        <span class="material-symbols-outlined">check</span>
+                                        <span>Aggiungi</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <div id="hc_verificare" class="hc_pacchetti bg-white rounded shadow-sm p-4 p-lg-5 h-100 position-relative">
+                            <div class="d-flex flex-column h-100 justify-content-between">
+                                <div class="mb-3">
+                                    <h3 class="mb-2">
+                                        <span class="fw-bold">€ 200</span>
+                                        <span class="h6">+ iva</span>
+                                    </h3>
+                                    <h3 class="fw-bold h5">Verifica della CTU e gestione delle criticità</h3>
+                                    <p>
+                                        Un controllo accurato della perizia immobiliare elaborata da esperto estimatore (comunemente detta CTU) permette di individuare criticità, incongruenze catastali o urbanistiche prima della predisposizione degli atti successivi.
+                                    </p>
+                                    <ul class="list-check list-primary">
+                                        <li>
+                                            Analisi tecnica della CTU
+                                        </li>
+
+                                        <li>
+                                            Verifica della coerenza dei dati catastali e urbanistici
+                                        </li>
+                                        <li>
+                                            Individuazione di eventuali criticità documentali o tecniche
+                                        </li>
+                                        <li>
+                                            Supporto nella gestione delle anomalie
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <button type="button" class="hc_pacchetti_btn btn btn-primary d-flex align-items-center gap-2">
+                                        <span class="material-symbols-outlined">check</span>
+                                        <span>Aggiungi</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>                
+            </div>
+            <div class="mb-4">
+                <div class="text-primary text-uppercase d-flex align-items-center gap-2 mb-2">
+                    <span class="material-symbols-outlined">edit_document</span>
+                    <span class="fs-5">Redigere</span>
+                </div>
+                <div id="hc_redigere" class="hc_pacchetti bg-white rounded shadow-sm p-4 p-lg-5 h-100 position-relative">
+                    <div class="row position-relative z-1">
+                        <div class="col-lg-7">
+                            <div class="d-flex flex-column h-100 justify-content-between">
+                                <div class="mb-3">
+                                    <h3 class="mb-2">
+                                        <span class="fw-bold">€ 400</span>
+                                        <span class="h6">+ iva</span>
+                                    </h3>
+                                    <h3 class="fw-bold h5">
+                                        Analisi preventiva del fascicolo e supporto alla redazione dell’avviso di vendita
+                                    </h3>
+                                    <p>
+                                        Il controllo preliminare del fascicolo della procedura consente di impostare correttamente le fasi successive e ridurre errori.
+                                    </p>
+                                    <ul class="list-check list-primary">
+                                        <li>
+                                            Analisi preventiva della documentazione fornita dal professionista
+                                        </li>
+
+                                        <li>
+                                            Verifica della relazione tecnica e della documentazione allegata
+                                        </li>
+                                        <li>
+                                            Controllo dell’atto di provenienza e della relazione notarile ventennale
+                                        </li>
+                                        <li>
+                                            Verifica delle condizioni giuridiche e tecniche dell’immobile
+                                        </li>
+                                        <li>
+                                            Segnalazione di eventuali criticità e carenze documentali
+                                        </li>
+                                        <li>
+                                            Supporto alla redazione dell’avviso di vendita
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <button type="button" class="hc_pacchetti_btn btn btn-primary d-flex align-items-center gap-2">
+                                        <span class="material-symbols-outlined">check</span>
+                                        <span>Aggiungi</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-none d-lg-block col-lg-5 position-relative">
+                            <picture>
+                                @foreach (var format in formats)
+                                {
+                                    foreach (var size in sizes)
+                                    {
+                                        <source srcset="#" data-srcset="@CacheHelper.CacheFile($"/assets/imagesOk/soluzioni/supportotecnicoalprofessionista/analisi-preventiva-del-fascicolo-{size.Name}.{format}")"
+                                                media="@size.Media"
+                                                type="image/@format">
+                                    }
+                                }
+                                <img src="#" data-src="@CacheHelper.CacheFile("/assets/imagesOk/soluzioni/supportotecnicoalprofessionista/analisi-preventiva-del-fascicolo-w250.jpg")"
+                                     width="880"
+                                     height="561"
+                                     class="lazy w-100 h-100 object-fit-contain"
+                                     alt="Analisi preventiva del fascicolo - Asso Aste">
+                            </picture>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mb-4">
+                <div class="text-primary text-uppercase d-flex align-items-center gap-2 mb-2">
+                    <span class="material-symbols-outlined">calculate</span>
+                    <span class="fs-5">Calcolare</span>
+                </div>
+                <div id="hc_calcolare" class="hc_pacchetti bg-white rounded shadow-sm p-4 p-lg-5 h-100 position-relative">
+                    <div class="row position-relative z-1">
+                        <div class="col-lg-7">
+                            <div class="d-flex flex-column h-100 justify-content-between">
+                                <div class="mb-3">
+                                    <h3 class="mb-2">
+                                        <span class="fw-bold">€ 150</span>
+                                        <span class="h6">+ iva</span>
+                                    </h3>
+                                    <h3 class="fw-bold h5">
+                                        Quantificazione delle spese conseguenti all’aggiudicazione
+                                    </h3>
+                                    <p>
+                                        Un prospetto chiaro delle spese post-aggiudicazione è essenziale per la fase finale della procedura.
+                                    </p>
+                                    <ul class="list-check list-primary">
+                                        <li>
+                                            Calcolo delle spese di registrazione del decreto di trasferimento
+                                        </li>
+                                        <li>
+                                            Calcolo delle spese di trascrizione del decreto di trasferimento
+                                        </li>
+                                        <li>
+                                            Calcolo delle spese per la cancellazione delle formalità pregiudizievoli
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <button type="button" class="hc_pacchetti_btn btn btn-primary d-flex align-items-center gap-2">
+                                        <span class="material-symbols-outlined">check</span>
+                                        <span>Aggiungi</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-none d-lg-block col-lg-5 position-relative">
+                            <picture>
+                                @foreach (var format in formats)
+                                {
+                                    foreach (var size in sizes)
+                                    {
+                                        <source srcset="#" data-srcset="@CacheHelper.CacheFile($"/assets/imagesOk/soluzioni/supportotecnicoalprofessionista/quantificazione-delle-spese-aggiudicazione-{size.Name}.{format}")"
+                                                media="@size.Media"
+                                                type="image/@format">
+                                    }
+                                }
+                                <img src="#" data-src="@CacheHelper.CacheFile("/assets/imagesOk/soluzioni/supportotecnicoalprofessionista/quantificazione-delle-spese-aggiudicazione-w250.jpg")"
+                                     width="880"
+                                     height="561"
+                                     class="lazy w-100 h-100 object-fit-contain"
+                                     alt="Analisi preventiva del fascicolo - Asso Aste">
+                            </picture>                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mb-4">
+                <div class="text-primary text-uppercase d-flex align-items-center gap-2 mb-2">
+                    <span class="material-symbols-outlined">flag_2</span>
+                    <span class="fs-5">Concludere</span>
+                </div>
+                <div class="row g-3">
+
+                    <div class="col-12 col-md-6">
+                        <div id="hc_concludere_due" class="hc_pacchetti bg-white rounded shadow-sm p-4 p-lg-5 h-100 position-relative">
+                            <div class="d-flex flex-column h-100 justify-content-between">
+                                <div class="mb-3">
+                                    <h3 class="mb-2">
+                                        <span class="fw-bold">€ 300</span>
+                                        <span class="h6">+ iva</span>
+                                    </h3>
+                                    <h3 class="fw-bold h5">
+                                        Due diligence ipotecaria e visure catastali
+                                    </h3>
+                                    <p>
+                                        Effettuiamo un’analisi delle risultanze dei registri immobiliari nel ventennio e acquisiamo le visure catastali, al fine di ricostruire le vicende traslative dell’immobile e verificare la presenza di formalità pregiudizievoli.
+                                    </p>
+                                    <ul class="list-check list-primary">
+                                        <li>
+                                            Ispezioni ipotecarie ventennali
+                                        </li>
+                                        <li>
+                                            Ricostruzione dei passaggi di proprietà
+                                        </li>
+                                        <li>
+                                            Verifica della continuità delle trascrizioni
+                                        </li>
+                                        <li>
+                                            Verifica della presenza di formalità pregiudizievoli risultanti dai registri immobiliari
+                                        </li>
+                                        <li>
+                                            Acquisizione delle visure catastali e verifica dei dati identificativi dell’immobile
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <button type="button" class="hc_pacchetti_btn btn btn-primary d-flex align-items-center gap-2">
+                                        <span class="material-symbols-outlined">check</span>
+                                        <span>Aggiungi</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <div id="hc_concludere_cdu" class="hc_pacchetti bg-white rounded shadow-sm p-4 p-lg-5 h-100 position-relative">
+                            <div class="d-flex flex-column h-100 justify-content-between">
+                                <div class="mb-3">
+                                    <h3 class="mb-2">
+                                        <span class="fw-bold">€ 150</span>
+                                        <span class="h6">+ iva</span>
+                                    </h3>
+                                    <h3 class="fw-bold h5">
+                                        Richiesta e acquisizione del Certificato di Destinazione Urbanistica (CDU)
+                                    </h3>
+                                    <p>
+                                        Gestiamo la richiesta e l’acquisizione del CDU presso il Comune territorialmente competente, per un massimo di 10 particelle catastali.
+                                    </p>
+                                    <ul class="list-check list-primary">
+                                        <li>
+                                            Predisposizione e presentazione dell’istanza
+                                        </li>
+                                        <li>
+                                            Gestione della richiesta presso il Comune
+                                        </li>
+                                        <li>
+                                            Acquisizione del certificato rilasciato
+                                        </li>
+                                    </ul>
+                                    <p>
+                                        Per un numero superiore di particelle catastali è previsto un corrispettivo supplementare. Restano esclusi i diritti comunali e gli eventuali oneri di legge.
+                                    </p>
+                                </div>
+                                <div>
+                                    <button type="button" class="hc_pacchetti_btn btn btn-primary d-flex align-items-center gap-2">
+                                        <span class="material-symbols-outlined">check</span>
+                                        <span>Aggiungi</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <div id="hc_concludere" class="hc_pacchetti bg-white rounded shadow-sm p-4 p-lg-5 h-100 position-relative">
+                            <div class="d-flex flex-column h-100 justify-content-between">
+                                <div class="mb-3">
+                                    <h3 class="mb-2">
+                                        <span class="fw-bold">€ 600</span>
+                                        <span class="h6">+ iva</span>
+                                    </h3>
+                                    <h3 class="fw-bold h5">
+                                        Redazione del decreto di trasferimento
+                                    </h3>
+                                    <p>
+                                        Supportiamo il professionista nella redazione della bozza del decreto di trasferimento, pronta per l’approvazione.
+                                    </p>
+                                    <ul class="list-check list-primary">
+                                        <li>
+                                            Redazione della bozza del decreto
+                                        </li>
+                                        <li>
+                                            Controllo dei dati catastali
+                                        </li>
+                                        <li>
+                                            Verifica della coerenza giuridica e tecnica delle informazioni
+                                        </li>
+                                        <li>
+                                            Allineamento ai riferimenti normativi
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <button type="button" class="hc_pacchetti_btn btn btn-primary d-flex align-items-center gap-2">
+                                        <span class="material-symbols-outlined">check</span>
+                                        <span>Aggiungi</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <div id="hc_concludere_plus" class="hc_pacchetti bg-white rounded shadow-sm p-4 p-lg-5 h-100 position-relative">
+                            <div class="d-flex flex-column h-100 justify-content-between">
+                                <div class="mb-3">
+                                    <h3 class="mb-2">
+                                        <span class="fw-bold">€ 150</span>
+                                        <span class="h6">+ iva</span>
+                                    </h3>
+                                    <h3 class="fw-bold h5">
+                                        Registrazione e trascrizione del decreto di trasferimento, cancellazione delle formalità
+                                    </h3>
+                                    <p>
+                                        Su richiesta ci occupiamo anche degli adempimenti successivi alla redazione del decreto, lasciando al professionista piena titolarità e controllo:
+                                    </p>
+                                    <ul class="list-check list-primary">
+                                        <li>
+                                            Registrazione del decreto di trasferimento
+                                        </li>
+                                        <li>
+                                            Trascrizione e annotazione presso i pubblici registri
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <button type="button" class="hc_pacchetti_btn btn btn-primary d-flex align-items-center gap-2 disabled" aria-disabled="true" style="pointer-events: none; opacity: 0.65;">
+                                        <span class="material-symbols-outlined">check</span>
+                                        <span>Aggiungi</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-muted small fst-italic">Servizio attivabile solo scegliendo il pacchetto “Redazione del decreto di trasferimento e adempimenti successivi”</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5 pt-5">
+                <h2 class="fw-bold">
+                    Risparmia attivando tutti i servizi
+                </h2>
+            </div>
+            <div id="hc_pkg_professionista" class="hc_pacchetti bg-body rounded shadow-sm p-5 h-100 position-relative">
+                <div class="position-absolute top-0 end-0 mt-3 me-3 badge text-bg-warning">
+                    Offerta
+                </div>
+                <div class="d-flex flex-column flex-lg-row flex-wrap justify-content-center align-items-center gap-5">
+                    <div class="d-flex flex-column flex-lg-row justify-content-center flex-wrap align-items-end gap-4">
+                        <div class="d-flex flex-wrap flex-column flex-lg-row justify-content-center align-items-center align-items-lg-end gap-3">
+                            <div class="d-flex flex-column align-items-center">
+                                <span class="material-symbols-outlined md-36 text-primary">map_search</span>
+                                <span class="fs-5 text-uppercase">Verificare</span>
+                            </div>
+                            <div class="fs-5">+</div>
+                            <div class="d-flex flex-column align-items-center">
+                                <span class="material-symbols-outlined md-36 text-primary">edit_document</span>
+                                <span class="fs-5 text-uppercase">Redigere</span>
+                            </div>
+                            <div class="fs-5">+</div>
+                            <div class="d-flex flex-column align-items-center">
+                                <span class="material-symbols-outlined md-36 text-primary">calculate</span>
+                                <span class="fs-5 text-uppercase">Calcolare</span>
+                            </div>
+                            <div class="fs-5">+</div>
+                            <div class="d-flex flex-column align-items-center">
+                                <span class="material-symbols-outlined md-36 text-primary">flag_2</span>
+                                <span class="fs-5 text-uppercase">Concludere</span>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="mb-1 d-flex flex-column">
+                                <span class="h6 mb-0 text-decoration-line-through">Tot. € 2100</span>
+                                <span>
+                                    <span class="fw-bold">€ 1600</span>
+                                    <span class="h6">+ iva</span>
+                                </span>
+                            </h3>
+                        </div>
+                    </div>
+                    <div>
+                        <button type="button" class="hc_pacchetti_btn btn btn-primary d-flex align-items-center gap-2">
+                            <span class="material-symbols-outlined">check</span>
+                            <span>Attiva tutti i servizi</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div> 
+    </div>
+</section>

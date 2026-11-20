@@ -1,0 +1,52 @@
+/*$form-select-color: $primary;
+$form-select-bg: $primary;
+$form-select-disabled-bg: $primary;
+$form-select-disabled-border-color: $primary;
+$form-select-indicator-color: $primary;
+*/
+
+/*Apply styles to selected option*/
+option:checked {
+    //background: $secondary-light;
+    //color: $white;
+}
+select:hover {
+    //background-color: green;
+}
+
+option:hover {
+    //background-color: yellow;
+}
+
+option {
+    //color: blue;
+    //background-color: yellow;
+}
+
+
+//SELECT2
+.select2-container--bootstrap-5 {
+    &.select2-container--focus, &.select2-container--open {
+        .select2-selection {
+            box-shadow: none !important;
+            border: 0;
+        }
+    }
+    .select2-selection {
+        border: 0 !important;
+    }
+}
+
+.form-select-lg {
+    ~ .select2-container--bootstrap-5 {
+        .select2-selection--single {
+            padding: 1rem 2.25rem 1rem 1rem !important;
+            .select2-selection__rendered {
+                font-size: 1rem;
+                .select2-selection__placeholder {
+                    font-size: 1rem;
+                }
+            }
+        }
+    }
+}

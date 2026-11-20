@@ -1,0 +1,89 @@
+.arrow {
+    position: relative;
+    span {
+        position: absolute;
+        display: block;
+        @include transition--fast;
+        &:first-child {
+            left: 0;
+            transform: rotate(45deg);
+        }
+        &:last-child {
+            right: 0;
+            transform: rotate(-45deg);
+        }
+    }
+    &.active {
+        span {
+            &:first-child {
+                transform: rotate(-45deg);
+            }
+            &:last-child {
+                transform: rotate(45deg);
+            }
+        }
+    }
+    //orientation
+    &--down {
+        transform: rotate(0);
+    }
+    &--right {
+        transform: rotate(-90deg);
+    }
+    &--left {
+        transform: rotate(90deg);
+    }
+    //dimension
+    &--big {
+        width: 32px;
+        span {
+            border-bottom: 2px solid;
+            width: 19px;
+        }
+    }
+    &--small {
+        width: 16px;
+        span {
+            border-bottom: 2px solid;
+            width: 10px;
+        }
+    }
+    &--smallest {
+        width: 12px;
+        span {
+            border-bottom: 2px solid;
+            width: 8px;
+        }
+    }
+    //color
+    &--primary {
+        span {
+            border-color: $primary;
+        }
+    }
+    &--secondary {
+        span {
+            border-color: $secondary;
+        }
+    }
+    //type
+    &--dots {
+        &:after {
+            content: '....';
+            display: block;
+            position: absolute;
+            transform: rotate(90deg);
+            font-size: 1.5rem;
+            top: -28px;
+            left: 8px;
+            letter-spacing: 0.125rem;
+            //@include transition--fast;
+        }
+        // &:hover {
+        //     &:after {
+        //         letter-spacing: 0.25rem;
+        //         left: 4px;
+        //     }
+        // }
+    }
+}

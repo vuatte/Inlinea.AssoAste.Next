@@ -1,0 +1,13 @@
+﻿
+@if (ViewBag.heroHome == "true")
+{
+    //Html.RenderPartial("carousel/_heroHome");
+    await Html.RenderPartialAsync("carousel/_heroHome2026Video");
+}
+@if (ViewBag.heroPage == "true")
+{
+    await Html.RenderPartialAsync("carousel/_heroPages");
+}
+
+
+

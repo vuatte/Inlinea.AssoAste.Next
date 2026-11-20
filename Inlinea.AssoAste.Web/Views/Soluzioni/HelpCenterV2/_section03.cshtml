@@ -1,0 +1,64 @@
+﻿@using Inlinea.AssoAste.Code
+
+@{
+    var formats = new[] { "avif", "webp", "jpg" };
+    var sizes = new[]
+    {
+        new { Name = "w320", Media = "(min-width: 250px) and (max-width: 319.98px)" },
+        new { Name = "w576", Media = "(min-width: 320px) and (max-width: 575.98px)" },
+        new { Name = "w576", Media = "(min-width: 576px) and (max-width: 767.98px)" },
+        new { Name = "w576", Media = "(min-width: 768px) and (max-width: 991.98px)" },
+        new { Name = "w576", Media = "(min-width: 992px) and (max-width: 1399.98px)" },
+        new { Name = "w768", Media = "(min-width: 1400px) and (max-width: 9000px)" }
+    };
+}
+
+<section>
+    <div class="py-8">
+        <div class="container">
+            <div class="hc-contact-block">
+                <div class="hc-contact-hero position-relative d-flex flex-column justify-content-center align-items-center py-8 mb-lg-5">
+                    <div class="hc-contact-picture w-100 h-100">
+                        <picture>
+                            @foreach (var format in formats)
+                            {
+                                foreach (var size in sizes)
+                                {
+                                    <source srcset="#" data-srcset="@CacheHelper.CacheFile($"/assets/imagesOk/soluzioni/comeacquistareinasta/perche-affidarti-a-noi-assoaste-{size.Name}.{format}")"
+                                            media="@size.Media"
+                                            type="image/@format">
+                                }
+                            }
+                            <img src="#" 
+                                 data-src="@CacheHelper.CacheFile("/assets/imagesOk/soluzioni/comeacquistareinasta/perche-affidarti-a-noi-assoaste-w250.jpg")" 
+                                 width="1920" 
+                                 height="1080" 
+                                 class="lazy hc-contact-hero-image w-100 h-100 object-fit-cover" 
+                                 alt="Perché affidarti a noi di Asso Aste">
+                        </picture>
+                    </div>
+
+                    <div class="hc-contact-overlay position-relative p-5 text-center shadow border-secondary-subtle">
+                        <h2 class="h2 fw-bold mb-3 text-primary">Siamo qui per rispondere alle tue domande</h2>
+                        <p class="mb-3 fs-4">Contattaci per ricevere maggiori informazioni al</p>
+                        <p class="hc-contact-phone mb-3">
+                            <span class="material-symbols-outlined" aria-hidden="true">call</span>
+                            <a href="tel:+390586095333">+39 0586 095 333</a>
+                        </p>
+                        <p class="hc-contact-hours mb-0">Gli operatori rispondono dal lunedì al venerdì dalle 9:00 alle 13:00 e dalle 14:00 alle 18:00.</p>
+                    </div>
+                </div>
+
+                <div class="hc-contact-why text-center" data-aos="fade-up" data-aos-delay="300">
+                    <h2 class="fw-bold">Perché affidarti a noi?</h2>
+                    <p>
+                        Dalla ricerca dell’immobile alla presentazione dell’offerta, ti affianchiamo nei passaggi che richiedono maggiore attenzione. <br />
+                        <strong>
+                            Mettiamo a tua disposizione competenze tecniche, legali e fiscali e l’esperienza maturata in tanti anni nel mondo delle aste, per aiutarti a fare scelte informate e presentare la tua offerta con tutti gli elementi necessari.
+                        </strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

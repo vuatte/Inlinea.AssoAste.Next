@@ -1,0 +1,47 @@
+// ============================================
+// Sezione Soluzioni - Card interattive
+// ============================================
+
+.solution-card {
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+
+    &:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15) !important;
+
+        .solution-icon {
+            animation: iconPulse 0.6s ease;
+        }
+
+        .solution-image {
+            transform: scale(1.08);
+        }
+    }
+
+    // Wrapper icona per controllo overflow
+    .solution-icon-wrapper {
+        overflow: hidden;
+    }
+
+    // Icona con animazione
+    .solution-icon {
+        transition: transform 0.3s ease;
+        display: inline-block;
+    }
+
+    // Immagine con transizione smooth
+    .solution-image {
+        transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    // Pulsante all'interno della card
+    .btn {
+        transition: transform 0.2s ease;
+    }
+
+    &:hover .btn {
+        transform: translateX(4px);
+    }
+}

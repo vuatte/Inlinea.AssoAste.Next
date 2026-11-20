@@ -1,0 +1,233 @@
+﻿@model Inlinea.AssoAste.Models.TicketModel
+@using Inlinea.AssoAste.Models;
+@using Inlinea.AssoAste.Code
+
+@{
+    ViewBag.heroPage = "true";
+    ViewBag.Title = "Assistenza offerta telematica";
+    ViewBag.Image = "DomandaDiPartecipazione.jpg";
+
+    List<BreadcrumbItem> breadCrumb = new List<BreadcrumbItem>();
+    breadCrumb.Add(new BreadcrumbItem("Home", "/"));
+    breadCrumb.Add(new BreadcrumbItem("Assistenza asta telematica", ""));
+
+    ViewBag.Breadcrumb = breadCrumb;
+
+    var acquistaButtonModel = new Inlinea.AssoAste.Models.AcquistaButtonModel
+    {
+        ActionName = "CreateTicket",
+        ControllerName = "AcquistoProdotti",
+        Products = new List<Product>
+{
+                    new Product
+                    {
+                        Id = new Guid("0926d4f5-aa43-ec11-8c60-000d3ab875e1"),
+                        Name = "SharePoint Online (sample)",
+                        Price = 120
+                    },
+                },
+
+    };
+}
+
+<div class="container pb-5">
+    <div class="row g-3">
+        <div class="col-12 col-lg-8">
+            <div class="mb-5">
+                <h2 class="fw-bold">Presenta l'offerta telematica in modo corretto e senza errori</h2>
+                <p>
+                    <strong>Partecipare a un’asta giudiziaria è più semplice con il giusto supporto</strong>.
+                    Per presentare un’offerta telematica correttamente, è essenziale seguire le procedure
+                    richieste dalla normativa e curare ogni dettaglio con attenzione. Con una guida esperta,
+                    potrai affrontare il processo con sicurezza e senza preoccupazioni.
+                </p>
+                <p>
+                    Affidandoti ad <strong>Asso Aste</strong>, avrai il supporto di professionisti specializzati che ti guideranno in ogni fase,
+                    dalla verifica della documentazione alla compilazione della domanda, fino alla conclusione della procedura. Ti garantiamo un’assistenza completa per una partecipazione conforme alle regole e senza intoppi.
+                </p>
+                <p>
+                    Grazie alla nostra consulenza personalizzata, potrai affrontare l’asta con fiducia,
+                    evitando ostacoli tecnici e burocratici.
+                    <strong>Il nostro obiettivo è offrirti un’esperienza d’asta fluida e sicura, massimizzando le tue possibilità di successo.</strong>
+                </p>
+            </div>
+            <div>
+                <h2 class="fw-bold">Cosa include la nostra consulenza per la presentazione dell’offerta?</h2>
+                <div class="accordion accordion-flush" id="accordionSoluzione">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                                <span class="d-flex flex-nowrap flex-grow-1">
+                                    <span class="fw-medium me-2">01</span>
+                                    <span class="fw-bold text-primary">Affiancamento da remoto per la formulazione dell’offerta telematica</span>
+                                </span>
+                            </button>
+                        </h2>
+                        <div id="collapseOne" class="accordion-collapse collapse show">
+                            <div class="accordion-body">
+                                <ul class="list-check lh-lg">
+                                    <li>
+                                        <strong>Guida passo dopo passo</strong> nella compilazione del modulo ministeriale per l’offerta telematica.
+                                    </li>
+                                    <li>
+                                        <strong>Verifica della correttezza dei dati</strong> richiesti per garantire la conformità alla procedura
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="true" aria-controls="collapseTwo">
+                                <span class="d-flex flex-nowrap flex-grow-1">
+                                    <span class="fw-medium me-2">02</span>
+                                    <span class="fw-bold text-primary">Verifica della documentazione </span>
+                                </span>
+                            </button>
+                        </h2>
+                        <div id="collapseTwo" class="accordion-collapse collapse show">
+                            <div class="accordion-body">
+                                <p>
+                                    Prima di presentare l’offerta, è fondamentale verificare che tutti i documenti siano completi e conformi alle disposizioni del tribunale
+                                </p>
+                                <ul class="list-check lh-lg">
+                                    <li>
+                                        <strong>Verifica dell’integrità dei documenti richiesti</strong>, come identità dell’offerente, dichiarazioni obbligatorie e versamenti cauzionali.
+                                    </li>
+                                    <li>
+                                        <strong>Conferma della corrispondenza tra i dati dell’offerente e le informazioni richieste dal tribunale</strong> per garantire il rispetto delle disposizioni normative.
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="true" aria-controls="collapseThree">
+                                <span class="d-flex flex-nowrap flex-grow-1">
+                                    <span class="fw-medium me-2">03</span>
+                                    <span class="fw-bold text-primary">Deposito telematico dell’offerta </span>
+                                </span>
+                            </button>
+                        </h2>
+                        <div id="collapseThree" class="accordion-collapse collapse show">
+                            <div class="accordion-body">
+                                <p>Il deposito dell’offerta avviene attraverso la piattaforma ministeriale dedicata, che richiede strumenti tecnici specifici. </p>
+                                <ul class="list-check lh-lg">
+                                    <li>
+                                        <strong>Supporto nell’accesso e utilizzo della piattaforma telematica.</strong>
+                                    </li>
+                                    <li>
+                                        <strong>Verifica della firma digitale e della trasmissione dell’offerta</strong>, per garantirne la validità.
+                                    </li>
+                                    <li>
+                                        <strong>Assistenza per la conferma dell’invio e ricezione della ricevuta telematica</strong>, prova essenziale della corretta partecipazione.
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" aria-expanded="true" aria-controls="collapseFour">
+                                <span class="d-flex flex-nowrap flex-grow-1">
+                                    <span class="fw-medium me-2">04</span>
+                                    <span class="fw-bold text-primary">Fornitura della dotazione tecnica necessaria</span>
+                                </span>
+                            </button>
+                        </h2>
+                        <div id="collapseFour" class="accordion-collapse collapse show">
+                            <div class="accordion-body">
+                                <p>
+                                    strumenti indispensabili per partecipare all’asta, ti forniamo tutto il necessario per operare con sicurezza e conformità normativa.
+                                </p>
+                                <ul class="list-check lh-lg">
+                                    <li>
+                                        <strong>Attivazione PEC</strong>, per la gestione delle comunicazioni ufficiali con il tribunale.
+                                    </li>
+                                    <li>
+                                        <strong>Rilascio della firma digitale</strong>, essenziale per la sottoscrizione dell’offerta.
+                                    </li>
+                                    <li>
+                                        <strong>Supporto tecnico per l’utilizzo degli strumenti digitali</strong>, evitando problemi al momento del deposito
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-4">
+            <div id="panelSoluzione" class="sticky-top sticky-top-compensate-sidebar card-panelSoluzione">
+                @Html.Partial("cards/_panelSoluzione", acquistaButtonModel)
+            </div>
+        </div>
+    </div>
+</div>
+
+<section id="contattaci"></section>
+<!--
+<section id="contattaci">
+    <div class="bg-secondary position-relative">
+        <div class="position-absolute top-50 start-50 translate-middle w-100 h-100">
+            <picture>
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w320.webp")" media="(orientation: landscape ) and (min-width: 250px) and (max-width: 319.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w576.webp")" media="(orientation: landscape ) and (min-width: 320px) and (max-width: 575.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w768.webp")" media="(orientation: landscape ) and (min-width: 576px) and (max-width: 767.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w992.webp")" media="(orientation: landscape ) and (min-width: 768px) and (max-width: 991.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w1200.webp")" media="(orientation: landscape ) and (min-width: 992px) and (max-width: 1199.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w1400.webp")" media="(orientation: landscape ) and (min-width: 1200px) and (max-width: 1399.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wFHD.webp")" media="(orientation: landscape ) and (min-width: 1400px) and (max-width: 1919.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wQHD.webp")" media="(orientation: landscape ) and (min-width: 1920px) and (max-width: 2559.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wUHD.webp")" media="(orientation: landscape ) and (min-width: 2560px) and (max-width: 9000px)" type="image/webp">
+
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h560.webp")" media="(orientation: portrait ) and (min-height: 200px) and (max-height: 559.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h844.webp")" media="(orientation: portrait ) and (min-height: 560px) and (max-height: 843.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h1024.webp")" media="(orientation: portrait ) and (min-height: 844px) and (max-height: 1023.98px)" type="image/webp">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h1366.webp")" media="(orientation: portrait ) and (min-height: 1024px) and (max-height: 2160px)" type="image/webp">
+
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w320.jpg")" media="(orientation: landscape ) and (min-width: 250px) and (max-width: 319.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w576.jpg")" media="(orientation: landscape ) and (min-width: 320px) and (max-width: 575.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w768.jpg")" media="(orientation: landscape ) and (min-width: 576px) and (max-width: 767.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w992.jpg")" media="(orientation: landscape ) and (min-width: 768px) and (max-width: 991.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w1200.jpg")" media="(orientation: landscape ) and (min-width: 992px) and (max-width: 1199.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-w1400.jpg")" media="(orientation: landscape ) and (min-width: 1200px) and (max-width: 1399.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wFHD.jpg")" media="(orientation: landscape ) and (min-width: 1400px) and (max-width: 1919.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wQHD.jpg")" media="(orientation: landscape ) and (min-width: 1920px) and (max-width: 2559.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-wUHD.jpg")" media="(orientation: landscape ) and (min-width: 2560px) and (max-width: 9000px)" type="image/jpeg">
+
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h560.jpg")" media="(orientation: portrait ) and (min-height: 200px) and (max-height: 559.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h844.jpg")" media="(orientation: portrait ) and (min-height: 560px) and (max-height: 843.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h1024.jpg")" media="(orientation: portrait ) and (min-height: 844px) and (max-height: 1023.98px)" type="image/jpeg">
+                <source srcset="@CacheHelper.CacheFile("/assets/images/common/Form-h1366.jpg")" media="(orientation: portrait ) and (min-height: 1024px) and (max-height: 2160px)" type="image/jpeg">
+
+                <img src="@CacheHelper.CacheFile("/assets/images/common/Form-w250.jpg")" width="1920" height="1080" loading="eager" fetchpriority="high" class="w-100 object-fit-cover h-100" alt="Immobili e beni selezionati: trova opportunità per il tuo business - Aste tra privati">
+            </picture>
+        </div>
+        <div class="z-1 position-relative">
+            <div class="container-xxl">
+                <div class="row justify-content-start">
+                    <div class="col-12 col-md-8 col-xl-6 py-5">
+                        <div class="bg-white p-5">
+                            <h2>
+                                <span class="h6 text-primary text-uppercase d-block">
+                                    Vuoi acquistare in asta senza rischi?
+                                </span>
+                                <span class="h3 d-block">
+                                    Contattaci
+                                </span>
+                                <span class="h6 d-block">
+                                    Contattaci per una consulenza personalizzata e scopri la soluzione più adatta alle tue esigenze!
+                                </span>
+                            </h2>
+                            @Html.Partial("forms/_form-acquisto", Model)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+-->
+

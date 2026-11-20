@@ -1,0 +1,110 @@
+h2, h3, h4 {
+    font-weight: $font-weight-bold;
+}
+h2 {
+    color: var(--bs-primary);
+
+}
+.title {
+    &__line {
+        display: inline-block;
+        &:after {
+            content: '';
+            display: block;
+            position: relative;
+            top: 0.25rem;
+            height: 4px;
+            width: 5rem;
+            background-color: $primary;
+            @include transition--fast;
+        }
+       @media (hover: hover) {
+            &:hover {
+                &:after {
+                    width: 0;
+                }
+            }
+        }
+        // &-inverse {
+        //     color: $primary;
+        //     &:after {
+        //         background-color: $secondary;
+        //     }
+        // }
+        // &-white {
+        //     color: $white;
+        //     &:after {
+        //         background-color: $white;
+        //     }
+        // }
+        &--center {
+            &:after {
+                left: 50%;
+                @include center--x;
+                @include transition--fast;
+            }
+        }
+        &--inverse {
+            &:after {
+                background-color: $white;
+            }
+        }
+    }
+
+    // &__headerPages {
+    //     //top: -72px;
+    //     &:after {
+    //         content: '';
+    //         display: block;
+    //         position: absolute;
+    //         bottom: -22px;
+    //         left: 0;
+    //         max-width: 280px;
+    //         @include transition--fast;
+    //         @extend .borderRa--thick;
+    //         @extend .borderRa--primary;
+    //         width: 100%;
+    //     }
+    // }
+}
+
+
+.line {
+    &-behind {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        span {
+            padding: 0 2rem;
+            position: relative;
+        }
+
+        &:before {
+            content: '';
+            position: absolute;
+            height: 1px;
+            width: 100%;
+        }
+
+        &-whiteBg {
+            span {
+                background-color: $white;
+            }
+
+            &:before {
+                background-color: $gray-200;
+            }
+        }
+        &-bluBg {
+            span {
+                background-color: $secondary;
+            }
+
+            &:before {
+                background-color: $gray-200;
+            }
+        }
+    }
+}

@@ -1,0 +1,48 @@
+.hero {
+    &__pages {
+        height: 512px;
+        min-height: 512px;
+        max-height: 512px;
+
+        img {
+            height: 512px;
+            min-height: 512px;
+            max-height: 512px;
+        }
+
+        &__txt {
+            top: calc(50% - -64px) !important;
+        }
+    }
+
+    &__home {
+        height: 608px;
+        //min-height: 512px;
+        //max-height: 512px;
+        img {
+            height: 608px;
+            //min-height: 512px;
+            //max-height: 512px;
+        }
+        &__txt {
+            top: calc(50% - -64px) !important;
+        }
+    }
+}
+
+
+.hero-fixed {
+    min-height: 456px;
+    height: calc(100vh - 256px);
+    height: calc(100dvh - 256px);
+    height: calc(100svh - 256px);
+    overflow: hidden;
+}
+
+#slidehp .carousel-item .object-fit-cover,
+.hero-video .hero-video__media {
+    height: 100%;
+    object-fit: cover;
+    width: 100%;
+    display: block;
+}

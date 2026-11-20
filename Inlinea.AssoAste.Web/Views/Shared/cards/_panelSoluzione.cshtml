@@ -1,0 +1,148 @@
+﻿@model Inlinea.AssoAste.Models.AcquistaButtonModel
+@using Newtonsoft.Json;
+
+
+
+
+
+
+<div class="p-3 mt-n11 panelSoluzione @(Model.Products != null && Model.Products.Count > 0 ? "populate" : "")" id="">
+    <div>
+        @*<div class="d-flex d-lg-none justify-content-end">
+            <a href="#" class="closePanel text-primary" aria-label="close panel">
+                <span class="material-symbols-outlined">
+                    cancel
+                </span>
+            </a>
+        </div>*@
+        @*<div>
+            <h4 class="h5 fw-bold text-primary">
+                @if (ViewBag.Page == "ConsulenzaSpecializzata")
+                {
+                    <span>Consulenza specializzata</span>
+                }
+                else if (ViewBag.Page == "AssistenzaOffertaTelematica")
+                {
+                    <span>Assistenza offerta telematica</span>
+                }
+                else if (ViewBag.Page == "HelpCenter")
+                {
+                    <span>Assistenza per la presentazione dell'offerta</span>
+                }
+            </h4>
+        </div>*@
+        <div class="card-body">
+            @if (Model.Products != null && Model.Products.Count > 0)
+            {
+                <div class="mb-3">
+                    @*<h4 class="fs-5 fw-bold text-black">
+                        La tua lista
+                    </h4>
+                    <hr />*@
+                    <div>                
+                        <h2 class="mb-3 h5 fw-bold text-black toggleFixedBox d-flex justify-content-between align-items-center" role="button">
+                            @if (ViewBag.Page == "ConsulenzaSpecializzata")
+                            {
+                                <span>Consulenza specializzata</span>
+                            }
+                            else if (ViewBag.Page == "AssistenzaOffertaTelematica")
+                            {
+                                <span>Assistenza offerta telematica</span>
+                            }
+                            else if (ViewBag.Page == "HelpCenter")
+                            {
+                                <span>Assistenza per la presentazione dell'offerta</span>
+                            }
+                            else
+                            {
+                        <span>Servizio selezionato</span>
+                            }
+                            <span class="material-symbols-outlined">
+                                keyboard_arrow_down
+                            </span>
+                        </h2>
+                        <hr class="mt-0">
+                        <div>
+                            @foreach (var product in Model.Products)
+                            {
+                                <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+                                    <div>
+                                        <h5 class="h6 fw-bold text-primary mb-0">
+                                            @product.Name
+                                        </h5>
+                                        @if (product.isPreventivo == 0)
+                                        {
+                                            <span class="fw-bold fs-6 position-relative">
+                                                <span>@product.Price €</span>
+                                                <span class="small fs-7 text-muted fw-normal">(+ IVA)</span>
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="fs-6 position-relative">
+                                                <span>Costo del Servizio: <b>A Preventivo</b></span>
+                                            </span>
+                                        }
+                                    </div>
+                                    <div>
+                                        <span class="float-end">
+                                            <a href="#" class="fs-7 delete-product-btn" data-product='@Html.Raw(JsonConvert.SerializeObject(product))'>
+                                                <span class="material-symbols-outlined align-middle text-body-tertiary">
+                                                    close
+                                                </span>
+                                            </a>
+                                        </span>
+                                    </div>
+                                </div>
+                            }
+                        </div> 
+                    </div>
+                </div>
+            }
+            else
+            {
+                <p class="fw-bold">
+                    Aggiungi il servizio più adatto alle tue esigenze e inviaci la richiesta.
+                </p>
+                <p>
+                    Siamo qui per aiutarti passo dopo passo!
+                </p>
+                <a href="#package" class="btn btn-primary w-100">Vedi tutti i servizi</a>
+            }
+        </div>
+
+        <div>
+            <div class="mb-3">
+                @if (Model.Products != null && Model.Products.Count > 0)
+                {
+                    double totale = 0;
+
+                    foreach (var product in Model.Products)
+                    {
+                        totale += (product.isPreventivo == 0) ? product.Price : 0;
+                    }
+
+                    if (totale > 0)
+                    {
+                        <span class="fw-bold fs-5">
+                            <span>Totale: @totale</span>
+                        </span>
+                        <span class="small text-muted">(+ IVA)</span>
+                    }
+                }
+            </div>
+            @{
+                var indexUrl = Url.Action("Index", "AcquistoProdotti", new
+                {
+                    ruolo = Model.Ruolo,
+                    auctionId = Model.AuctionId
+                });
+            }
+        <a href="@indexUrl"
+           class="btn btn-primary w-100 @(Model?.Products == null || Model.Products.Count <= 0 ? "d-none" : "")"
+           onclick="var l=document.getElementById('loading');if(l)l.classList.remove('d-none')">
+            Continua
+        </a>
+        </div>
+    </div>
+</div>

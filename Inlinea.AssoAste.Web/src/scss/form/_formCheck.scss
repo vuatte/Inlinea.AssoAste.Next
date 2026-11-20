@@ -1,0 +1,18 @@
+.form-check-input {
+    &:checked {
+        background-color: var(--bs-primary);
+        border-color: var(--bs-primary);
+    }
+
+    &:focus {
+        --bs-form-switch-bg: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'><circle r='3' fill='%23f3e5a9'></circle></svg>") !important;
+    }
+}
+
+.form-switch {
+    .form-check-input {
+        &:checked {
+            --bs-form-switch-bg: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'><circle r='3' fill='%23ffffff'></circle></svg>") !important;
+        }
+    }
+}

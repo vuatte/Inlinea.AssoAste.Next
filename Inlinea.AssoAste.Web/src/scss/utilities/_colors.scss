@@ -1,0 +1,153 @@
+/*.text-primary {
+    color: var(--bs-primary);
+}
+.text-primary-emphasis {
+    color: var(--bs-primary-text-emphasis);
+}
+.text-primary-emphasis-plus {
+    color: var(--bs-primary-text-emphasis-plus);
+}
+.text-primary-bg-subtle {
+    color: var(--bs-primary-bg-subtle);
+}
+.text-primary-border-subtle {
+    color: var(--bs-primary-border-subtle);
+}*/
+.text-emphasis {
+    color: var(--bs-emphasis-color);
+}
+.link-light {
+    &:hover {
+        opacity: 0.75;
+    }
+}
+
+.link {
+    &-white {
+        a {
+            color: var(--bs-white)  !important;
+            &:hover {
+                opacity: 0.75;
+            }
+        }
+    }
+    /*&-primary {
+        &-bg-subtle {
+            a {
+                color: var(--bs-primary-bg-subtle) !important;
+            }
+        }
+    }*/
+//     &-secondary {
+//         a {
+//             color: var(--bs-secondary) !important;
+//         }
+//     }
+//     &-gray {
+//         &-800 {
+//             a {
+//                 color: var(--bs-gray-800) !important;
+//             }            
+//         }
+//         &-600 {
+//             a {
+//                 color: var(--bs-gray-600) !important;
+//             }
+//         }
+//     }
+}
+
+.bg {
+    //--bs-bg-opacity: 1;
+    //&-gray {
+    // &-100 {
+    //     background-color: $gray-100;
+    //}
+    //&-200 {
+    //    background-color: $gray-200;
+    // }
+    //         &-300 {
+    //             background-color: $gray-300;
+    //         }
+    //         &-400 {
+    //             background-color: $gray-400;
+    //         }
+    //         &-600 {
+    //             background-color: $gray-600;
+    //         }
+    //}
+
+    &-primary {
+        &-emphasis {
+            background-color: var(--bs-primary-emphasis);
+        }
+        &-subtle {
+            background-color: var(--bs-primary-bg-subtle);
+        }
+        &-light {
+            background-color: var(--bs-primary-bg-light);
+        }
+    }
+    //     &-secondary {
+    //         &-light {
+    //             background-color: var(--bs-secondary-light);
+    //         }
+    //     }
+    // &-emphasis {
+    //    background-color: var(--bs-emphasis-color);
+    //}
+}
+
+
+// .border {
+//     &-primary {
+//         border-color: var(--bs-primary);
+//     }
+//     &-gray {
+//         &-200 {
+//             border-color: $gray-200;
+//         }
+//         &-400 {
+//             border-color: $gray-400;
+//         }
+//         &-600 {
+//             border-color: $gray-600;
+//         }
+//     }
+// }
+
+
+.fill {
+    &-white {
+        svg {
+            > * {
+                fill: $white !important;
+            }
+        }
+    }
+/*    &-gray {
+        &-400 {
+            svg {
+                > * {
+                    fill: $gray-400 !important;
+                }
+            }
+        }
+    }*/
+    &-primary {
+        svg {
+            > * {
+                fill: var(--bs-primary) !important;
+            }
+        }
+    }
+}
+
+
+// .img {
+//     &--grayscale {
+//         filter: grayscale(100%);
+//         -webkit-filter: grayscale(100%);
+//         -moz-filter: grayscale(100%);
+//     }
+// }

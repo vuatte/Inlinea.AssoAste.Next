@@ -1,0 +1,53 @@
+﻿@using Inlinea.AssoAste.Code
+
+
+@{
+    var formats = new[] { "avif", "webp", "jpg" };
+    var sizes = new[]
+    {
+        new { Name = "w320", Media = "(min-width: 250px) and (max-width: 319.98px)" },
+        new { Name = "w576", Media = "(min-width: 320px) and (max-width: 575.98px)" },
+        new { Name = "w576", Media = "(min-width: 576px) and (max-width: 767.98px)" },
+        new { Name = "w576", Media = "(min-width: 768px) and (max-width: 991.98px)" },
+        new { Name = "w576", Media = "(min-width: 992px) and (max-width: 1399.98px)" },
+        new { Name = "w768", Media = "(min-width: 1400px) and (max-width: 9000px)" }
+    };
+}
+
+
+<section>
+    <div class="wideColOne bg-primary d-flex flex-column flex-md-row">
+        <div class="wideColOne-right">
+            <div class="ratio ratio-16x9 h-100">
+                <picture>
+                    @foreach (var format in formats)
+                    {
+                        foreach (var size in sizes)
+                        {
+                            <source srcset="#" data-srcset="@CacheHelper.CacheFile($"/assets/imagesOk/chisiamo/perchesceglierci/contattaci-per-una-consulenza-dedicata-{size.Name}.{format}")"
+                                    media="@size.Media"
+                                    type="image/@format">
+                        }
+                    }
+                    <img src="#" data-src="@CacheHelper.CacheFile($"/assets/imagesOk/chisiamo/perchesceglierci/contattaci-per-una-consulenza-dedicata-w250.jpg")"
+                         width="1920"
+                         height="1080"
+                         class="lazy w-100 h-100 object-fit-cover"
+                         alt="Vuoi scoprire cosa possiamo fare te? - Asso Aste">
+                </picture>                
+            </div>
+        </div>
+        <div class="wideColOne-left d-flex justify-content-start">
+            <div class="wideColOne-left-inner p-5 d-flex justify-content-center h-100 flex-column">
+                <h2 class="h3 fw-bold text-white">Vuoi scoprire cosa possiamo fare te?</h2>
+                <p class="text-white">
+                    Contattaci per una consulenza dedicata.<br>
+                    Dalla prima valutazione alla strategia operativa, Asso Aste è il partner che trasforma le tue esigenze in risultati concreti.
+                </p>
+                <div>
+                    <a href="/contatti" class="btn btn-outline-light">Contattaci</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

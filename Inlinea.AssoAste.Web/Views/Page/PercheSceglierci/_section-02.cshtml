@@ -1,0 +1,76 @@
+﻿@using Inlinea.AssoAste.Code
+
+@{
+    var formats = new[] { "avif", "webp", "png" };
+    var sizes = new[]
+    {
+        new { Name = "w320", Media = "(min-width: 250px) and (max-width: 319.98px)" },
+        new { Name = "w576", Media = "(min-width: 320px) and (max-width: 575.98px)" },
+        new { Name = "w576", Media = "(min-width: 576px) and (max-width: 767.98px)" },
+        new { Name = "w576", Media = "(min-width: 768px) and (max-width: 991.98px)" },
+        new { Name = "w576", Media = "(min-width: 992px) and (max-width: 1199.98px)" },
+        new { Name = "w576", Media = "(min-width: 1200px) and (max-width: 1399.98px)" },
+        new { Name = "w768", Media = "(min-width: 1400px) and (max-width: 9000px)" }
+    };
+}
+
+<section>
+    <div class="wideColOne whiteBarBeforeSX d-flex flex-column flex-md-row">
+        <div class="bg-primary wideColOne-right">
+            <picture>
+                @foreach (var format in formats)
+                {
+                    foreach (var size in sizes)
+                    {
+                        <source srcset="#" data-srcset="@CacheHelper.CacheFile($"/assets/imagesOk/chisiamo/perchesceglierci/team-al-servizio-del-valore-{size.Name}.{format}")"
+                                media="@size.Media"
+                                type="image/@format">
+                    }
+                }
+                <img src="#" data-src="@CacheHelper.CacheFile($"/assets/imagesOk/chisiamo/perchesceglierci/team-al-servizio-del-valore-w250.png")"
+                        width="1920"
+                        height="1080"
+                        class="lazy w-100 h-100 object-fit-cover"
+                        alt="L'evoluzione del mercato parte da qui - Asso Aste">
+            </picture>
+        </div>
+        <div class="bg-primary wideColOne-left d-flex justify-content-start">
+            <div class="wideColOne-left-inner p-5 d-flex justify-content-center h-100 flex-column">
+                <h2 class="fw-bold text-white">Un team al servizio del valore</h2>
+                <p class="text-white">
+                    La nostra struttura integra competenze legali, tecniche e fiscali,
+                    attivabili singolarmente o in modo coordinato in base alle esigenze dell’operazione.
+                    Collaboriamo con curatori, delegati e professionisti incaricati,
+                    affiancando le procedure nelle fasi di analisi, gestione e conclusione,
+                    con un approccio metodico e multidisciplinare.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+@*<section>
+        <div class="bg-primary">
+            <div class="container">
+                <div class="row">
+                    <div class="col-12 col-md-6">
+                        <div>
+                            <img src="/assets/images/chisiamo/ChiSiamo-storia.jpeg" data-src="/assets/images/chisiamo/ChiSiamo-storia.jpeg" width="1920" height="1080" class="lazy w-100 h-100 object-fit-cover entered loaded" alt="Asso Aste - Aste tra privati" data-ll-status="loaded">
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <div>
+                            <h2 class="fw-bold text-white">Un team al servizio del valore</h2>
+                            <p class="text-white">
+                                La nostra struttura organizzativa integra sinergicamente competenze legali, tecniche e fiscali,
+                                attivabili individualmente o in modo coordinato, a seconda delle specifiche necessità di ogni progetto.
+                                Collaboriamo con curatori, professionisti incaricati,
+                                venditori privati, aziende e investitori, accompagnando
+                                ogni operazione dall’analisi iniziale fino alla sua conclusione.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>*@

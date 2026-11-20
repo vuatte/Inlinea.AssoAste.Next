@@ -1,0 +1,25 @@
+@section metatags{
+    <title>@ViewBag.SeoTitle</title>
+    <meta name="description" content="@ViewBag.SeoDescription">
+}
+
+@{
+    Layout = "~/Views/Shared/_LayoutNojQuery.cshtml";
+    ViewBag.genericPage = "true";
+    ViewBag.Title = "Modulo tipo di recesso";
+}
+
+<div class="container pb-5">
+    <section aria-labelledby="titolo-modulo-recesso">
+        <h1 id="titolo-modulo-recesso">Modulo tipo di recesso</h1>
+        <p>Ai sensi dell'art. 49, comma 1, lett. h), D.Lgs. 206/2005 – Allegato I, Parte B</p>
+        <p>(compilare e restituire il presente modulo solo se si desidera recedere dal contratto)</p>
+
+        <div class="d-flex flex-wrap gap-3 my-4">
+            <a class="btn btn-primary" href="@Url.Content("~/Helpers/Templates/AA-modulo-tipo-di-recesso.pdf")" download>Scarica il modulo PDF</a>
+            <a class="btn btn-outline-primary" href="@Url.Content("~/Helpers/Templates/MODULO TIPO DI RECESSO.docx")" download>Scarica il modulo Word</a>
+        </div>
+
+        <p>Per le condizioni e le modalità di recesso, consulta i <a href="@Url.Action("TerminiCondizioni", "Page")">Termini del servizio</a>.</p>
+    </section>
+</div>

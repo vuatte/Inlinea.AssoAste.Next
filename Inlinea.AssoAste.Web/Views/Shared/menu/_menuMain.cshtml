@@ -1,0 +1,50 @@
+﻿<ul class="navbar-nav justify-content-end flex-grow-1 pe-3 text-uppercase gap-xxl-3">
+    @*<li class="nav-item">
+            <a class="nav-link active" aria-current="page" href="/">Home</a>
+        </li>*@
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle @(ViewBag.Menu == "ChiSiamo" ? "current-menu-parent" : "") d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <span>Chi siamo</span>
+        </a>
+        <ul class="dropdown-menu mx-3">
+            <li><a class="dropdown-item @(ViewBag.Page == "LaNostraStoria" ? "active" : "")" href="/la-nostra-storia">La nostra storia</a></li>
+            <li><a class="dropdown-item @(ViewBag.Page == "IlNostroMetodo" ? "active" : "")" href="/il-nostro-metodo">Il nostro metodo</a></li>
+            <li><a class="dropdown-item @(ViewBag.Page == "PercheSceglierci" ? "active" : "")" href="/perche-sceglierci">Perché sceglierci</a></li>
+        </ul>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link nav-link-single @(ViewBag.Page == "HelpCenterV2" ? "active" : "")" aria-current="page" href="/come-acquistare-in-asta">Acquistare in asta</a>
+    </li>
+    @*<li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle @(ViewBag.Menu == "PerChiAcquista" ? "current-menu-parent" : "") d-flex align-items-center gap-1" href="#" data-bs-toggle="dropdown" role="button" aria-expanded="false" data-bs-auto-close="outside">
+                <span>Soluzioni per chi acquista</span>
+            </a>
+            <ul class="dropdown-menu mx-3">
+                <li><a class="dropdown-item white-space-normal @(ViewBag.Page == "PianificaAcquisto" ? "active" : "")" href="/pianifica-l-acquisto">Pianifica l'acquisto</a></li>
+                <li><a class="dropdown-item white-space-normal @(ViewBag.Page == "VerificaPrima" ? "active" : "")" href="/verifica-prima-di-acquistare">Verifica prima di acquistare</a></li>
+                <li><a class="dropdown-item white-space-normal @(ViewBag.Page == "AcquistaInvestiAziendeCrisi" ? "active" : "")" href="/investi-in-aziende-da-rilanciare">Investi in aziende da rilanciare</a></li>
+                <li><a class="dropdown-item white-space-normal @(ViewBag.Page == "HelpCenter" ? "active" : "")" href="/come-acquistare-in-asta">Come acquistare in asta</a></li>
+                <li><a class="dropdown-item white-space-normal @(ViewBag.Page == "ConsulenzaSpecializzata" ? "active" : "")" href="/consulenza-specializzata">TEST Consulenza specializzata</a></li>
+                <li><a class="dropdown-item white-space-normal @(ViewBag.Page == "AssistenzaOffertaTelematica" ? "active" : "")" href="/assistenza-offerta-telematica">TEST Assistenza offerta telematica</a></li>
+            </ul>
+        </li>*@
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle @(ViewBag.Menu == "PerChiVende" ? "current-menu-parent" : "") d-flex align-items-center" href="#" data-bs-toggle="dropdown" role="button" aria-expanded="false" data-bs-auto-close="outside">
+            <span>Vendere nel giudiziario</span>
+        </a>
+        <ul class="dropdown-menu mx-3">
+            <li>@*<a class="dropdown-item white-space-normal @(ViewBag.Page == "PreparaVendita" ? "active" : "")" href="/prepara-la-vendita">Prepara la vendita</a>*@</li>
+            <li>@*<a class="dropdown-item white-space-normal @(ViewBag.Page == "OttimizzaValoreFiscale" ? "active" : "")" href="/ottimizza-il-valore-fiscale">Ottimizza il valore fiscale</a>*@</li>
+            <li>@*<a class="dropdown-item white-space-normal @(ViewBag.Page == "RistrutturaRiparti" ? "active" : "")" href="/ristruttura-il-debito-e-rilancia">Ristruttura il debito e rilancia</a>*@</li>
+            <li><a class="dropdown-item white-space-normal @(ViewBag.Page == "AffidaciVenditaGiudiziaria" ? "active" : "")" href="/affidaci-la-tua-vendita-giudiziaria">Affidaci la tua vendita giudiziaria</a></li>
+            <li>@*<a class="dropdown-item white-space-normal @(ViewBag.Page == "ConcludiVenditaPrivata" ? "active" : "")" href="/concludi-la-tua-vendita-privata">Concludi la tua vendita privata</a>*@</li>
+            <li><a class="dropdown-item white-space-normal @(ViewBag.Page == "SupportoTecnico" ? "active" : "")" href="/supporto-tecnico-operativo-al-professionista">Supporto tecnico</a></li>
+        </ul>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link nav-link-single @(ViewBag.Page == "VendereNelPrivato" ? "active" : "")" aria-current="page" href="/vendere-nel-privato">Vendere nel privato</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link nav-link-single @(ViewBag.Page == "Blog" ? "active" : "")" aria-current="page" href="/blog">Blog</a>
+    </li>
+</ul>

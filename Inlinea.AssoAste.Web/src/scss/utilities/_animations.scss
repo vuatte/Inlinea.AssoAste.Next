@@ -1,0 +1,73 @@
+.fadeInUp {
+    animation-name: fadeInUp;
+}
+
+.fadeInDown {
+    animation-name: fadeInDown;
+}
+
+.fadeInRight {
+    animation-name: fadeInRight;
+}
+
+.fadeInLeft {
+    animation-name: fadeInLeft;
+}
+
+.animation {
+    &-delay {
+        &-fast {
+            animation-delay: .25;
+        }
+        &-medium {
+            animation-delay: .5s;
+        }
+        &-slow {
+            animation-delay: 1s;
+        }
+        &-slower {
+            animation-delay: 1.5s;
+        }
+    }
+    &-duration {
+        &-fast {
+            animation-duration: .25s;
+        }
+        &-medium {
+            animation-duration: .5s;
+        }
+        &-slow {
+            animation-duration: 1s;
+        }
+    }
+    &-fill-mode {
+        &-backwards {
+            animation-fill-mode: backwards;
+        }
+        &-forwards {
+            animation-fill-mode: forwards;
+        }
+    }
+}
+
+/*.fadeInUp {
+    animation-name: fadeInUp;
+    animation-duration: .4s;
+    animation-fill-mode: forwards;
+}
+.fadeInLeft {
+    animation-name: fadeInLeft;
+    animation-duration: .4s;
+    animation-fill-mode: forwards;
+}
+.fadeInRight {
+    animation-name: fadeInRight;
+    animation-duration: .4s;
+    animation-fill-mode: forwards;
+}
+.fadeOutRight {
+    animation-name: fadeOutRight;
+    animation-duration: .4s;
+}*/
+
+
