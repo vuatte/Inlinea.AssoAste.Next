@@ -214,8 +214,8 @@ npm run build        # -> wwwroot/assets/dist (min.js, min.css) usati dal layout
 
 | Chiave | A cosa serve |
 |---|---|
-| `Backend:Token` | token di servizio del sito, con `allowedControllers` = `contact,incident,email` |
-| `Recaptcha:SiteKey`, `Recaptcha:SecretKey` | reCAPTCHA v3 del form Contatti (vuote = verifica saltata, come il legacy) |
+| `Backend:Token` | token di servizio del sito, con `allowedControllers` = `contact,incident,email,account` |
+| `Recaptcha:SiteKey`, `Recaptcha:SecretKey` | reCAPTCHA v3 di Contatti, registrazione, magic link e recupero password (vuote = verifica saltata, come il legacy) |
 | `Recaptcha:MinScore` | facoltativa, predefinita 0.5 |
 
 `Backend:BaseUrl` è già in `appsettings.Development.json` (`https://localhost:7064/api/`).
@@ -230,7 +230,14 @@ $t = Invoke-RestMethod https://localhost:7064/auth/service-token -Method Post -U
 dotnet user-secrets set "Backend:Token" $t.access_token --project Inlinea.AssoAste.Web
 ```
 
-**Avvio**: `.\riavvia.ps1 -Solo Web` → https://localhost:7180 (il Backend serve solo per il form Contatti).
+**Avvio**: `.\riavvia.ps1 -Solo Web` → https://localhost:7180 (il Backend serve per il form Contatti e per l'area personale).
+
+**Area personale – account (fase 3a)**: login con password o con link via email, registrazione con attivazione, recupero password, profilo con consensi e cambio password. Gli utenti restano in `dbo.Anagrafica` (scritta dal Backend nello stesso formato del legacy, che continua a funzionare); le password del legacy vengono convertite al primo accesso.
+
+- Prerequisiti: migration `AccountSito` e `AccountSitoEmail` applicate (`aggiorna-db.ps1`), token del sito con la risorsa `account`, `Sito:UrlBase` del Backend uguale all'URL del sito (in sviluppo `https://localhost:7180`, già in `appsettings.Development.json`).
+- In sviluppo le email finiscono in `C:\Temp\assoaste-next\*.eml` (sezione 7): aprire il link da lì.
+- Prova completa: Registrazione → email "Attiva il tuo account" → pulsante Attiva → Profilo (modifica dati e consensi) → Logout (menu utente) → `/Account/MagicLink` → email → pulsante Accedi → Logout → `/Account/RecoverPassword` → email → nuova password → Profilo. Poi login con un utente del legacy di cui si conosce la password: dopo l'accesso `crm.CredenzialeSito` ha la sua riga (password convertita) e il vecchio sito accetta ancora la stessa password.
+- Regole: i link valgono una volta (accesso 15 minuti, reset 1 ora, attivazione 7 giorni) e si usano solo premendo il pulsante della pagina; i vecchi link con token del legacy portano a "Link non valido" con la proposta di un nuovo link; massimo 5 tentativi al minuto per IP sui form e 3 email di accesso per indirizzo ogni 15 minuti; le risposte non rivelano se un'email è registrata.
 
 **Confronto con il legacy** (legacy avviato da Visual Studio su https://localhost:44311):
 

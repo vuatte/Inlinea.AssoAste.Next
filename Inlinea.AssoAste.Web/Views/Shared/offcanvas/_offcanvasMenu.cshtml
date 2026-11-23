@@ -43,7 +43,7 @@
                     <ul class="dropdown-menu">
                         <li><a class="dropdown-item" href="@Url.Action("Profilo", "Account")">Profilo utente</a></li>
                         <li><a class="dropdown-item" href="@Url.Action("Index", "ListaTicket")">Servizi acquistati</a></li>
-                        <li><a class="dropdown-item" href="@Url.Action("Logout", "Account")">Logout</a></li>
+                        <li><form asp-controller="Account" asp-action="Logout" method="post" class="m-0"><button type="submit" class="dropdown-item">Logout</button></form></li>
                     </ul>
                 </div>
             }

@@ -17,7 +17,7 @@ public class ErrorController : Controller
         var originale = HttpContext.Features.Get<IStatusCodeReExecuteFeature>()?.OriginalPath
             ?? HttpContext.Features.Get<IExceptionHandlerPathFeature>()?.Path;
         if (originale is not null) ViewBag.CanonicalUrl = "https://www.assoaste.it" + originale;
-        return View(codice switch { 404 => "NotFound", 403 => "Forbidden", _ => "InternalServerError" });
+        return View(codice switch { 404 => "NotFound", 403 => "Forbidden", 429 => "TooManyRequests", _ => "InternalServerError" });
     }
 
     // URL del legacy (RouteConfig "Error404" e azioni con nome)

@@ -1,0 +1,9 @@
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger validation-summary-errors" role="alert">
+        @foreach (var errore in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+        {
+            <p class="mb-0">@errore.ErrorMessage</p>
+        }
+    </div>
+}

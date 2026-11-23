@@ -1,0 +1,33 @@
+@* Conferma dell'attivazione (ConfermaRegistrazione e ActivateAccount): il token si consuma solo con il POST. *@
+@model TokenModel
+@section metatags {
+    <title>Attiva il tuo account – Asso Aste</title>
+    <meta name="robots" content="noindex">
+}
+
+<div class="container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8 col-xxl-6">
+            <div class="text-center mb-4 d-flex flex-wrap justify-content-center w-100">
+                <div>
+                    <span class="material-symbols-outlined md-64 w-100 text-primary">how_to_reg</span>
+                </div>
+                <div class="w-100 text-center">
+                    <h1 class="modal-title h3 fw-bold title__section">Attiva il tuo account</h1>
+                    <p>Premi il pulsante per completare la registrazione ed entrare nella tua area personale.</p>
+                </div>
+            </div>
+            <partial name="_Errori" />
+            <form asp-action="ConfermaRegistrazione" method="post" class="needs-validation" novalidate>
+                <input type="hidden" asp-for="Token" />
+                <div class="mt-4 text-center">
+                    <button type="submit" class="btn btn-lg btn-primary">Attiva</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_InvioForm", "")
+}

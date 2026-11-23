@@ -1,0 +1,34 @@
+@* Invio dei form .needs-validation: validazione del browser, "password uguali" (data-uguale-a), attesa e reCAPTCHA v3.
+   Modello: azione reCAPTCHA ("" = nessuna), come lo script del form Contatti. *@
+@model string
+@inject Microsoft.Extensions.Configuration.IConfiguration Config
+@{
+    var chiave = Model != "" && Inlinea.AssoAste.Helpers.RecaptchaHelper.IsActionEnabled(Model) ? Config["Recaptcha:SiteKey"] ?? "" : "";
+}
+@if (chiave != "")
+{
+    <script src="https://www.google.com/recaptcha/api.js?render=@chiave"></script>
+}
+<script>
+    (function () {
+        'use strict';
+        var chiave = '@chiave', azione = '@Model';
+        document.querySelectorAll('form.needs-validation').forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+                form.querySelectorAll('[data-uguale-a]').forEach(function (c) {
+                    c.setCustomValidity(c.value === document.getElementById(c.dataset.ugualeA).value ? '' : 'Le password devono coincidere');
+                });
+                form.classList.add('was-validated');
+                if (!form.checkValidity()) return;
+                var attesa = document.getElementById('loading');
+                if (attesa) attesa.classList.remove('d-none');
+                var campo = form.querySelector('[name="g-recaptcha-response"]');
+                if (!chiave || !campo || typeof grecaptcha === 'undefined') { form.submit(); return; }
+                grecaptcha.ready(function () {
+                    grecaptcha.execute(chiave, { action: azione }).then(function (t) { campo.value = t; form.submit(); });
+                });
+            });
+        });
+    })();
+</script>

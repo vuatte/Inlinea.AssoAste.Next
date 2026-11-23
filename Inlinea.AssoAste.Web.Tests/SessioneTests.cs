@@ -48,6 +48,7 @@ public class SessioneTests
         public Task<UtenteSito?> ConsumaToken(string token, string scopo, string? nuovaPassword, CancellationToken ct) => throw new NotSupportedException();
         public Task AggiornaProfilo(int id, DatiProfilo d, CancellationToken ct) => throw new NotSupportedException();
         public Task<bool> CambiaPassword(int id, string attuale, string nuova, CancellationToken ct) => throw new NotSupportedException();
+        public Task<IReadOnlyList<ConsensoSito>> Consensi(CancellationToken ct) => throw new NotSupportedException();
     }
 
     static ProfiloSito Profilo(Guid stamp, bool attivo = true) => new(5, "Ada", "Rossi", "a@x.it", null, null, [], stamp, attivo);

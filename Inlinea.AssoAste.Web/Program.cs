@@ -1,4 +1,6 @@
+using System.Threading.RateLimiting;
 using Inlinea.AssoAste.Code;
+using Inlinea.AssoAste.Controllers;
 using Inlinea.AssoAste.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Rewrite;
@@ -17,6 +19,13 @@ builder.Services.AddHttpClient<IAccountSito, AccountSito>(c => c.Timeout = TimeS
 builder.Services.TryAddSingleton(TimeProvider.System);
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(SessioneSito.Configura);
 builder.Services.AddAuthorization();
+// Login, magic link, registrazione e recupero password: 5 richieste al minuto per IP (il Backend limita anche per email).
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.AddPolicy(AccountController.PoliticaLimite, http => RateLimitPartition.GetFixedWindowLimiter(
+        http.Connection.RemoteIpAddress?.ToString() ?? "", _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(1) }));
+});
 builder.Services.Configure<RecaptchaOptions>(builder.Configuration.GetSection("Recaptcha"));
 builder.Services.AddHttpClient<IRecaptcha, Recaptcha>(c => c.Timeout = TimeSpan.FromSeconds(10));
 
@@ -48,6 +57,7 @@ app.UseStaticFiles(new StaticFileOptions
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 app.MapControllers();
 app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
 

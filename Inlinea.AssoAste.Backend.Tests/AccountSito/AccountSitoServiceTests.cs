@@ -421,4 +421,12 @@ public sealed class AccountSitoServiceTests : IDisposable
         Assert.Null(await _svc.Login("mario@example.com", Pwd, default));
         Assert.Equal(1, _pwd.ProveFittizie);
     }
+
+    [Fact]
+    public async Task Consensi_TipiConFlagENessunoAttivo()
+    {
+        await Setup();
+        var c = await _svc.Consensi(default);
+        Assert.Equal([new ConsensoSito(1, "Privacy", true, false, false), new ConsensoSito(2, "Newsletter", false, true, false)], c);
+    }
 }

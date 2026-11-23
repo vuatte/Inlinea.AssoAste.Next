@@ -1,0 +1,98 @@
+@model ProfiloViewModel
+@section metatags {
+    <title>Profilo – Asso Aste</title>
+    <meta name="robots" content="noindex">
+}
+
+<div class="container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8 col-xxl-6">
+            <div class="text-center mb-4 d-flex flex-wrap justify-content-center w-100">
+                <div class="w-100 text-center">
+                    <h1 class="fw-bold text-primary">Profilo</h1>
+                </div>
+            </div>
+
+            @if (ViewBag.SuccessMessage != null)
+            {
+                <div class="alert alert-success" role="alert">@ViewBag.SuccessMessage</div>
+            }
+            <partial name="_Errori" />
+
+            <form asp-action="Profilo" method="post" class="row g-3 needs-validation" novalidate>
+                <div class="col-md-12">
+                    <div class="form-floating">
+                        <input type="email" id="email_disabled" class="form-control" value="@Model.Email" disabled>
+                        <label for="email_disabled">Email</label>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-floating">
+                        <input asp-for="Nome" class="form-control" autocomplete="given-name" placeholder="Nome *" required>
+                        <label asp-for="Nome">Nome *</label>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-floating">
+                        <input asp-for="Cognome" class="form-control" autocomplete="family-name" placeholder="Cognome *" required>
+                        <label asp-for="Cognome">Cognome *</label>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-floating">
+                        <input asp-for="CodiceFiscale" class="form-control" minlength="11" maxlength="16" placeholder="Codice Fiscale">
+                        <label asp-for="CodiceFiscale">Codice Fiscale</label>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-floating">
+                        <input asp-for="Telefono" type="tel" class="form-control" autocomplete="tel" placeholder="Telefono">
+                        <label asp-for="Telefono">Telefono</label>
+                    </div>
+                </div>
+
+                <div class="col-12 mt-3">
+                    <h2 class="h5 fw-bold">Consensi privacy</h2>
+                </div>
+                @await Html.PartialAsync("_Consensi", (nameof(Model.Privacy), Model.Privacy, nameof(Model.PrivacyNewsletter), Model.PrivacyNewsletter,
+                    nameof(Model.PrivacySocietaGruppo), Model.PrivacySocietaGruppo, nameof(Model.ConsensoTermini), Model.ConsensoTermini))
+
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">Salva</button>
+                </div>
+            </form>
+
+            <form asp-action="CambiaPassword" method="post" class="row g-3 mt-5 needs-validation" novalidate>
+                <div class="col-12">
+                    <h2 class="h5 fw-bold">Cambia password</h2>
+                </div>
+                <div class="col-12">
+                    <div class="form-floating">
+                        <input type="password" id="PasswordAttuale" name="PasswordAttuale" class="form-control" autocomplete="current-password" placeholder="Password attuale *" required>
+                        <label for="PasswordAttuale">Password attuale *</label>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="form-floating">
+                        <input type="password" id="NuovaPassword" name="NuovaPassword" class="form-control" autocomplete="new-password" placeholder="Nuova password *" minlength="10" maxlength="100" required>
+                        <label for="NuovaPassword">Nuova password *</label>
+                    </div>
+                    <partial name="_RegolePassword" />
+                </div>
+                <div class="col-12">
+                    <div class="form-floating">
+                        <input type="password" id="ConfermaPassword" name="ConfermaPassword" class="form-control" autocomplete="new-password" placeholder="Conferma password *" data-uguale-a="NuovaPassword" required>
+                        <label for="ConfermaPassword">Conferma nuova password *</label>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">Cambia password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_InvioForm", "")
+}

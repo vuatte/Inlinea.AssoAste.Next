@@ -36,6 +36,7 @@ public static class AccountSitoEndpoints
         g.MapPost("/registrazione", Registrazione);
         g.MapPost("/recupero-password", RecuperoPassword);
         g.MapPost("/token/consuma", Consuma);
+        g.MapGet("/consensi", async (AccountSitoService s, CancellationToken ct) => Results.Ok(await s.Consensi(ct)));
         g.MapGet("/utenti/{id:int}", Profilo);
         g.MapPut("/utenti/{id:int}", Aggiorna);
         g.MapPost("/utenti/{id:int}/password", CambiaPassword);

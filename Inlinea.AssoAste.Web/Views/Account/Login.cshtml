@@ -1,0 +1,71 @@
+@model LoginModel
+@section metatags {
+    <title>Login – Asso Aste</title>
+    <meta name="robots" content="noindex">
+}
+@{
+    Layout = "~/Views/Shared/_LayoutNojQuery.cshtml";
+}
+
+<div class="container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-10 col-lg-8 col-xl-7 col-xxl-6">
+            <div class="text-center mb-4 d-flex flex-wrap justify-content-center w-100">
+                <div>
+                    <span class="material-symbols-outlined md-64 w-100 text-primary">account_circle</span>
+                </div>
+                <div class="w-100 text-center">
+                    <h1 class="modal-title h3 fw-bold title__section">Login</h1>
+                </div>
+            </div>
+            <div class="formLogin">
+                <form id="form-login" asp-action="Login" method="post" class="needs-validation" novalidate>
+                    <input type="hidden" asp-for="ReturnUrl" />
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <partial name="_Errori" />
+                        </div>
+                        <div class="col-12">
+                            <div class="input-group input-group-end">
+                                <div class="form-floating d-flex flex-nowrap">
+                                    <input asp-for="Email" type="email" class="form-control rounded-0 rounded-start" autocomplete="username" placeholder="Email" required>
+                                    <label asp-for="Email">Email</label>
+                                    <span class="input-group-text rounded-0 rounded-end">
+                                        <span class="material-symbols-outlined">mail</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="input-group input-group-end">
+                                <div class="form-floating d-flex flex-nowrap">
+                                    <input asp-for="Password" type="password" class="form-control rounded-0 rounded-start" autocomplete="current-password" placeholder="Password" required>
+                                    <label asp-for="Password">Password</label>
+                                    <span class="input-group-text rounded-0 rounded-end show-password">
+                                        <span class="material-symbols-outlined" role="button">visibility_off</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <a href="/Account/RecoverPassword" class="lost-pwd-mobile small">Password dimenticata?</a>
+                        </div>
+                        <div class="text-center">
+                            <a href="/Account/MagicLink" class="small">Accedi senza password con un link via email</a>
+                        </div>
+                        <div class="text-center">
+                            <span class="small">Non hai un account? <a href="/Account/Registrazione" class="fw-bold">Registrati</a></span>
+                        </div>
+                        <div class="text-center my-4">
+                            <button type="submit" id="submitLogin" class="btn btn-primary login">Entra</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_InvioForm", "")
+}

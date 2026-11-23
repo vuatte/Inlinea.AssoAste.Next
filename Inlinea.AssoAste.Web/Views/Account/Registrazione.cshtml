@@ -1,0 +1,97 @@
+@model RegistrazioneViewModel
+@section metatags {
+    <title>Registrazione – Asso Aste</title>
+    <meta name="robots" content="noindex">
+}
+
+<div class="container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-10 col-lg-8 col-xl-7 col-xxl-6">
+            <div class="text-center mb-4 d-flex flex-wrap justify-content-center w-100">
+                <div>
+                    <span class="material-symbols-outlined md-64 w-100 text-primary">person_add</span>
+                </div>
+                <div class="w-100 text-center">
+                    <h1 class="modal-title h3 fw-bold title__section">Crea il tuo account</h1>
+                    <p>Compila il modulo per registrarti ad Asso Aste</p>
+                </div>
+            </div>
+
+            <partial name="_Errori" />
+
+            <form id="form-registrazione" asp-action="Registrazione" method="post" class="needs-validation" novalidate>
+                <input type="hidden" name="g-recaptcha-response" />
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <div class="form-floating">
+                            <input asp-for="Nome" class="form-control" autocomplete="given-name" placeholder="Nome *" required>
+                            <label asp-for="Nome">Nome *</label>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <div class="form-floating">
+                            <input asp-for="Cognome" class="form-control" autocomplete="family-name" placeholder="Cognome *" required>
+                            <label asp-for="Cognome">Cognome *</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-floating">
+                            <input asp-for="Email" type="email" class="form-control" autocomplete="email" placeholder="Email *" required>
+                            <label asp-for="Email">Email *</label>
+                        </div>
+                        <div class="form-text text-start">L'email verrà usata anche per accedere all'area riservata.</div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-floating">
+                            <input asp-for="CodiceFiscale" class="form-control" autocomplete="off" placeholder="Codice Fiscale" minlength="11" maxlength="16">
+                            <label asp-for="CodiceFiscale">Codice Fiscale</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-floating">
+                            <input asp-for="Telefono" type="tel" class="form-control" autocomplete="tel" placeholder="Telefono *" required>
+                            <label asp-for="Telefono">Telefono *</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="input-group input-group-end">
+                            <div class="form-floating d-flex flex-nowrap">
+                                <input asp-for="Password" type="password" class="form-control rounded-0 rounded-start" autocomplete="new-password" placeholder="Password *" minlength="10" maxlength="100" required>
+                                <label asp-for="Password">Password *</label>
+                                <span class="input-group-text rounded-0 rounded-end show-password">
+                                    <span class="material-symbols-outlined" role="button">visibility_off</span>
+                                </span>
+                            </div>
+                            <partial name="_RegolePassword" />
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="input-group input-group-end">
+                            <div class="form-floating d-flex flex-nowrap">
+                                <input asp-for="ConfirmPassword" type="password" class="form-control rounded-0 rounded-start" autocomplete="new-password" placeholder="Conferma password *" data-uguale-a="Password" required>
+                                <label asp-for="ConfirmPassword">Conferma password *</label>
+                                <span class="input-group-text rounded-0 rounded-end show-password">
+                                    <span class="material-symbols-outlined" role="button">visibility_off</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    @await Html.PartialAsync("_Consensi", (nameof(Model.ConsensoPrivacy), Model.ConsensoPrivacy, nameof(Model.PrivacyNewsletter), Model.PrivacyNewsletter,
+                        nameof(Model.PrivacySocietaGruppo), Model.PrivacySocietaGruppo, nameof(Model.ConsensoTermini), Model.ConsensoTermini))
+                </div>
+
+                <div class="mt-5 text-center">
+                    <button type="submit" class="btn btn-lg btn-primary">Registrati</button>
+                </div>
+                <div class="mt-4 text-center">
+                    Hai già un account? <a href="/Account/Login" class="fw-bold">Accedi</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_InvioForm", "registrazione")
+}

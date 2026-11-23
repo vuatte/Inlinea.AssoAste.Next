@@ -7,7 +7,7 @@ namespace Inlinea.AssoAste.Services;
 
 // Stessa forma dei record del Backend (Features/AccountSito), ridichiarati qui: il sito non referenzia il Backend.
 public record UtenteSito(int Id, string? Nome, string? Cognome, string Email, Guid Stamp);
-public record ConsensoSito(int Id, string Descrizione, bool Obbligatorio, bool Attivo);
+public record ConsensoSito(int Id, string Descrizione, bool Obbligatorio, bool Newsletter, bool Attivo);
 public record ProfiloSito(int Id, string? Nome, string? Cognome, string Email, string? Telefono, string? CodiceFiscale, IReadOnlyList<ConsensoSito> Consensi, Guid Stamp, bool Attivo);
 public record DatiRegistrazione(string Nome, string Cognome, string Email, string? Telefono, string? CodiceFiscale, string Password, IReadOnlyDictionary<int, bool> Consensi);
 public record DatiProfilo(string Nome, string Cognome, string? Telefono, string? CodiceFiscale, IReadOnlyDictionary<int, bool> Consensi);
@@ -26,6 +26,7 @@ public interface IAccountSito
     Task<ProfiloSito?> Profilo(int id, CancellationToken ct);
     Task AggiornaProfilo(int id, DatiProfilo d, CancellationToken ct);
     Task<bool> CambiaPassword(int id, string attuale, string nuova, CancellationToken ct);
+    Task<IReadOnlyList<ConsensoSito>> Consensi(CancellationToken ct);
 }
 
 public class AccountSito : IAccountSito
@@ -82,6 +83,13 @@ public class AccountSito : IAccountSito
         if (r.StatusCode == HttpStatusCode.BadRequest) return false;
         BackendSito.Verifica(r, "cambio password");
         return true;
+    }, ct);
+
+    public Task<IReadOnlyList<ConsensoSito>> Consensi(CancellationToken ct) => BackendSito.Esegui("lettura consensi", async () =>
+    {
+        using var r = await _http.GetAsync("sito/account/consensi", ct);
+        BackendSito.Verifica(r, "lettura consensi");
+        return (IReadOnlyList<ConsensoSito>)(await r.Content.ReadFromJsonAsync<List<ConsensoSito>>(ct) ?? []);
     }, ct);
 
     Task Invia(string percorso, string operazione, object corpo, CancellationToken ct) => BackendSito.Esegui(operazione, async () =>

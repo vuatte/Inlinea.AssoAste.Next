@@ -38,6 +38,14 @@ public class AccountSitoClientTests
     }
 
     [Fact]
+    public async Task Consensi_LeggeTipiConFlag()
+    {
+        var (a, h) = Crea(HttpStatusCode.OK, "[{\"id\":2,\"descrizione\":\"News\",\"obbligatorio\":false,\"newsletter\":true,\"attivo\":false}]");
+        Assert.Equal([new ConsensoSito(2, "News", false, true, false)], await a.Consensi(default));
+        Assert.Equal("/api/sito/account/consensi", h.Ricevute.Single().Richiesta.RequestUri!.AbsolutePath);
+    }
+
+    [Fact]
     public async Task Login_401_Null()
     {
         var (a, _) = Crea(HttpStatusCode.Unauthorized, "{\"message\":\"no\"}");

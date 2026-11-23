@@ -1,0 +1,30 @@
+@* Le quattro caselle dei consensi del legacy (Registrazione e Profilo); i nomi dei campi li passa la vista. *@
+@model (string Privacy, bool PrivacyValore, string Newsletter, bool NewsletterValore, string Gruppo, bool GruppoValore, string Termini, bool TerminiValore)
+<div class="col-12">
+    <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="chkPrivacy" name="@Model.Privacy" value="true" required @(Model.PrivacyValore ? "checked" : "")>
+        <label class="form-check-label" for="chkPrivacy">
+            Ho letto e accetto l'<a href="/privacy-policy" target="_blank" rel="noopener noreferrer">informativa sulla privacy</a> ed esprimo il mio consenso al trattamento dei miei dati personali *
+        </label>
+    </div>
+</div>
+<div class="col-12">
+    <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="chkPrivacyNewsletter" name="@Model.Newsletter" value="true" @(Model.NewsletterValore ? "checked" : "")>
+        <label class="form-check-label" for="chkPrivacyNewsletter">Acconsento a ricevere comunicazioni commerciali e newsletter</label>
+    </div>
+</div>
+<div class="col-12">
+    <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="chkPrivacySocietaGruppo" name="@Model.Gruppo" value="true" @(Model.GruppoValore ? "checked" : "")>
+        <label class="form-check-label" for="chkPrivacySocietaGruppo">Acconsento al trattamento dei dati da parte delle società del gruppo</label>
+    </div>
+</div>
+<div class="col-12">
+    <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="chkConsensoTermini" name="@Model.Termini" value="true" required @(Model.TerminiValore ? "checked" : "")>
+        <label class="form-check-label" for="chkConsensoTermini">
+            Dichiaro di aver letto e di accettare i <a href="/termini-e-condizioni" target="_blank" rel="noopener noreferrer">termini e le condizioni di servizio</a> *
+        </label>
+    </div>
+</div>

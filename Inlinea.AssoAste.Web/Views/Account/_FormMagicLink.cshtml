@@ -1,0 +1,13 @@
+@* Richiesta del link di accesso: usata da MagicLink e da LinkNonValido. *@
+@model EmailModel
+<form id="form-magiclink" asp-controller="Account" asp-action="MagicLink" method="post" class="needs-validation" novalidate>
+    <input type="hidden" name="g-recaptcha-response" />
+    <div class="form-floating">
+        <input asp-for="Email" type="email" class="form-control" autocomplete="email" placeholder="Email" required>
+        <label asp-for="Email">Email</label>
+    </div>
+    <div class="form-text text-start">Ti invieremo un link per accedere senza password. Il link vale 15 minuti e una sola volta.</div>
+    <div class="mt-5 text-center">
+        <button type="submit" class="btn btn-lg btn-primary">Inviami il link</button>
+    </div>
+</form>

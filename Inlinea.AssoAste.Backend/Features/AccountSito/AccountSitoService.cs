@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Inlinea.AssoAste.Backend.Features.AccountSito;
 
 public record UtenteSito(int Id, string? Nome, string? Cognome, string Email, Guid Stamp);
-public record ConsensoSito(int Id, string Descrizione, bool Obbligatorio, bool Attivo);
+public record ConsensoSito(int Id, string Descrizione, bool Obbligatorio, bool Newsletter, bool Attivo);
 public record ProfiloSito(int Id, string? Nome, string? Cognome, string Email, string? Telefono, string? CodiceFiscale, IReadOnlyList<ConsensoSito> Consensi, Guid Stamp, bool Attivo);
 public record DatiRegistrazione(string Nome, string Cognome, string Email, string? Telefono, string? CodiceFiscale, string Password, IReadOnlyDictionary<int, bool> Consensi);
 public record DatiProfilo(string Nome, string Cognome, string? Telefono, string? CodiceFiscale, IReadOnlyDictionary<int, bool> Consensi);
@@ -77,6 +77,12 @@ public class AccountSitoService(AssoAsteDbContext db, PasswordSito password, Tok
     }
 
     async Task<List<TipoConsensoLegacy>> TipiConsenso(CancellationToken ct) => await db.TipiConsenso.AsNoTracking().ToListAsync(ct);
+
+    /// <summary>Tipi di consenso per i moduli del sito (registrazione), tutti non attivi.</summary>
+    public Task<List<ConsensoSito>> Consensi(CancellationToken ct) => Consensi(_ => false, ct);
+
+    async Task<List<ConsensoSito>> Consensi(Func<int, bool> attivo, CancellationToken ct) =>
+        (await TipiConsenso(ct)).OrderBy(t => t.Id).Select(t => new ConsensoSito(t.Id, t.Descrizione, t.Obbligatorio, t.Newsletter, attivo(t.Id))).ToList();
 
     static void VerificaObbligatori(IEnumerable<TipoConsensoLegacy> tipi, Func<int, bool> concesso)
     {
@@ -174,7 +180,7 @@ public class AccountSitoService(AssoAsteDbContext db, PasswordSito password, Tok
         var attivi = u.GlobalId is { } g
             ? (await db.ConsensiUtente.AsNoTracking().Where(c => c.IdAnagrafica == g && c.Attivo).Select(c => c.IdConsenso).ToListAsync(ct)).ToHashSet()
             : [];
-        var consensi = (await TipiConsenso(ct)).OrderBy(t => t.Id).Select(t => new ConsensoSito(t.Id, t.Descrizione, t.Obbligatorio, attivi.Contains(t.Id))).ToList();
+        var consensi = await Consensi(attivi.Contains, ct);
         return new ProfiloSito(u.Id, u.Nome, u.Cognome, Indirizzo(u), contatto?.Cellulare, u.CodiceFiscale, consensi, await StampLettura(id, ct), u.Attivo == true);
     }
 
