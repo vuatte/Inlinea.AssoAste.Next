@@ -133,6 +133,24 @@ public class GestioneAccessiTests
     }
 
     [Fact]
+    public async Task RuoloUser_PermessiEDescrizioneModificabili()
+    {
+        var (db, svc) = Setup();
+        Assert.True((await svc.ModificaRuoloAsync(Ruolo.UserId, new("User", "Solo lettura", [Permessi.RicercheVisualizza]))).Ok);
+        var v = db.Ruoli.Include(r => r.Permessi).AsNoTracking().Single(r => r.Id == Ruolo.UserId);
+        Assert.Equal(("User", "Solo lettura"), (v.Nome, v.Descrizione));
+        Assert.Equal([Permessi.RicercheVisualizza], v.Permessi.Select(p => p.Permesso));
+    }
+
+    [Fact]
+    public async Task RuoloAdmin_NonSiModifica()
+    {
+        var (db, svc) = Setup();
+        Assert.Equal(EsitoCodice.Conflitto, (await svc.ModificaRuoloAsync(Ruolo.AdminId, new("Admin", null, [Permessi.RicercheVisualizza]))).Codice);
+        Assert.Equal(Permessi.Tutti.Count, db.RuoliPermessi.Count(p => p.RuoloId == Ruolo.AdminId));
+    }
+
+    [Fact]
     public async Task RuoloConUtenti_NonSiElimina()
     {
         var (db, svc) = Setup();

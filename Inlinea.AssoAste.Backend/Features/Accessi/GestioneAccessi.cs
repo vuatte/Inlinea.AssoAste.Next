@@ -91,8 +91,11 @@ public class GestioneAccessi(AssoAsteDbContext db)
     {
         var ruolo = await db.Ruoli.Include(x => x.Permessi).FirstOrDefaultAsync(x => x.Id == id);
         if (ruolo is null) return Esito.Errore(EsitoCodice.NonTrovato, "Ruolo non trovato.");
-        // shortcut: i ruoli di sistema non si modificano affatto (ne' nome ne' permessi), rivedere se serve personalizzare User.
-        if (ruolo.Sistema) return Esito.Errore(EsitoCodice.Conflitto, "I ruoli di sistema non si modificano.");
+        // Admin resta intoccabile (evita di perdere la gestione accessi); degli altri ruoli di sistema (User) si cambiano
+        // permessi e descrizione ma non il nome, che il Client usa come ruolo predefinito.
+        if (ruolo.Id == Ruolo.AdminId) return Esito.Errore(EsitoCodice.Conflitto, "Il ruolo Admin non si modifica.");
+        if (ruolo.Sistema && Norm(r?.Nome ?? "") != Norm(ruolo.Nome))
+            return Esito.Errore(EsitoCodice.Conflitto, "Il nome dei ruoli di sistema non si modifica.");
         var errore = await ValidaAsync(r, id);
         if (errore is not null) return errore;
 

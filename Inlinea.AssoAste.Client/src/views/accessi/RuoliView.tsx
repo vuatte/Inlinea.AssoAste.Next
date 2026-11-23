@@ -26,6 +26,8 @@ const az = (c: { table: { options: { meta?: unknown } } }) => c.table.options.me
 const features = tableFeatures({})
 const col = createColumnHelper<typeof features, RuoloAccesso>()
 const NESSUNO: RuoloAccesso[] = []
+// Admin è in sola lettura (il Backend rifiuta con 409); degli altri ruoli di sistema (User) non si cambia il nome.
+const bloccato = (r: RuoloAccesso | null) => !!r?.sistema && r.nome === 'Admin'
 const colonne = col.columns([
   col.accessor('nome', {
     header: 'Nome',
@@ -40,11 +42,11 @@ const colonne = col.columns([
       const a = az(c)
       return (
         <span className="flex justify-end gap-2">
-          {r.sistema
+          {bloccato(r)
             ? <Button size="sm" variant="outline" onClick={() => a.apri(r)}>Visualizza</Button>
             : <>
               <Button size="sm" variant="outline" disabled={a.salvando} onClick={() => a.apri(r)}>Modifica</Button>
-              <Button size="sm" variant="destructive" disabled={a.salvando} onClick={() => a.elimina(r)}>Elimina</Button>
+              {!r.sistema && <Button size="sm" variant="destructive" disabled={a.salvando} onClick={() => a.elimina(r)}>Elimina</Button>}
             </>}
         </span>
       )
@@ -107,7 +109,7 @@ function DialogRuolo({ ruolo, catalogo, onChiudi }: { ruolo: RuoloAccesso | null
   const queryClient = useQueryClient()
   const router = useRouter()
   const me = useQuery(meQuery).data
-  const soloLettura = !!ruolo?.sistema // ruoli di sistema: il Backend rifiuta ogni modifica (409)
+  const soloLettura = bloccato(ruolo)
   const [errore, setErrore] = useState('')
 
   // permessi raggruppati per area, nell'ordine del catalogo
@@ -139,14 +141,16 @@ function DialogRuolo({ ruolo, catalogo, onChiudi }: { ruolo: RuoloAccesso | null
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
         <form onSubmit={e => { e.preventDefault(); void form.handleSubmit() }} className="space-y-4">
           <DialogHeader><DialogTitle>{soloLettura ? `Ruolo ${ruolo?.nome}` : ruolo ? 'Modifica ruolo' : 'Nuovo ruolo'}</DialogTitle></DialogHeader>
-          {soloLettura && <Alert><Info /><AlertDescription>Ruolo di sistema: non è modificabile né eliminabile.</AlertDescription></Alert>}
+          {ruolo?.sistema && <Alert><Info /><AlertDescription>{soloLettura
+            ? 'Ruolo di sistema: non è modificabile né eliminabile.'
+            : 'Ruolo di sistema: puoi cambiare descrizione e permessi, non il nome; non è eliminabile.'}</AlertDescription></Alert>}
           {errore && <Alert variant="destructive"><AlertDescription>{errore}</AlertDescription></Alert>}
           <fieldset disabled={soloLettura} className="space-y-4">
             <form.Field name="nome" validators={{ onSubmit: ({ value }) => (value.trim() ? undefined : 'Nome obbligatorio.') }}>
               {f => (
                 <div className="space-y-2">
                   <Label htmlFor="nome-ruolo">Nome *</Label>
-                  <Input id="nome-ruolo" maxLength={100} required value={f.state.value} onChange={e => f.handleChange(e.target.value)} onBlur={f.handleBlur} aria-invalid={!!f.state.meta.errors.length} />
+                  <Input id="nome-ruolo" maxLength={100} required disabled={!!ruolo?.sistema} value={f.state.value} onChange={e => f.handleChange(e.target.value)} onBlur={f.handleBlur} aria-invalid={!!f.state.meta.errors.length} />
                   {f.state.meta.errors.length > 0 && <p className="text-sm text-destructive">{f.state.meta.errors.join(' ')}</p>}
                 </div>
               )}
