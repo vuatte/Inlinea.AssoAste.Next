@@ -46,6 +46,81 @@ public class AccountSitoClientTests
     }
 
     [Fact]
+    public async Task Pratiche_LeggeEnumComeStringhe()
+    {
+        var id = Guid.NewGuid();
+        var (a, h) = Crea(HttpStatusCode.OK, $$"""
+            [{"id":"{{id}}","numero":"CAS-00650","creataIl":"2026-11-20T10:00:00Z","prodotti":["Analisi"],"ruolo":null,"stato":"In attesa di attivazione",
+              "statoFinale":false,"contratto":"Firmato","metodoPagamento":"Bonifico","statoPagamento":"ContabileRespinta","motivoRespinta":"Illeggibile",
+              "contrattoScaricabile":true,"contabileCaricabile":true}]
+            """);
+        var p = Assert.Single(await a.Pratiche(7, default));
+        Assert.Equal((id, "Firmato", "Bonifico", "ContabileRespinta", "Illeggibile"), (p.Id, p.Contratto, p.MetodoPagamento, p.StatoPagamento, p.MotivoRespinta));
+        Assert.Equal("/api/sito/account/utenti/7/pratiche", h.Ricevute.Single().Richiesta.RequestUri!.AbsolutePath);
+    }
+
+    [Fact]
+    public async Task ContrattoPratica_404_Null()
+    {
+        var (a, _) = Crea(HttpStatusCode.NotFound, "");
+        Assert.Null(await a.ContrattoPratica(7, Guid.NewGuid(), default));
+    }
+
+    [Fact]
+    public async Task ContrattoPratica_200_ContenutoMimeENome()
+    {
+        var h = new HandlerFile();
+        var http = new HttpClient(h) { BaseAddress = new Uri("https://be.test/api/") };
+        var a = new AccountSito(http, Options.Create(new BackendOptions { BaseUrl = "https://be.test/api/", Token = "t" }));
+        var id = Guid.NewGuid();
+        var f = await a.ContrattoPratica(7, id, default);
+        Assert.NotNull(f);
+        Assert.Equal(("%PDF", "application/pdf", "Modulo Ordine CAS-00650.pdf"), (System.Text.Encoding.ASCII.GetString(f.Contenuto), f.Mime, f.NomeFile));
+        Assert.Equal($"/api/sito/account/utenti/7/pratiche/{id}/contratto", h.Uri!.AbsolutePath);
+    }
+
+    sealed class HandlerFile : HttpMessageHandler
+    {
+        public Uri? Uri { get; private set; }
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage r, CancellationToken ct)
+        {
+            Uri = r.RequestUri;
+            var c = new ByteArrayContent(Encoding.ASCII.GetBytes("%PDF"));
+            c.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/pdf");
+            c.Headers.ContentDisposition = new System.Net.Http.Headers.ContentDispositionHeaderValue("attachment") { FileName = "\"Modulo Ordine CAS-00650.pdf\"" };
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = c });
+        }
+    }
+
+    [Fact]
+    public async Task CaricaContabile_400_LanciaConMessaggio()
+    {
+        var (a, _) = Crea(HttpStatusCode.BadRequest, "{\"message\":\"La richiesta risulta già pagata.\"}");
+        var e = await Assert.ThrowsAsync<AccountNonValidoException>(() => a.CaricaContabile(7, Guid.NewGuid(), "c.pdf", new MemoryStream([1]), default));
+        Assert.Equal("La richiesta risulta già pagata.", e.Message);
+    }
+
+    [Fact]
+    public async Task CaricaContabile_404_PraticaNonTrovata()
+    {
+        var (a, _) = Crea(HttpStatusCode.NotFound, "");
+        var e = await Assert.ThrowsAsync<AccountNonValidoException>(() => a.CaricaContabile(7, Guid.NewGuid(), "c.pdf", new MemoryStream([1]), default));
+        Assert.Equal("Pratica non trovata.", e.Message);
+    }
+
+    [Fact]
+    public async Task CaricaContabile_InviaMultipartConCampoFile()
+    {
+        var (a, h) = Crea(HttpStatusCode.NoContent, "");
+        var id = Guid.NewGuid();
+        await a.CaricaContabile(7, id, "contabile.pdf", new MemoryStream(Encoding.ASCII.GetBytes("%PDF")), default);
+        var (r, corpo) = h.Ricevute.Single();
+        Assert.Equal($"/api/sito/account/utenti/7/pratiche/{id}/contabile", r.RequestUri!.AbsolutePath);
+        Assert.Contains("name=file", corpo);
+        Assert.Contains("filename=contabile.pdf", corpo);
+    }
+
+    [Fact]
     public async Task Login_401_Null()
     {
         var (a, _) = Crea(HttpStatusCode.Unauthorized, "{\"message\":\"no\"}");

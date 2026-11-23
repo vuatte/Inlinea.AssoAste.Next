@@ -1,0 +1,78 @@
+using Inlinea.AssoAste.Backend.Data;
+using Inlinea.AssoAste.Backend.Features.Contratto;
+using Inlinea.AssoAste.Backend.Features.Richieste;
+using Inlinea.AssoAste.Backend.Storage;
+using Microsoft.EntityFrameworkCore;
+
+namespace Inlinea.AssoAste.Backend.Features.AccountSito;
+
+public record PraticaSito(Guid Id, string Numero, DateTime CreataIl, IReadOnlyList<string> Prodotti, string? Ruolo,
+    string Stato, bool StatoFinale, StatoContratto? Contratto, MetodoPagamento? MetodoPagamento, StatoPagamento StatoPagamento,
+    string? MotivoRespinta, bool ContrattoScaricabile, bool ContabileCaricabile);
+
+public record FileSito(string NomeFile, string Mime, Stream Contenuto);
+
+/// <summary>
+/// "Servizi acquistati" dell'area personale: le pratiche sono quelle del contatto collegato all'utente (Anagrafica.ContactId),
+/// e ogni operazione su una pratica verifica che sia sua (il legacy non lo faceva).
+/// </summary>
+public class PraticheSitoService(AssoAsteDbContext db, IAllegatoStorage storage, ContrattoService contratto)
+{
+    const string OggettoRespinta = "Contabile del bonifico respinta";
+
+    async Task<Guid?> ContattoDi(int utenteId, CancellationToken ct) =>
+        await db.AnagraficheLegacy.AsNoTracking().Where(a => a.Id == utenteId).Select(a => a.ContactId).FirstOrDefaultAsync(ct);
+
+    async Task<Incident?> Sua(int utenteId, Guid praticaId, CancellationToken ct) =>
+        await ContattoDi(utenteId, ct) is { } c
+            ? await db.Incidenti.AsNoTracking().FirstOrDefaultAsync(i => i.Id == praticaId && i.ContattoId == c, ct)
+            : null;
+
+    public async Task<IReadOnlyList<PraticaSito>> Elenco(int utenteId, CancellationToken ct)
+    {
+        if (await ContattoDi(utenteId, ct) is not { } contatto) return [];
+        var pratiche = await db.Incidenti.AsNoTracking().Include(i => i.Righe).Include(i => i.Stato)
+            .Where(i => i.ContattoId == contatto).OrderByDescending(i => i.CreatoIl).ToListAsync(ct);
+        if (pratiche.Count == 0) return [];
+
+        var ids = pratiche.Select(i => i.Id).ToList();
+        var nomiContratto = pratiche.Select(ContrattoService.NomeFile).ToList();
+        var conContratto = (await db.AttivitaAllegati.AsNoTracking()
+            .Where(x => nomiContratto.Contains(x.NomeFile))
+            .Join(db.Attivita.Where(a => ids.Contains(a.IncidentId)), x => x.AttivitaId, a => a.Id, (x, a) => new { a.IncidentId, x.NomeFile })
+            .ToListAsync(ct)).Select(x => (x.IncidentId, x.NomeFile)).ToHashSet();
+        var respinte = pratiche.Where(i => i.StatoPagamento == StatoPagamento.ContabileRespinta).Select(i => i.Id).ToList();
+        Dictionary<Guid, string?> motivi = respinte.Count == 0 ? [] : (await db.Attivita.AsNoTracking()
+            .Where(a => respinte.Contains(a.IncidentId) && a.Oggetto == OggettoRespinta).ToListAsync(ct))
+            .GroupBy(a => a.IncidentId).ToDictionary(g => g.Key, g => g.MaxBy(a => a.Data)!.Corpo);
+
+        return pratiche.Select(i => new PraticaSito(
+            i.Id, RichiesteContract.TicketNumber(i), i.CreatoIl,
+            i.Righe.Count > 0 ? i.Righe.Select(r => r.Nome).ToList() : i.Titolo is { } t ? [t] : [],
+            i.Ruolo, i.Stato?.Nome ?? "", i.Stato?.Finale ?? false, i.Contratto, i.MetodoPagamento, i.StatoPagamento,
+            motivi.GetValueOrDefault(i.Id),
+            conContratto.Contains((i.Id, ContrattoService.NomeFile(i))),
+            !(i.Stato?.Finale ?? false) && i.Contratto == StatoContratto.Firmato && i.MetodoPagamento == MetodoPagamento.Bonifico
+                && i.StatoPagamento is StatoPagamento.DaPagare or StatoPagamento.ContabileRespinta)).ToList();
+    }
+
+    /// <summary>Il PDF più recente del contratto nella timeline (oggi quello inviato per la firma; con DocuSign il firmato).</summary>
+    public async Task<FileSito?> Contratto(int utenteId, Guid praticaId, CancellationToken ct)
+    {
+        if (await Sua(utenteId, praticaId, ct) is not { } i) return null;
+        var nome = ContrattoService.NomeFile(i);
+        var allegato = await db.AttivitaAllegati.AsNoTracking()
+            .Where(x => x.NomeFile == nome)
+            .Join(db.Attivita.Where(a => a.IncidentId == i.Id), x => x.AttivitaId, a => a.Id, (x, a) => new { x.Percorso, a.Data })
+            .OrderByDescending(x => x.Data).FirstOrDefaultAsync(ct);
+        return allegato is null ? null : new FileSito(nome, ContrattoService.MimePdf, storage.Apri(allegato.Percorso));
+    }
+
+    /// <summary>false = pratica non dell'utente; le regole (firmato, bonifico, formato, 5 MB) sono quelle di ContrattoService.</summary>
+    public async Task<bool> CaricaContabile(int utenteId, Guid praticaId, string nomeFile, Stream contenuto, long lunghezza, CancellationToken ct)
+    {
+        if (await Sua(utenteId, praticaId, ct) is null) return false;
+        await contratto.CaricaContabile(praticaId, nomeFile, contenuto, lunghezza, null, null, ct);
+        return true;
+    }
+}

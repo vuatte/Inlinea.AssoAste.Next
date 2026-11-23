@@ -68,6 +68,7 @@ builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.AccountSito.TokenAc
 builder.Services.AddOptions<Inlinea.AssoAste.Backend.Features.AccountSito.AccountSitoOptions>().Bind(builder.Configuration.GetSection("Sito"))
     .Validate(o => Inlinea.AssoAste.Backend.Features.AccountSito.AccountSitoOptions.UrlValido(o.UrlBase), "Sito:UrlBase deve essere un URL https assoluto.").ValidateOnStart();
 builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.AccountSito.AccountSitoService>();
+builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.AccountSito.PraticheSitoService>();
 builder.Services.AddSingleton<Inlinea.AssoAste.Backend.Features.AccountSito.CodaEmailAccesso>();
 builder.Services.AddHostedService<Inlinea.AssoAste.Backend.Features.AccountSito.EmailAccessoWorker>();
 // Firma i token dei link di firma simulata (chiavi nel profilo utente / del pool IIS).

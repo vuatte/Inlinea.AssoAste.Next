@@ -79,7 +79,7 @@ public class AccountController(IAccountSito account, IRecaptcha recaptcha, IAnti
         catch (BackendSitoException e) { Guasto(e, "consumo token"); return null; }
         if (u is null) return LinkNonValido();
         await SessioneSito.Accedi(HttpContext, u);
-        return Redirect("/Account/Profilo"); // shortcut: diventa "Servizi acquistati" con la fase 3b
+        return Redirect("/ListaTicket");
     }
 
     // ---- Login con password ----
@@ -106,7 +106,7 @@ public class AccountController(IAccountSito account, IRecaptcha recaptcha, IAnti
             return View(m);
         }
         await SessioneSito.Accedi(HttpContext, u);
-        return Redirect(Url.IsLocalUrl(m.ReturnUrl) ? m.ReturnUrl! : "/");
+        return Redirect(Url.IsLocalUrl(m.ReturnUrl) ? m.ReturnUrl! : "/ListaTicket");
     }
 
     [HttpPost]

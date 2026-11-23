@@ -11,6 +11,11 @@ public record ConsensoSito(int Id, string Descrizione, bool Obbligatorio, bool N
 public record ProfiloSito(int Id, string? Nome, string? Cognome, string Email, string? Telefono, string? CodiceFiscale, IReadOnlyList<ConsensoSito> Consensi, Guid Stamp, bool Attivo);
 public record DatiRegistrazione(string Nome, string Cognome, string Email, string? Telefono, string? CodiceFiscale, string Password, IReadOnlyDictionary<int, bool> Consensi);
 public record DatiProfilo(string Nome, string Cognome, string? Telefono, string? CodiceFiscale, IReadOnlyDictionary<int, bool> Consensi);
+// Enum del Backend come stringhe (es. "Firmato", "Bonifico", "ContabileRespinta").
+public record PraticaSito(Guid Id, string Numero, DateTime CreataIl, IReadOnlyList<string> Prodotti, string? Ruolo,
+    string Stato, bool StatoFinale, string? Contratto, string? MetodoPagamento, string StatoPagamento,
+    string? MotivoRespinta, bool ContrattoScaricabile, bool ContabileCaricabile);
+public record FileScaricato(byte[] Contenuto, string Mime, string NomeFile);
 
 /// <summary>Dati rifiutati dal Backend (400): il messaggio è destinato al cliente.</summary>
 public class AccountNonValidoException(string message) : Exception(message);
@@ -27,6 +32,11 @@ public interface IAccountSito
     Task AggiornaProfilo(int id, DatiProfilo d, CancellationToken ct);
     Task<bool> CambiaPassword(int id, string attuale, string nuova, CancellationToken ct);
     Task<IReadOnlyList<ConsensoSito>> Consensi(CancellationToken ct);
+    Task<IReadOnlyList<PraticaSito>> Pratiche(int id, CancellationToken ct);
+    /// <summary>null = pratica non dell'utente o senza contratto.</summary>
+    Task<FileScaricato?> ContrattoPratica(int id, Guid praticaId, CancellationToken ct);
+    /// <summary>Regola violata o pratica non dell'utente: AccountNonValidoException con il messaggio per il cliente.</summary>
+    Task CaricaContabile(int id, Guid praticaId, string nomeFile, Stream contenuto, CancellationToken ct);
 }
 
 public class AccountSito : IAccountSito
@@ -90,6 +100,32 @@ public class AccountSito : IAccountSito
         using var r = await _http.GetAsync("sito/account/consensi", ct);
         BackendSito.Verifica(r, "lettura consensi");
         return (IReadOnlyList<ConsensoSito>)(await r.Content.ReadFromJsonAsync<List<ConsensoSito>>(ct) ?? []);
+    }, ct);
+
+    public Task<IReadOnlyList<PraticaSito>> Pratiche(int id, CancellationToken ct) => BackendSito.Esegui("lettura pratiche", async () =>
+    {
+        using var r = await _http.GetAsync($"sito/account/utenti/{id}/pratiche", ct);
+        BackendSito.Verifica(r, "lettura pratiche");
+        return (IReadOnlyList<PraticaSito>)(await r.Content.ReadFromJsonAsync<List<PraticaSito>>(ct) ?? []);
+    }, ct);
+
+    public Task<FileScaricato?> ContrattoPratica(int id, Guid praticaId, CancellationToken ct) => BackendSito.Esegui("download contratto", async () =>
+    {
+        using var r = await _http.GetAsync($"sito/account/utenti/{id}/pratiche/{praticaId}/contratto", ct);
+        if (r.StatusCode == HttpStatusCode.NotFound) return null;
+        BackendSito.Verifica(r, "download contratto");
+        var d = r.Content.Headers.ContentDisposition;
+        return new FileScaricato(await r.Content.ReadAsByteArrayAsync(ct), r.Content.Headers.ContentType?.MediaType ?? "application/pdf",
+            (d?.FileNameStar ?? d?.FileName)?.Trim('"') ?? "contratto.pdf");
+    }, ct);
+
+    public Task CaricaContabile(int id, Guid praticaId, string nomeFile, Stream contenuto, CancellationToken ct) => BackendSito.Esegui("caricamento contabile", async () =>
+    {
+        using var form = new MultipartFormDataContent { { new StreamContent(contenuto), "file", nomeFile } };
+        using var r = await _http.PostAsync($"sito/account/utenti/{id}/pratiche/{praticaId}/contabile", form, ct);
+        if (r.StatusCode == HttpStatusCode.NotFound) throw new AccountNonValidoException("Pratica non trovata.");
+        await ControllaDati(r, "caricamento contabile", ct);
+        return true;
     }, ct);
 
     Task Invia(string percorso, string operazione, object corpo, CancellationToken ct) => BackendSito.Esegui(operazione, async () =>

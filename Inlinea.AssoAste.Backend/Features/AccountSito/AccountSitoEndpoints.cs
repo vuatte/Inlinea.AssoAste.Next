@@ -40,6 +40,24 @@ public static class AccountSitoEndpoints
         g.MapGet("/utenti/{id:int}", Profilo);
         g.MapPut("/utenti/{id:int}", Aggiorna);
         g.MapPost("/utenti/{id:int}/password", CambiaPassword);
+        g.MapGet("/utenti/{id:int}/pratiche", async (int id, PraticheSitoService s, CancellationToken ct) => Results.Ok(await s.Elenco(id, ct)));
+        g.MapGet("/utenti/{id:int}/pratiche/{praticaId:guid}/contratto", ContrattoPratica);
+        g.MapPost("/utenti/{id:int}/pratiche/{praticaId:guid}/contabile", ContabilePratica).DisableAntiforgery();
+    }
+
+    // Pratica di un altro utente o inesistente: 404, senza dire quale dei due.
+    public static async Task<IResult> ContrattoPratica(int id, Guid praticaId, PraticheSitoService s, CancellationToken ct) =>
+        await s.Contratto(id, praticaId, ct) is { } f ? Results.File(f.Contenuto, f.Mime, f.NomeFile) : Results.NotFound();
+
+    public static async Task<IResult> ContabilePratica(int id, Guid praticaId, IFormFile? file, PraticheSitoService s, CancellationToken ct)
+    {
+        if (file is null) return Errore(400, "Nessun file selezionato.");
+        try
+        {
+            await using var contenuto = file.OpenReadStream();
+            return await s.CaricaContabile(id, praticaId, file.FileName, contenuto, file.Length, ct) ? Results.NoContent() : Results.NotFound();
+        }
+        catch (Contratto.ContrattoNonValidoException e) { return Errore(400, e.Message); }
     }
 
     public static async Task<IResult> Login(LoginRichiesta r, AccountSitoService s, CancellationToken ct) =>

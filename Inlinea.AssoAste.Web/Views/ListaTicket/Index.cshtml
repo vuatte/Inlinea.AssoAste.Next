@@ -1,0 +1,133 @@
+@model IReadOnlyList<Inlinea.AssoAste.Services.PraticaSito>
+@section metatags {
+    <title>Servizi acquistati – Asso Aste</title>
+    <meta name="robots" content="noindex">
+}
+
+<div class="container pb-5">
+    <div class="text-center mb-4 d-flex flex-wrap justify-content-center w-100">
+        <div class="w-100 text-center">
+            <h1 class="fw-bold text-primary">Servizi acquistati</h1>
+            <p>In questa sezione puoi monitorare lo stato delle tue richieste, scaricare il contratto e caricare la contabile del bonifico.</p>
+        </div>
+    </div>
+
+    @if (ViewBag.Esito != null)
+    {
+        <div class="alert alert-success" role="alert">@ViewBag.Esito</div>
+    }
+    @if (ViewBag.Errore != null)
+    {
+        <div class="alert alert-danger" role="alert">@ViewBag.Errore</div>
+    }
+
+    <div class="table-responsive">
+        <table class="table table-bordered">
+            <thead class="table-light">
+                <tr>
+                    <th scope="col">Data e ora</th>
+                    <th scope="col">Pratica N.</th>
+                    <th scope="col">Prodotto</th>
+                    <th scope="col">Ruolo</th>
+                    <th scope="col">Contratto</th>
+                    <th scope="col">Pagamento</th>
+                    <th scope="col">Stato</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="text-center"><p class="my-3">Nessuna pratica trovata.</p></td>
+                    </tr>
+                }
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td data-label="Data" class="align-content-center">@p.CreataIl.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                        <td data-label="Pratica N." class="align-content-center">@p.Numero</td>
+                        <td data-label="Prodotto" class="align-content-center">
+                            @if (p.Prodotti.Count == 0)
+                            {
+                                <span>-</span>
+                            }
+                            else
+                            {
+                                <ul class="list-check mb-0">
+                                    @foreach (var prodotto in p.Prodotti)
+                                    {
+                                        <li>@prodotto</li>
+                                    }
+                                </ul>
+                            }
+                        </td>
+                        <td data-label="Ruolo" class="align-content-center">@(string.IsNullOrEmpty(p.Ruolo) ? "-" : p.Ruolo)</td>
+                        <td data-label="Contratto" class="text-end text-md-center align-content-center">
+                            @switch (p.Contratto)
+                            {
+                                case "Firmato":
+                                    <span class="badge bg-success">Firmato</span>
+                                    break;
+                                case "Inviato":
+                                    <span class="badge bg-warning text-dark">In attesa di firma</span>
+                                    <div class="small mt-1">Riceverai il link per la firma via email</div>
+                                    break;
+                                case "Rifiutato":
+                                    <span class="badge bg-danger">Rifiutato</span>
+                                    break;
+                                default:
+                                    <span class="badge bg-secondary">Non ancora inviato</span>
+                                    break;
+                            }
+                            @if (p.ContrattoScaricabile)
+                            {
+                                <div class="mt-1">
+                                    <a href="/ListaTicket/DownloadContratto?incidentId=@p.Id" class="btn btn-sm btn-outline-primary" title="Scarica contratto">
+                                        <span class="material-symbols-outlined" style="font-size:18px;vertical-align:middle;">download</span> Scarica
+                                    </a>
+                                </div>
+                            }
+                        </td>
+                        <td data-label="Pagamento" class="text-center align-content-center">
+                            @* Prima della firma non c'è nulla da pagare (molte pratiche importate dal CRM non hanno il contratto) *@
+                            @switch (p.Contratto == "Firmato" || p.StatoPagamento != "DaPagare" ? p.StatoPagamento : "")
+                            {
+                                case "":
+                                    <span>-</span>
+                                    break;
+                                case "Pagato":
+                                    <span class="badge bg-success">Pagato</span>
+                                    break;
+                                case "ContabileDaVerificare":
+                                    <span class="badge bg-info text-dark">Contabile in verifica</span>
+                                    break;
+                                case "ContabileRespinta":
+                                    <span class="badge bg-danger">Contabile respinta</span>
+                                    @if (!string.IsNullOrEmpty(p.MotivoRespinta))
+                                    {
+                                        <div class="small mt-1">Motivo: @p.MotivoRespinta</div>
+                                    }
+                                    break;
+                                default:
+                                    <span class="badge bg-warning text-dark">Da pagare</span>
+                                    break;
+                            }
+                            @if (p.ContabileCaricabile)
+                            {
+                                <form asp-controller="ListaTicket" asp-action="UploadContabile" method="post" enctype="multipart/form-data" class="mt-2 text-start">
+                                    <input type="hidden" name="incidentId" value="@p.Id" />
+                                    <label for="file-@p.Id" class="form-label small mb-1">Carica la contabile del bonifico (PDF, JPG o PNG, max 5 MB)</label>
+                                    <input class="form-control form-control-sm" type="file" id="file-@p.Id" name="file" accept=".pdf,.jpg,.jpeg,.png" required />
+                                    <button type="submit" class="btn btn-sm btn-primary mt-1">Carica</button>
+                                </form>
+                            }
+                        </td>
+                        <td data-label="Stato" class="text-center align-content-center">
+                            <span class="badge @(p.StatoFinale ? "bg-secondary" : "bg-primary")">@p.Stato</span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

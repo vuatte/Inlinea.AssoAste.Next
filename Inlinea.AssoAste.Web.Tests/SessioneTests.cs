@@ -49,6 +49,9 @@ public class SessioneTests
         public Task AggiornaProfilo(int id, DatiProfilo d, CancellationToken ct) => throw new NotSupportedException();
         public Task<bool> CambiaPassword(int id, string attuale, string nuova, CancellationToken ct) => throw new NotSupportedException();
         public Task<IReadOnlyList<ConsensoSito>> Consensi(CancellationToken ct) => throw new NotSupportedException();
+        public Task<IReadOnlyList<PraticaSito>> Pratiche(int id, CancellationToken ct) => throw new NotSupportedException();
+        public Task<FileScaricato?> ContrattoPratica(int id, Guid praticaId, CancellationToken ct) => throw new NotSupportedException();
+        public Task CaricaContabile(int id, Guid praticaId, string nomeFile, Stream contenuto, CancellationToken ct) => throw new NotSupportedException();
     }
 
     static ProfiloSito Profilo(Guid stamp, bool attivo = true) => new(5, "Ada", "Rossi", "a@x.it", null, null, [], stamp, attivo);
