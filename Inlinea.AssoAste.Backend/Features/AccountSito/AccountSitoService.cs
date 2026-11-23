@@ -32,7 +32,7 @@ public class AccountSitoService(AssoAsteDbContext db, PasswordSito password, Tok
             .OrderByDescending(a => a.Attivo == true).ThenByDescending(a => a.Username!.ToLower() == emailNorm).ThenBy(a => a.Id)
             .FirstOrDefaultAsync(ct);
 
-    public static string Indirizzo(AnagraficaLegacy u) => u.Email ?? u.Username ?? "";
+    public static string Indirizzo(AnagraficaLegacy u) => string.IsNullOrWhiteSpace(u.Email) ? u.Username ?? "" : u.Email;
 
     // Sola lettura: senza credenziale lo stamp e' Guid.Empty (il primo Imposta/conversione lo cambia: la sessione cade una volta).
     async Task<Guid> StampLettura(int id, CancellationToken ct) =>

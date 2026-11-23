@@ -24,7 +24,7 @@ export const richiede = (permesso: string) => async ({ context }: { context: { q
   if (me && !puo(me, permesso)) throw redirect({ to: '/accesso-negato' })
 }
 
-/** Home (/): senza richieste.visualizza ma con ricerche.visualizza si va su "Utenti con ricerche" (la destinazione ha il suo permesso: nessun loop). */
+/** Home (/): senza richieste.visualizza ma con ricerche.visualizza si va su "Utenti registrati" (la destinazione ha il suo permesso: nessun loop). */
 export async function guardiaHome({ context }: { context: { queryClient: QueryClient } }) {
   const me = await context.queryClient.ensureQueryData(meQuery).catch(() => null)
   if (me && !puo(me, 'richieste.visualizza') && puo(me, 'ricerche.visualizza')) throw redirect({ to: '/clienti/utenti-ricerche' })

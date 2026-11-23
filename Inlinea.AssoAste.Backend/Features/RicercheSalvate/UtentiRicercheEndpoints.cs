@@ -1,11 +1,12 @@
 using Inlinea.AssoAste.Backend.Data;
 using Inlinea.AssoAste.Backend.Features.Accessi;
+using Inlinea.AssoAste.Backend.Features.AccountSito;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
 namespace Inlinea.AssoAste.Backend.Features.RicercheSalvate;
 
-public record UtenteRicercheItem(int IdAnagrafica, string? Nome, string? Cognome, string? Email, string? Telefono, int NumeroRicerche, DateTime? UltimaVisualizzazione);
+public record UtenteRicercheItem(int IdAnagrafica, string? Nome, string? Cognome, string? Email, string? Telefono, int NumeroRicerche, DateTime? UltimaVisualizzazione, bool Attivo);
 public record UtentiRicercheRisultato(int Total, IReadOnlyList<UtenteRicercheItem> Items);
 
 // Elenco utenti con ricerche salvate (tabelle legacy, sola lettura) e scheda per utente.
@@ -53,16 +54,23 @@ public static class UtentiRicerche
     }
 
     // sort: ultimaVisualizzazione (predefinito, decrescente) | cognome | numeroRicerche; prefisso "-" = decrescente.
-    public static async Task<UtentiRicercheRisultato> ElencoAsync(AssoAsteDbContext db, IQueryable<RicercaSalvataLegacy> filtrate,
+    // soloConRicerche: con filtri sulle ricerche (comune, tipologia, prezzo) restano solo gli utenti con ricerche corrispondenti;
+    // senza, l'elenco comprende tutti gli utenti registrati (anche non attivati), con 0 ricerche se non ne hanno.
+    public static async Task<UtentiRicercheRisultato> ElencoAsync(AssoAsteDbContext db, IQueryable<RicercaSalvataLegacy> filtrate, bool soloConRicerche,
         string? q, int? page, int? pageSize, string? sort, CancellationToken ct)
     {
         var size = LimitaPageSize(pageSize);
         var ids = filtrate.Select(r => r.IdAnagrafica);
         var stat = db.RicercheLegacy.AsNoTracking().Where(r => ids.Contains(r.IdAnagrafica)).GroupBy(r => r.IdAnagrafica)
-            .Select(g => new { Id = g.Key, N = g.Count(), Ultima = g.Max(r => r.DataUltimaVisualizzazione ?? r.DataInserimento) });
-        var query = from a in db.AnagraficheLegacy.AsNoTracking().Where(a => a.Attivo == true)
-                    join s in stat on a.Id equals s.Id
-                    select new { a, s.N, s.Ultima };
+            .Select(g => new { Id = g.Key, N = g.Count(), Ultima = (DateTime?)g.Max(r => r.DataUltimaVisualizzazione ?? r.DataInserimento) });
+        var query = soloConRicerche
+            ? from a in db.AnagraficheLegacy.AsNoTracking()
+              join s in stat on a.Id equals s.Id
+              select new { a, s.N, s.Ultima }
+            : from a in db.AnagraficheLegacy.AsNoTracking()
+              join s in stat on a.Id equals s.Id into gs
+              from s in gs.DefaultIfEmpty()
+              select new { a, N = (int?)s!.N ?? 0, Ultima = (DateTime?)s!.Ultima };
         if (!string.IsNullOrWhiteSpace(q))
         {
             var t = q.Trim();
@@ -92,7 +100,24 @@ public static class UtentiRicerche
         var righe = await ordinata.ThenBy(x => x.a.Id).Skip((Math.Clamp(page ?? 1, 1, 100000) - 1) * size).Take(size).ToListAsync(ct);
         var tel = await TelefoniAsync(db, righe.Where(r => r.a.GlobalId != null).Select(r => r.a.GlobalId!.Value).ToList(), ct);
         return new(total, righe.Select(r => new UtenteRicercheItem(r.a.Id, r.a.Nome, r.a.Cognome, r.a.Email,
-            r.a.GlobalId is { } g && tel.TryGetValue(g, out var tf) ? tf : null, r.N, r.Ultima)).ToList());
+            r.a.GlobalId is { } g && tel.TryGetValue(g, out var tf) ? tf : null, r.N, r.Ultima, r.a.Attivo == true)).ToList());
+    }
+
+    /// <summary>Lo staff fa arrivare al cliente l'email "imposta una nuova password" del sito (stesso invio, stessi limiti per indirizzo).</summary>
+    public static async Task<IResult> ResetPasswordAsync(int idAnagrafica, AssoAsteDbContext db, AccountSitoService account, CancellationToken ct)
+    {
+        var a = await db.AnagraficheLegacy.AsNoTracking().FirstOrDefaultAsync(x => x.Id == idAnagrafica, ct);
+        if (a is null) return TypedResults.NotFound(new MessaggioErrore("Utente non trovato."));
+        if (string.IsNullOrWhiteSpace(a.Email)) return TypedResults.BadRequest(new MessaggioErrore("L'utente non ha un indirizzo email."));
+        // L'invio ritrova l'utente per email (come il "password dimenticata" del sito): si manda solo se arriva proprio a questa riga,
+        // altrimenti con dati legacy duplicati o sporchi il link andrebbe a un altro account o non partirebbe.
+        var trovato = await AccountSitoService.Trova(db, a.Email.Trim().ToLowerInvariant(), ct);
+        if (trovato?.Id != idAnagrafica)
+            return TypedResults.Conflict(new MessaggioErrore(trovato is null
+                ? "Reset non inviato: l'indirizzo email registrato per questo utente contiene spazi o caratteri non validi e va corretto."
+                : $"Reset non inviato: l'indirizzo email è usato anche dall'utente {trovato.Id}, che riceverebbe il link al suo posto."));
+        await account.RichiediReset(a.Email, ct);
+        return TypedResults.NoContent();
     }
 
     public static async Task<IResult> SchedaAsync(int idAnagrafica, AssoAsteDbContext db, CancellationToken ct)
@@ -121,7 +146,14 @@ public static class UtentiRicerche
 
         g.MapGet("/", async (string? q, string? comune, int? tipologia, decimal? prezzoMin, decimal? prezzoMax,
                 int? page, int? pageSize, string? sort, AssoAsteDbContext db, CancellationToken ct) =>
-            Results.Ok(await ElencoAsync(db, RicercheFiltrate(db, comune, tipologia, prezzoMin, prezzoMax), q, page, pageSize, sort, ct)));
+            Results.Ok(await ElencoAsync(db, RicercheFiltrate(db, comune, tipologia, prezzoMin, prezzoMax),
+                !string.IsNullOrWhiteSpace(comune) || tipologia is not null || prezzoMin is not null || prezzoMax is not null, q, page, pageSize, sort, ct)));
+
+        g.MapPost("/{idAnagrafica:int}/reset-password", (int idAnagrafica, HttpContext http, AssoAsteDbContext db, AccountSitoService account, CancellationToken ct) =>
+        {
+            Log.Information("Reset password richiesto da {Utente} per {IdAnagrafica}", http.User.NomeAttore(), idAnagrafica);
+            return ResetPasswordAsync(idAnagrafica, db, account, ct);
+        }).RequireAuthorization(Permessi.ClientiModifica);
 
         g.MapGet("/{idAnagrafica:int}", (int idAnagrafica, HttpContext http, AssoAsteDbContext db, CancellationToken ct) =>
         {

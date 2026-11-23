@@ -27,7 +27,7 @@ public class UtentiRicercheFiltroTests
             new Contatto { AnagraficaGlobalId = g2, Cellulare = " ", Telefono = "022" });
         await db.SaveChangesAsync();
 
-        var r = await UtentiRicerche.ElencoAsync(db, db.RicercheLegacy, null, 1, 25, "cognome", default);
+        var r = await UtentiRicerche.ElencoAsync(db, db.RicercheLegacy, true, null, 1, 25, "cognome", default);
         Assert.Equal("300", r.Items.Single(i => i.IdAnagrafica == 1).Telefono);
         Assert.Equal("022", r.Items.Single(i => i.IdAnagrafica == 2).Telefono);
     }
@@ -40,12 +40,12 @@ public class UtentiRicercheFiltroTests
         db.RicercheLegacy.Add(Ric(1, 1, DateTime.Today));
         await db.SaveChangesAsync();
 
-        var r = await UtentiRicerche.ElencoAsync(db, db.RicercheLegacy, null, 1, 25, null, default);
+        var r = await UtentiRicerche.ElencoAsync(db, db.RicercheLegacy, true, null, 1, 25, null, default);
         Assert.Null(Assert.Single(r.Items).Telefono);
     }
 
     [Fact]
-    public async Task SoloAttiviConRicerche_UltimaVisualizzazioneConCoalesce_OrdineDecrescente()
+    public async Task SoloConRicerche_AncheNonAttivi_UltimaVisualizzazioneConCoalesce_OrdineDecrescente()
     {
         using var db = Db();
         db.AnagraficheLegacy.AddRange(Ana(1), Ana(2), Ana(3, attivo: false), Ana(4));
@@ -56,11 +56,47 @@ public class UtentiRicercheFiltroTests
             Ric(4, 3, new DateTime(2025, 9, 1)));
         await db.SaveChangesAsync();
 
-        var r = await UtentiRicerche.ElencoAsync(db, db.RicercheLegacy, null, 1, 25, null, default);
-        Assert.Equal(2, r.Total);
-        Assert.Equal(new[] { 2, 1 }, r.Items.Select(i => i.IdAnagrafica));
-        Assert.Equal(2, r.Items[1].NumeroRicerche);
-        Assert.Equal(new DateTime(2025, 6, 1), r.Items[1].UltimaVisualizzazione);
+        var r = await UtentiRicerche.ElencoAsync(db, db.RicercheLegacy, true, null, 1, 25, null, default);
+        Assert.Equal(3, r.Total); // l'utente 4 non ha ricerche
+        Assert.Equal(new[] { 2, 3, 1 }, r.Items.Select(i => i.IdAnagrafica));
+        Assert.False(r.Items[1].Attivo);
+        Assert.Equal(2, r.Items[2].NumeroRicerche);
+        Assert.Equal(new DateTime(2025, 6, 1), r.Items[2].UltimaVisualizzazione);
+    }
+
+    [Fact]
+    public async Task Elenco_SenzaFiltri_IncludeUtentiSenzaRicercheENonAttivi()
+    {
+        using var db = Db();
+        db.AnagraficheLegacy.AddRange(Ana(1), Ana(2), Ana(3, attivo: false));
+        db.RicercheLegacy.Add(Ric(1, 1, new DateTime(2025, 1, 1)));
+        await db.SaveChangesAsync();
+
+        var r = await UtentiRicerche.ElencoAsync(db, db.RicercheLegacy, false, null, 1, 25, "cognome", default);
+        Assert.Equal(3, r.Total);
+        var senza = r.Items.Single(i => i.IdAnagrafica == 3);
+        Assert.Equal((0, (DateTime?)null, false), (senza.NumeroRicerche, senza.UltimaVisualizzazione, senza.Attivo));
+        Assert.True(r.Items.Single(i => i.IdAnagrafica == 1).Attivo);
+    }
+
+    [Fact]
+    public async Task Elenco_SoloConRicerche_EscludeChiNonNeHa()
+    {
+        using var db = Db();
+        db.AnagraficheLegacy.AddRange(Ana(1), Ana(2));
+        db.RicercheLegacy.Add(Ric(1, 1, new DateTime(2025, 1, 1)));
+        await db.SaveChangesAsync();
+        Assert.Equal(new[] { 1 }, (await UtentiRicerche.ElencoAsync(db, db.RicercheLegacy, true, null, 1, 25, null, default)).Items.Select(i => i.IdAnagrafica));
+    }
+
+    [Fact]
+    public async Task Elenco_SortUltimaVisualizzazioneDesc_SenzaRicercheInFondo()
+    {
+        using var db = Db();
+        db.AnagraficheLegacy.AddRange(Ana(1), Ana(2), Ana(3));
+        db.RicercheLegacy.AddRange(Ric(1, 2, new DateTime(2025, 1, 1)), Ric(2, 3, new DateTime(2025, 6, 1)));
+        await db.SaveChangesAsync();
+        Assert.Equal(new[] { 3, 2, 1 }, (await UtentiRicerche.ElencoAsync(db, db.RicercheLegacy, false, null, 1, 25, null, default)).Items.Select(i => i.IdAnagrafica));
     }
 
     [Theory]
@@ -74,12 +110,12 @@ public class UtentiRicercheFiltroTests
         db.AnagraficheLegacy.Add(Ana(1));
         db.RicercheLegacy.Add(Ric(1, 1, DateTime.Today));
         await db.SaveChangesAsync();
-        var r = await UtentiRicerche.ElencoAsync(db, db.RicercheLegacy, q, 1, 25, null, default);
+        var r = await UtentiRicerche.ElencoAsync(db, db.RicercheLegacy, true, q, 1, 25, null, default);
         Assert.Equal(0, r.Total);
     }
 
     static async Task<int[]> Cerca(AssoAsteDbContext db, string q) =>
-        (await UtentiRicerche.ElencoAsync(db, db.RicercheLegacy, q, 1, 25, "cognome", default)).Items.Select(i => i.IdAnagrafica).ToArray();
+        (await UtentiRicerche.ElencoAsync(db, db.RicercheLegacy, true, q, 1, 25, "cognome", default)).Items.Select(i => i.IdAnagrafica).ToArray();
 
     // utente 1 (cellulare con spazi), 2 (fisso con trattino), 3 (senza GlobalId), 4 (due contatti entrambi con "333")
     static async Task<AssoAsteDbContext> ConTelefoni()
@@ -134,7 +170,7 @@ public class UtentiRicercheFiltroTests
     }
 
     static async Task<int[]> Ordina(AssoAsteDbContext db, string? sort) =>
-        (await UtentiRicerche.ElencoAsync(db, db.RicercheLegacy, null, 1, 25, sort, default)).Items.Select(i => i.IdAnagrafica).ToArray();
+        (await UtentiRicerche.ElencoAsync(db, db.RicercheLegacy, true, null, 1, 25, sort, default)).Items.Select(i => i.IdAnagrafica).ToArray();
 
     // Il Client invia "numeroRicerche" / "-numeroRicerche".
     [Fact] public async Task Sort_NumeroRicerche_Ascendente() { using var db = await ConTreUtenti(); Assert.Equal(new[] { 2, 3, 1 }, await Ordina(db, "numeroRicerche")); }
@@ -147,7 +183,7 @@ public class UtentiRicercheFiltroTests
     public async Task PageEnorme_NonLancia_RestituisceUltimaPaginaClampata()
     {
         using var db = await ConTreUtenti();
-        var r = await UtentiRicerche.ElencoAsync(db, db.RicercheLegacy, null, int.MaxValue, 100, null, default);
+        var r = await UtentiRicerche.ElencoAsync(db, db.RicercheLegacy, true, null, int.MaxValue, 100, null, default);
         Assert.Equal(3, r.Total);
         Assert.Empty(r.Items);
     }
@@ -158,19 +194,20 @@ public class UtentiRicercheFiltroTests
         using var db = Db();
         db.AnagraficheLegacy.AddRange(
             new AnagraficaLegacy { Id = 1, Attivo = true }, // tutto NULL tranne Attivo
-            new AnagraficaLegacy { Id = 2, Attivo = null, Cognome = "Escluso" });
+            new AnagraficaLegacy { Id = 2, Attivo = null, Cognome = "NonAttivo" });
         db.RicercheLegacy.AddRange(
             new RicercaSalvataLegacy { IdRicercaSalvata = 1, IdAnagrafica = 1 }, // date, flag e json NULL
             new RicercaSalvataLegacy { IdRicercaSalvata = 2, IdAnagrafica = 2, DataInserimento = DateTime.Today });
         await db.SaveChangesAsync();
 
-        var r = await UtentiRicerche.ElencoAsync(db, db.RicercheLegacy, "x", 1, 25, "cognome", default);
+        var r = await UtentiRicerche.ElencoAsync(db, db.RicercheLegacy, true, "x", 1, 25, "cognome", default);
         Assert.Equal(0, r.Total); // ricerca testuale su colonne NULL: nessuna eccezione
-        r = await UtentiRicerche.ElencoAsync(db, db.RicercheLegacy, null, 1, 25, null, default);
-        var item = Assert.Single(r.Items); // attivo NULL = non attivo
-        Assert.Equal(1, item.IdAnagrafica);
+        r = await UtentiRicerche.ElencoAsync(db, db.RicercheLegacy, true, null, 1, 25, null, default);
+        Assert.Equal(2, r.Total);
+        var item = r.Items.Single(i => i.IdAnagrafica == 1);
         Assert.Null(item.Cognome);
         Assert.Null(item.UltimaVisualizzazione);
+        Assert.False(r.Items.Single(i => i.IdAnagrafica == 2).Attivo); // attivo NULL = non attivo, ma elencato
 
         var res = await UtentiRicerche.SchedaAsync(1, db, default);
         var ok = Assert.IsAssignableFrom<Microsoft.AspNetCore.Http.IValueHttpResult>(res);

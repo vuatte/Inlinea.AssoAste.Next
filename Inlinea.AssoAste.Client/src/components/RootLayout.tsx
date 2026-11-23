@@ -86,7 +86,7 @@ export function RootLayout() {
             <SidebarGroup>
               <SidebarGroupLabel>Clienti</SidebarGroupLabel>
               <SidebarMenu>
-                <VoceMenu to="/clienti/utenti-ricerche" icona={<Search />} etichetta="Utenti con ricerche" />
+                <VoceMenu to="/clienti/utenti-ricerche" icona={<Search />} etichetta="Utenti registrati" />
               </SidebarMenu>
             </SidebarGroup>
           )}

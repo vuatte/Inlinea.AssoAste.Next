@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table'
-import { Bell, BellOff, CalendarDays, ExternalLink, Eye, List, LoaderCircle, Mail, Phone, Play, Search, User, X } from 'lucide-react'
+import { Bell, BellOff, CalendarDays, ExternalLink, Eye, KeyRound, List, LoaderCircle, Mail, Phone, Play, Search, User, X } from 'lucide-react'
+import { toast } from 'sonner'
 import { api, type Annuncio, type ElencoUtentiRicerche, type RicercaSalvata, type SchedaUtente, type Simulazione, type UtenteRicerche } from '@/api'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -110,6 +111,15 @@ export function UtentiRicercheView() {
   })
 
   const [selezionato, setSelezionato] = useState<{ utente: UtenteRicerche; tab: string } | null>(null)
+  const can = usePermessi()
+  const puoReset = can('clienti.modifica')
+  const [daResettare, setDaResettare] = useState<UtenteRicerche | null>(null)
+  const reset = useMutation({
+    mutationFn: (u: UtenteRicerche) => api<void>(`/api/ricerche-salvate/utenti/${u.idAnagrafica}/reset-password`, { method: 'POST' }),
+    // Il Backend non dice se l'email è partita davvero (limite di invii per indirizzo): il testo lo prevede.
+    onSuccess: (_, u) => { setDaResettare(null); toast.success(`Email per reimpostare la password inviata a ${u.email}. Se non arriva entro qualche minuto, riprova più tardi.`) },
+    onError: e => toast.error(e.message),
+  })
   const colonne = useMemo(() => col.columns([
     col.accessor('cognome', { header: () => <Ordina campo="cognome" etichetta="Cognome" /> }),
     col.accessor('nome', { header: 'Nome', cell: c => val(c.getValue()) }),
@@ -121,6 +131,10 @@ export function UtentiRicercheView() {
       header: 'Telefono',
       cell: c => (c.getValue() ? <a className="underline" href={`tel:${c.getValue()}`} onClick={e => e.stopPropagation()}>{c.getValue()}</a> : '—'),
     }),
+    col.accessor('attivo', {
+      header: 'Stato',
+      cell: c => (c.getValue() ? <Badge variant="outline">Attivo</Badge> : <Badge variant="secondary">Non attivato</Badge>),
+    }),
     // il conteggio ignora i filtri attivi (comportamento del Backend)
     col.accessor('numeroRicerche', { header: () => <Ordina campo="numeroRicerche" etichetta="Ricerche totali" />, cell: c => <Badge variant="secondary">{c.getValue()}</Badge> }),
     col.accessor('ultimaVisualizzazione', { header: () => <Ordina campo="ultimaVisualizzazione" etichetta="Ultima visualizzazione" />, cell: c => data(c.getValue()) }),
@@ -130,17 +144,21 @@ export function UtentiRicercheView() {
       cell: c => (
         <div className="flex justify-end gap-1">
           <BottoneIcona etichetta="Scheda cliente" onClick={() => setSelezionato({ utente: c.row.original, tab: 'anagrafica' })}><User /></BottoneIcona>
-          <BottoneIcona etichetta="Ricerche salvate" onClick={() => setSelezionato({ utente: c.row.original, tab: 'ricerche' })}><List /></BottoneIcona>
+          <BottoneIcona etichetta={c.row.original.numeroRicerche > 0 ? 'Ricerche salvate' : 'Nessuna ricerca salvata'} disabled={c.row.original.numeroRicerche === 0}
+            onClick={() => setSelezionato({ utente: c.row.original, tab: 'ricerche' })}><List /></BottoneIcona>
+          {puoReset && c.row.original.email?.trim() && (
+            <BottoneIcona etichetta="Invia reset password" onClick={() => setDaResettare(c.row.original)}><KeyRound /></BottoneIcona>
+          )}
         </div>
       ),
     }),
-  ]), [])
+  ]), [puoReset])
   const table = useTable({ features, columns: colonne, data: elenco.data?.items ?? NESSUNO })
   const totale = elenco.data?.total ?? 0
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">Utenti con ricerche salvate</h1>
+      <h1 className="text-2xl font-semibold">Utenti registrati</h1>
 
       <Card>
         <CardContent className="space-y-3">
@@ -196,14 +214,30 @@ export function UtentiRicercheView() {
       </Card>
 
       <SchedaUtenteSheet selezionato={selezionato} onChiudi={() => setSelezionato(null)} onTab={tab => setSelezionato(s => s && { ...s, tab })} />
+
+      <Dialog open={daResettare != null} onOpenChange={aperto => { if (!aperto && !reset.isPending) setDaResettare(null) }}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Invia reset password</DialogTitle></DialogHeader>
+          <p className="text-sm">
+            Inviare a <strong>{daResettare?.email}</strong> l'email per reimpostare la password? Il link vale un'ora; usandolo il cliente
+            sceglie una nuova password e, se l'account non era attivato, lo attiva.
+          </p>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDaResettare(null)} disabled={reset.isPending}>Annulla</Button>
+            <Button onClick={() => daResettare && reset.mutate(daResettare)} disabled={reset.isPending}>
+              {reset.isPending && <LoaderCircle className="animate-spin" />} Invia email
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
 
-function BottoneIcona({ etichetta, onClick, children }: { etichetta: string; onClick: () => void; children: ReactNode }) {
+function BottoneIcona({ etichetta, onClick, disabled, children }: { etichetta: string; onClick: () => void; disabled?: boolean; children: ReactNode }) {
   return (
     <Tooltip>
-      <TooltipTrigger render={<Button variant="outline" size="icon-sm" aria-label={etichetta} onClick={e => { e.stopPropagation(); onClick() }} />}>{children}</TooltipTrigger>
+      <TooltipTrigger render={<Button variant="outline" size="icon-sm" aria-label={etichetta} disabled={disabled} onClick={e => { e.stopPropagation(); onClick() }} />}>{children}</TooltipTrigger>
       <TooltipContent>{etichetta}</TooltipContent>
     </Tooltip>
   )

@@ -1,0 +1,1 @@
+import{G as e,H as t,q as n}from"./input-C4QHY5FC.js";function r(r){return r==null?e:r.type.startsWith(`key`)?t:r.type.startsWith(`mouse`)||r.type.startsWith(`pointer`)?n:e}export{r as t};

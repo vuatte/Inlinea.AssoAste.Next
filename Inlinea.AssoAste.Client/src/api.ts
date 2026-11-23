@@ -122,7 +122,7 @@ export interface Dettaglio {
 // Ricerche salvate (Backend: Features/RicercheSalvate). Nomi JSON = camelCase del Backend (Results.Ok, opzioni Web).
 export interface UtenteRicerche {
   idAnagrafica: number; nome: string | null; cognome: string | null; email: string | null
-  telefono: string | null; numeroRicerche: number; ultimaVisualizzazione: string | null
+  telefono: string | null; numeroRicerche: number; ultimaVisualizzazione: string | null; attivo: boolean
 }
 export interface ElencoUtentiRicerche { total: number; items: UtenteRicerche[] }
 export interface RicercaSalvata {

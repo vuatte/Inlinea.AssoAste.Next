@@ -34,7 +34,7 @@ describe('guardiaHome', () => {
   it('con richieste.visualizza resta sulla home', async () => {
     expect(await esito(guardiaHome(contesto(utente('richieste.visualizza', 'ricerche.visualizza'))))).toBeUndefined()
   })
-  it('solo con ricerche.visualizza va su Utenti con ricerche', async () => {
+  it('solo con ricerche.visualizza va su Utenti registrati', async () => {
     expect(await esito(guardiaHome(contesto(utente('ricerche.visualizza'))))).toBe('/clienti/utenti-ricerche')
   })
   it('senza nessuno dei due va su /accesso-negato', async () => {

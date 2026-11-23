@@ -13,7 +13,7 @@ function raccogliErrori(page: Page) {
 
 const pagine = [
   ['Richieste', '/'],
-  ['Utenti con ricerche', '/clienti/utenti-ricerche'],
+  ['Utenti registrati', '/clienti/utenti-ricerche'],
   ['Accessi: utenti', '/accessi/utenti'],
   ['Accessi: ruoli', '/accessi/ruoli'],
   ['Modelli email', '/configurazione/modelli-email'],
@@ -45,7 +45,7 @@ test("dall'elenco richieste si aprono dettaglio e scheda cliente", async ({ page
 // I filtri aggiornano l'URL con replace (niente cronologia): l'URL cambia "da fuori" restando sulla pagina cliccando di nuovo la voce di menu.
 for (const [nome, percorso, casella, voce] of [
   ['Richieste', '/', 'Cerca', 'Richieste'],
-  ['Utenti con ricerche', '/clienti/utenti-ricerche', /Cerca utente/, 'Utenti con ricerche'],
+  ['Utenti registrati', '/clienti/utenti-ricerche', /Cerca utente/, 'Utenti registrati'],
 ] as const) {
   test(`${nome}: se l'URL cambia restando sulla pagina, la casella di ricerca si riallinea`, async ({ page }) => {
     await page.goto('/#' + percorso)
@@ -116,7 +116,7 @@ test('Richieste: ordinamento da intestazione', async ({ page }) => {
   await expect(page).toHaveURL(/sort=creatoIl/)
 })
 
-test('Utenti con ricerche: la colonna predefinita passa al crescente al primo clic', async ({ page }) => {
+test('Utenti registrati: la colonna predefinita passa al crescente al primo clic', async ({ page }) => {
   await page.goto('/#/clienti/utenti-ricerche')
   await page.getByRole('button', { name: /^Ultima visualizzazione/ }).click()
   await expect(page).toHaveURL(/sort=ultimaVisualizzazione/)
