@@ -51,6 +51,7 @@ Chiavi necessarie:
 | `Jwt:SigningKey` | firma dei token del Client; **diversa** da quella della vecchia WebAPI, almeno 32 caratteri casuali | `dotnet user-secrets set "Jwt:SigningKey" "<chiave casuale>" --project Inlinea.AssoAste.Backend` |
 | `Auth:BootstrapAdmins:0` | il tuo account diventa Admin al primo accesso | `dotnet user-secrets set "Auth:BootstrapAdmins:0" "DOMINIO\utente" --project Inlinea.AssoAste.Backend` |
 | `OpenCluster:BaseUrl`, `OpenCluster:User`, `OpenCluster:Password` | simulazione delle ricerche salvate | `.\Inlinea.AssoAste.Backend\scripts\imposta-segreti-opencluster.ps1` (li copia dal `Web.config` del repo legacy accanto, senza stamparli) |
+| `DocuSign:AuthServer`, `DocuSign:IntegrationKey`, `DocuSign:UserId`, `DocuSign:AccountId`, `DocuSign:Scope`, `DocuSign:PrivateKey`, `DocuSign:StripeGatewayId` | firma del contratto con DocuSign (account demo, login JWT; non ancora usati dal codice) | `.\Inlinea.AssoAste.Backend\scripts\imposta-segreti-docusign.ps1` (li legge dalle variabili `var_docusign_api_*` del CRM sandbox, senza stamparli; richiede prima i segreti `Crm:*`) |
 
 Facoltative: `Allegati:Root` (cartella allegati, predefinita `App_Data/allegati` dentro il Backend) e `Auth:ServiceTokenAdmins:0` (chi può emettere i token di servizio del sito).
 
