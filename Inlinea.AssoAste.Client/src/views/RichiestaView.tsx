@@ -126,7 +126,7 @@ export function RichiestaView() {
   const [selezionata, setSelezionata] = useState<AttivitaVista | null>(null)
   const [forzaAperta, setForzaAperta] = useState(false)
   const [invioAperto, setInvioAperto] = useState(false)
-  const [motivoAperto, setMotivoAperto] = useState<'pagato' | 'respingi' | null>(null)
+  const [motivoAperto, setMotivoAperto] = useState<'pagato' | 'respingi' | 'annulla' | null>(null)
   const [scaricando, setScaricando] = useState(false)
 
   const d = dettaglio.data
@@ -217,6 +217,9 @@ export function RichiestaView() {
                   </Button>
                   {d.statoId === IN_ATTESA_ATTIVAZIONE && d.contratto !== 'Firmato' && (
                     <Button size="sm" disabled={scrivi.isPending} onClick={() => setInvioAperto(true)}>{d.contratto === 'Inviato' ? 'Reinvia per la firma' : 'Invia per la firma'}</Button>
+                  )}
+                  {d.contratto === 'Inviato' && (
+                    <Button size="sm" variant="outline" disabled={scrivi.isPending} onClick={() => setMotivoAperto('annulla')}>Annulla busta</Button>
                   )}
                   {d.pagamento === 'ContabileDaVerificare' && (
                     <>
@@ -376,6 +379,10 @@ export function RichiestaView() {
             path={`/incidenti/${id}/pagamento/segna-pagato`} titolo="Segna come pagato" pulsante="Conferma pagamento"
             descrizione="Registra un pagamento arrivato per altre vie (es. bonifico senza contabile). Con contratto firmato e pagamento registrato la richiesta si attiva."
             segnaposto="Motivo (obbligatorio), es. bonifico ricevuto il…" />
+          <DialogMotivo aperto={motivoAperto === 'annulla'} onChiudi={() => setMotivoAperto(null)} scrivi={scrivi}
+            path={`/incidenti/${id}/contratto/annulla`} titolo="Annulla la busta DocuSign" pulsante="Annulla busta" pericolosa
+            descrizione="Il cliente non potrà più firmare questa busta. Il contratto torna da inviare. Il motivo viene inviato a DocuSign e il cliente può vederlo nella sua notifica di annullamento."
+            segnaposto="Motivo (obbligatorio)" />
           <DialogMotivo aperto={motivoAperto === 'respingi'} onChiudi={() => setMotivoAperto(null)} scrivi={scrivi}
             path={`/incidenti/${id}/pagamento/respingi-contabile`} titolo="Respingi la contabile" pulsante="Respingi e avvisa il cliente" pericolosa
             descrizione="Il cliente riceve un'email con il motivo e l'invito a caricare una nuova contabile."

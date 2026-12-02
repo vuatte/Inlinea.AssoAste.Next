@@ -51,7 +51,7 @@ Chiavi necessarie:
 | `Jwt:SigningKey` | firma dei token del Client; **diversa** da quella della vecchia WebAPI, almeno 32 caratteri casuali | `dotnet user-secrets set "Jwt:SigningKey" "<chiave casuale>" --project Inlinea.AssoAste.Backend` |
 | `Auth:BootstrapAdmins:0` | il tuo account diventa Admin al primo accesso | `dotnet user-secrets set "Auth:BootstrapAdmins:0" "DOMINIO\utente" --project Inlinea.AssoAste.Backend` |
 | `OpenCluster:BaseUrl`, `OpenCluster:User`, `OpenCluster:Password` | simulazione delle ricerche salvate | `.\Inlinea.AssoAste.Backend\scripts\imposta-segreti-opencluster.ps1` (li copia dal `Web.config` del repo legacy accanto, senza stamparli) |
-| `DocuSign:AuthServer`, `DocuSign:IntegrationKey`, `DocuSign:UserId`, `DocuSign:AccountId`, `DocuSign:Scope`, `DocuSign:PrivateKey`, `DocuSign:StripeGatewayId` | firma del contratto con DocuSign (account demo, login JWT; non ancora usati dal codice) | `.\Inlinea.AssoAste.Backend\scripts\imposta-segreti-docusign.ps1` (li legge dalle variabili `var_docusign_api_*` del CRM sandbox, senza stamparli; richiede prima i segreti `Crm:*`) |
+| `DocuSign:AuthServer`, `DocuSign:IntegrationKey`, `DocuSign:UserId`, `DocuSign:AccountId`, `DocuSign:Scope`, `DocuSign:PrivateKey`, `DocuSign:StripeGatewayId` | firma del contratto con DocuSign (account demo, login JWT; per `DocuSign:HmacKey` e `DocuSign:UrlWebhook` vedi 7.1) | `.\Inlinea.AssoAste.Backend\scripts\imposta-segreti-docusign.ps1` (li legge dalle variabili `var_docusign_api_*` del CRM sandbox, senza stamparli; richiede prima i segreti `Crm:*`) |
 
 Facoltative: `Allegati:Root` (cartella allegati, predefinita `App_Data/allegati` dentro il Backend) e `Auth:ServiceTokenAdmins:0` (chi può emettere i token di servizio del sito).
 
@@ -197,6 +197,30 @@ Senza `CartellaPickup` né `Host` il Backend non parte. In sviluppo imposta l'in
 | `Acquisto:DestinatariStaff` | indirizzi della notifica interna, separati da `;` (vuoto = notifica non inviata, con avviso nel log) |
 | `Acquisto:UrlBackOffice` | indirizzo del back-office, per il link alla scheda richiesta nella notifica (es. `https://backoffice.assoaste.it`) |
 
+### 7.1 Firma del contratto con DocuSign
+
+Il contratto si firma con una busta DocuSign (email al cliente, oppure pulsante "Firma contratto" in `/ListaTicket`). Le chiavi `DocuSign:*` si impostano come in 2.1. Servono in più due chiavi, che lo script non imposta:
+
+1. **Chiave HMAC** (`DocuSign:HmacKey`): in DocuSign demo, Admin › Connect › Connect Keys › "Add Secret Key"; copia la chiave appena creata e salvala leggendola da stdin (niente riga di comando, come fa lo script):
+
+   ```powershell
+   @{ 'DocuSign:HmacKey' = (Read-Host 'Chiave HMAC' -AsSecureString | ConvertFrom-SecureString -AsPlainText) } | ConvertTo-Json -Compress | dotnet user-secrets set --project Inlinea.AssoAste.Backend
+   ```
+
+   Nelle impostazioni Connect dell'account l'HMAC deve essere abilitato, altrimenti le notifiche arrivano senza firma e il Backend le rifiuta (401).
+2. **Webhook** (`DocuSign:UrlWebhook`): DocuSign deve raggiungere il Backend da internet, quindi in locale serve un tunnel verso la porta HTTPS del Backend:
+
+   ```powershell
+   devtunnel host -p 7064 --allow-anonymous   # oppure Dev Tunnels in Visual Studio
+   dotnet user-secrets set "DocuSign:UrlWebhook" "https://<tunnel>/webhooks/docusign" --project Inlinea.AssoAste.Backend
+   ```
+
+   Tieni acceso il tunnel solo durante le prove (è un endpoint anonimo, protetto dalla sola firma HMAC).
+
+**Produzione**: `.\Inlinea.AssoAste.Backend\scripts\imposta-segreti-docusign.ps1 -Produzione -CrmHost <host CRM di produzione>` (accetta solo `account.docusign.com`). Attenzione: i valori di produzione vanno nella configurazione del server, non negli user-secrets di uno sviluppatore; usa lo script solo per leggerli e riportali sul server. È lo stesso account DocuSign del CRM: durante la transizione i flussi Power Automate ricevono anche le nostre buste.
+
+Dal back-office, "Annulla busta" (con motivo, che DocuSign può mostrare al cliente) annulla una busta inviata e riporta il contratto a "da inviare".
+
 ---
 
 ## 8. Sito pubblico (`Inlinea.AssoAste.Web`)
@@ -238,7 +262,7 @@ dotnet user-secrets set "Backend:Token" $t.access_token --project Inlinea.AssoAs
 - Prerequisiti: migration `AccountSito` e `AccountSitoEmail` applicate (`aggiorna-db.ps1`), token del sito con la risorsa `account`, `Sito:UrlBase` del Backend uguale all'URL del sito (in sviluppo `https://localhost:7180`, già in `appsettings.Development.json`).
 - In sviluppo le email finiscono in `C:\Temp\assoaste-next\*.eml` (sezione 7): aprire il link da lì.
 - Prova completa: Registrazione → email "Attiva il tuo account" → pulsante Attiva → Profilo (modifica dati e consensi) → Logout (menu utente) → `/Account/MagicLink` → email → pulsante Accedi → Logout → `/Account/RecoverPassword` → email → nuova password → Profilo. Poi login con un utente del legacy di cui si conosce la password: dopo l'accesso `crm.CredenzialeSito` ha la sua riga (password convertita) e il vecchio sito accetta ancora la stessa password.
-- Servizi acquistati (fase 3b): `/ListaTicket`, dove si arriva dopo l'accesso. Il cliente vede le sue pratiche (stesso stato del back-office), scarica il contratto e carica la contabile del bonifico; una pratica di un altro cliente risponde "non trovata". La firma dal sito arriva con DocuSign, la preistruttoria con la fase 4. Le pratiche sono quelle del contatto collegato all'utente (`Anagrafica.ContactId`).
+- Servizi acquistati (fase 3b): `/ListaTicket`, dove si arriva dopo l'accesso. Il cliente vede le sue pratiche (stesso stato del back-office), scarica il contratto e carica la contabile del bonifico; una pratica di un altro cliente risponde "non trovata". Con il contratto inviato compare il pulsante "Firma contratto" (firma DocuSign nel sito, poi pagamento); la preistruttoria con la fase 4. Le pratiche sono quelle del contatto collegato all'utente (`Anagrafica.ContactId`).
 - Regole: i link valgono una volta (accesso 15 minuti, reset 1 ora, attivazione 7 giorni) e si usano solo premendo il pulsante della pagina; i vecchi link con token del legacy portano a "Link non valido" con la proposta di un nuovo link; massimo 5 tentativi al minuto per IP sui form e 3 email di accesso per indirizzo ogni 15 minuti; le risposte non rivelano se un'email è registrata.
 
 **Confronto con il legacy** (legacy avviato da Visual Studio su https://localhost:44311):

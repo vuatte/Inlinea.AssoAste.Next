@@ -2,18 +2,35 @@
 # (var_docusign_api_*) ai segreti utente (user-secrets) del Backend, sezione DocuSign:*.
 # Richiede i segreti Crm:* (vedi imposta-segreti-crm.ps1). Non stampa mai i segreti; i valori passano a
 # dotnet user-secrets da stdin (niente riga di comando) e restano solo nel profilo Windows di chi lo lancia.
+# Con -Produzione -CrmHost <host> legge invece dal CRM di PRODUZIONE e accetta solo account.docusign.com
+# (senza -Produzione accetta solo account-d.docusign.com). Attenzione: i valori di produzione vanno comunque
+# nella configurazione del server, non negli user-secrets di uno sviluppatore. Usa le stesse credenziali Crm:*
+# (l'app Entra deve avere accesso anche al CRM di produzione).
 # Esempio:  .\imposta-segreti-docusign.ps1
+#           .\imposta-segreti-docusign.ps1 -Produzione -CrmHost nomeorg.crm4.dynamics.com
+param(
+    [switch]$Produzione,
+    [string]$CrmHost   # obbligatorio con -Produzione: nessun segreto conserva l'host di produzione
+)
 $ErrorActionPreference = 'Stop'
 $progetto = Split-Path -Parent $PSScriptRoot   # cartella Inlinea.AssoAste.Backend
 
 $sec = @{}
 dotnet user-secrets list --project $progetto | ForEach-Object { $k, $v = $_ -split ' = ', 2; $sec[$k] = $v }
-foreach ($k in 'Crm:TenantId', 'Crm:ClientId', 'Crm:ClientSecret', 'Crm:SandboxHost') {
+foreach ($k in 'Crm:TenantId', 'Crm:ClientId', 'Crm:ClientSecret') {
     if ([string]::IsNullOrWhiteSpace($sec[$k])) { throw "Manca $k negli user-secrets: lancia prima imposta-segreti-crm.ps1." }
 }
-
-# Solo la sandbox: la produzione potrebbe avere un account DocuSign reale.
-$crm = "https://$($sec['Crm:SandboxHost'])"
+if ($Produzione) {
+    if ([string]::IsNullOrWhiteSpace($CrmHost)) { throw 'Con -Produzione serve -CrmHost <host del CRM di produzione>.' }
+    if ($CrmHost -match '^https?://') { $CrmHost = ([uri]$CrmHost).Host }
+    $hostCrm = $CrmHost
+    $authAtteso = 'account.docusign.com'
+} else {
+    if ([string]::IsNullOrWhiteSpace($sec['Crm:SandboxHost'])) { throw 'Manca Crm:SandboxHost negli user-secrets: lancia prima imposta-segreti-crm.ps1.' }
+    $hostCrm = $sec['Crm:SandboxHost']
+    $authAtteso = 'account-d.docusign.com'
+}
+$crm = "https://$hostCrm"
 $token = (Invoke-RestMethod -Method Post "https://login.microsoftonline.com/$($sec['Crm:TenantId'])/oauth2/v2.0/token" -Body @{
         grant_type = 'client_credentials'; client_id = $sec['Crm:ClientId']; client_secret = $sec['Crm:ClientSecret']; scope = "$crm/.default"
     }).access_token
@@ -24,12 +41,12 @@ function Leggi([string]$nome) {
     $d = $defs | Where-Object schemaname -eq "var_docusign_api_$nome"
     $v = @($d.environmentvariabledefinition_environmentvariablevalue)[0].value
     if ([string]::IsNullOrWhiteSpace($v)) { $v = $d.defaultvalue }
-    if ([string]::IsNullOrWhiteSpace($v)) { throw "Variabile var_docusign_api_$nome mancante o vuota nel CRM $($sec['Crm:SandboxHost'])." }
+    if ([string]::IsNullOrWhiteSpace($v)) { throw "Variabile var_docusign_api_$nome mancante o vuota nel CRM $hostCrm." }
     $v.Trim()
 }
 
 $authServer = Leggi 'baseurl'
-if ($authServer -ne 'account-d.docusign.com') { throw "Il CRM punta a $authServer, non all'ambiente demo di DocuSign: interrotto." }
+if ($authServer -ne $authAtteso) { throw "Il CRM punta a $authServer, mi aspettavo $authAtteso ($(if ($Produzione) { 'produzione' } else { 'demo' })): interrotto." }
 
 $valori = [ordered]@{
     'DocuSign:AuthServer'      = $authServer             # host OAuth (demo); il base path REST si ricava da /oauth/userinfo
@@ -45,4 +62,4 @@ $valori = [ordered]@{
 $valori | ConvertTo-Json -Compress | dotnet user-secrets set --project $progetto | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'dotnet user-secrets set ha fallito.' }
 
-Write-Host "Segreti DocuSign impostati da $($sec['Crm:SandboxHost']) (ambiente $authServer; chiavi e id non mostrati): $($valori.Keys -join ', ')"
+Write-Host "Segreti DocuSign impostati da $hostCrm (ambiente $authServer; chiavi e id non mostrati): $($valori.Keys -join ', ')"
