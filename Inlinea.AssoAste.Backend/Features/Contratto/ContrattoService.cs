@@ -127,29 +127,17 @@ public class ContrattoService(AssoAsteDbContext db, EmailService email, Incident
         if (totale <= 0) throw new ContrattoNonValidoException("Il totale della richiesta è zero: non c'è nulla da firmare.");
         if (i.Contatto is not { Email: { Length: > 0 } mail } c) throw new ContrattoNonValidoException("Il cliente non ha un indirizzo email.");
 
+        // Prima tutto il lavoro locale che può fallire, poi le chiamate a DocuSign, per ultimo il salvataggio:
+        // un errore dopo CreaBusta lascerebbe una busta aperta che il DB non conosce.
         var pdf = await Genera(i, corpo, ct);
-        if (i.Contratto == StatoContratto.Inviato && i.DocuSignEnvelopeId is { } vecchia) await Annulla(vecchia, "Documento annullato.", ct);
-
         var ctx = await ValoriDaRichiesta.Carica(db, i.Id, CatalogoEmail.Esempio(CatalogoEmail.Trova("docusign-busta")!), ct)
             ?? throw new KeyNotFoundException($"Richiesta {id} non trovata.");
         var valori = new Dictionary<string, string?>(ctx.Valori) { ["Documento.Nome"] = Path.GetFileNameWithoutExtension(NomeFile(i)) };
         var testo = await email.Componi("docusign-busta", ctx with { Valori = valori }, ct); // Testo = corpo HTML in testo semplice
         var nome = string.Join(' ', new[] { c.Nome ?? c.RagioneSociale, c.Cognome }.Where(x => !string.IsNullOrWhiteSpace(x)));
-        string busta;
-        try
-        {
-            busta = await docusign.CreaBusta(new BustaDaInviare(NomeFile(i), pdf, new FirmatarioBusta(c.Id, nome, mail),
-                metodo == MetodoPagamento.Carta ? totale : null, RichiesteContract.TicketNumber(i), testo.Oggetto, testo.Testo), ct);
-        }
-        catch (DocuSignException e) { throw new ContrattoNonValidoException(e.Message); }
-
         var nota = $"Metodo di pagamento: {metodo}";
         if (i.PreferenzaPagamento is { } p && p != metodo) nota += $" (il cliente aveva indicato {p})";
         if (corpo is not null) nota += "\nTesto del contratto modificato per questa richiesta.";
-        i.DocuSignEnvelopeId = busta;
-        i.MetodoPagamento = metodo;
-        i.Contratto = StatoContratto.Inviato;
-        i.AggiornatoIl = DateTime.UtcNow;
         var invio = new Attivita
         {
             IncidentId = i.Id, Tipo = TipoAttivita.Sistema, Origine = OrigineAttivita.Manuale, Autore = autore,
@@ -160,9 +148,33 @@ public class ContrattoService(AssoAsteDbContext db, EmailService email, Incident
             AttivitaId = invio.Id, NomeFile = NomeFile(i), Mime = MimePdf, Dimensione = pdf.LongLength,
             Percorso = await storage.Salva(RichiesteContract.TicketNumber(i), NomeFile(i), new MemoryStream(pdf), ct),
         });
+
+        if (i.Contratto == StatoContratto.Inviato && i.DocuSignEnvelopeId is { } vecchia) await Annulla(vecchia, "Documento annullato.", ct);
+        string busta;
+        try
+        {
+            busta = await docusign.CreaBusta(new BustaDaInviare(NomeFile(i), pdf, new FirmatarioBusta(c.Id, nome, mail),
+                metodo == MetodoPagamento.Carta ? totale : null, RichiesteContract.TicketNumber(i), testo.Oggetto, testo.Testo), ct);
+        }
+        catch (DocuSignException e) { throw new ContrattoNonValidoException(e.Message); }
+
+        i.DocuSignEnvelopeId = busta;
+        i.MetodoPagamento = metodo;
+        i.Contratto = StatoContratto.Inviato;
+        i.AggiornatoIl = DateTime.UtcNow;
         db.Attivita.Add(invio);
-        if (account is not null) await assegnazione.Assegna(i, account, ct);
-        await db.SaveChangesAsync(ct);
+        try
+        {
+            if (account is not null) await assegnazione.Assegna(i, account, ct);
+            await db.SaveChangesAsync(ct);
+        }
+        catch
+        {
+            // La busta nuova esiste ma il DB non la conosce: la si annulla per non lasciarne due aperte.
+            try { await docusign.Annulla(busta, "Invio non completato.", CancellationToken.None); }
+            catch (Exception e) { log.LogError(e, "Busta {Envelope} creata ma non annullata dopo un errore di salvataggio", busta); }
+            throw;
+        }
     }
 
     /// <summary>Annulla la busta su DocuSign; una busta già chiusa (firmata, annullata) non si può annullare ma non impedisce di procedere.</summary>
@@ -206,7 +218,7 @@ public class ContrattoService(AssoAsteDbContext db, EmailService email, Incident
             var valori = new Dictionary<string, string?>(c.Valori) { ["Staff.Destinatari"] = staff, ["Avviso.Testo"] = testo, ["Link.SchedaRichiesta"] = link };
             await email.Invia(ModelloAvvisoStaff, c with { Valori = valori }, ct);
         }
-        catch (Exception e) { log.LogError(e, "Avviso allo staff per la pratica {Ticket} non inviato", RichiesteContract.TicketNumber(i)); }
+        catch (Exception e) when (e is not OperationCanceledException) { log.LogError(e, "Avviso allo staff per la pratica {Ticket} non inviato", RichiesteContract.TicketNumber(i)); }
     }
 
     /// <summary>Pagamento arrivato per altre vie (es. bonifico): solo a contratto firmato, motivo obbligatorio.</summary>

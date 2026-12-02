@@ -16,7 +16,7 @@ namespace Inlinea.AssoAste.Backend.Tests;
 public sealed class ContrattoTests : IDisposable
 {
     readonly string _radice = Path.Combine(Path.GetTempPath(), "assoaste-contratto-" + Guid.NewGuid().ToString("N"));
-    public void Dispose() { if (Directory.Exists(_radice)) Directory.Delete(_radice, true); }
+    public void Dispose() { if (Directory.Exists(_radice)) Directory.Delete(_radice, true); else if (File.Exists(_radice)) File.Delete(_radice); }
 
     sealed class TrasportoFinto : IEmailTrasporto
     {
@@ -34,9 +34,16 @@ public sealed class ContrattoTests : IDisposable
     }
 
     readonly TrasportoFinto _trasporto = new();
-    AssoAsteDbContext _db = null!;
+    DbFallibile _db = null!;
     ContrattoService _svc = null!;
     Guid _id;
+
+    sealed class DbFallibile(DbContextOptions<AssoAsteDbContext> o) : AssoAsteDbContext(o)
+    {
+        public bool FallisciSalvataggio { get; set; }
+        public override Task<int> SaveChangesAsync(CancellationToken ct = default) =>
+            FallisciSalvataggio ? throw new InvalidOperationException("Salvataggio simulato fallito.") : base.SaveChangesAsync(ct);
+    }
 
     sealed class DocuSignFinto : IDocuSign
     {
@@ -66,7 +73,7 @@ public sealed class ContrattoTests : IDisposable
     {
         _docusign = new();
         var cfg = new ConfigurationBuilder().AddInMemoryCollection(destinatariStaff is null ? [] : [new("Acquisto:DestinatariStaff", destinatariStaff)]).Build();
-        _db = new AssoAsteDbContext(new DbContextOptionsBuilder<AssoAsteDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+        _db = new DbFallibile(new DbContextOptionsBuilder<AssoAsteDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
         _db.Database.EnsureCreated();
         await SeedModelliEmail.Esegui(_db);
         var contatto = new Contatto { Nome = "Tadej", Cognome = "Pogacar", Email = "tadej@example.com" };
@@ -218,6 +225,7 @@ public sealed class ContrattoTests : IDisposable
         await _svc.Invia(_id, MetodoPagamento.Bonifico, null, "DOM\\staff", null, default);
         _docusign.ErroreAnnulla = new BustaNonAnnullabileException("chiusa");
         await _svc.Invia(_id, MetodoPagamento.Carta, null, "DOM\\staff", null, default);
+        Assert.Empty(_docusign.Annullati);
         Assert.Equal("env-2", (await Ricarica()).DocuSignEnvelopeId);
     }
 
@@ -242,6 +250,62 @@ public sealed class ContrattoTests : IDisposable
         Assert.Contains("non raggiungibile", ex.Message);
         Assert.Null((await Ricarica()).Contratto);
         Assert.Empty(await _db.Attivita.Where(a => a.IncidentId == _id).ToListAsync());
+    }
+
+    [Fact]
+    public async Task Invia_StorageFallisce_NessunaChiamataADocuSign()
+    {
+        File.WriteAllText(_radice, "x"); // la cartella degli allegati non si può creare
+        await Setup();
+        await Assert.ThrowsAnyAsync<Exception>(() => _svc.Invia(_id, MetodoPagamento.Bonifico, null, "DOM\\staff", null, default));
+        Assert.Empty(_docusign.Create);
+        Assert.Null((await Ricarica()).Contratto);
+    }
+
+    [Fact]
+    public async Task Reinvio_ComponiFallisce_VecchiaBustaNonAnnullata()
+    {
+        await Setup();
+        await _svc.Invia(_id, MetodoPagamento.Bonifico, null, "DOM\\staff", null, default);
+        _db.ModelliEmail.Remove(await _db.ModelliEmail.SingleAsync(m => m.Codice == "docusign-busta"));
+        await _db.SaveChangesAsync();
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _svc.Invia(_id, MetodoPagamento.Carta, null, "DOM\\staff", null, default));
+        Assert.Empty(_docusign.Annullati);
+        var i = await Ricarica();
+        Assert.Equal(("env-1", MetodoPagamento.Bonifico), (i.DocuSignEnvelopeId, i.MetodoPagamento));
+    }
+
+    [Fact]
+    public async Task Invia_SalvataggioFallisce_BustaAppenaCreataAnnullata()
+    {
+        await Setup();
+        _db.FallisciSalvataggio = true;
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _svc.Invia(_id, MetodoPagamento.Bonifico, null, "DOM\\staff", null, default));
+        Assert.Equal(["env-1"], _docusign.Annullati);
+        _db.FallisciSalvataggio = false;
+        Assert.Null((await Ricarica()).Contratto);
+    }
+
+    [Fact]
+    public async Task AnnullaBusta_DocuSignGiu_BloccaENonCambiaStato()
+    {
+        await Setup();
+        await _svc.Invia(_id, MetodoPagamento.Bonifico, null, "DOM\\staff", null, default);
+        _docusign.ErroreAnnulla = new DocuSignException("DocuSign non raggiungibile.");
+        await Assert.ThrowsAsync<ContrattoNonValidoException>(() => _svc.AnnullaBusta(_id, "Dati errati", "DOM\\staff", null, default));
+        var i = await Ricarica();
+        Assert.Equal((StatoContratto.Inviato, "env-1"), (i.Contratto, i.DocuSignEnvelopeId));
+    }
+
+    [Fact]
+    public async Task AnnullaBusta_BustaGiaChiusa_ProcedeComunque()
+    {
+        await Setup();
+        await _svc.Invia(_id, MetodoPagamento.Bonifico, null, "DOM\\staff", null, default);
+        _docusign.ErroreAnnulla = new BustaNonAnnullabileException("chiusa");
+        await _svc.AnnullaBusta(_id, "Dati errati", "DOM\\staff", null, default);
+        var i = await Ricarica();
+        Assert.Equal((StatoContratto.Generato, (string?)null), (i.Contratto, i.DocuSignEnvelopeId));
     }
 
     [Fact]
