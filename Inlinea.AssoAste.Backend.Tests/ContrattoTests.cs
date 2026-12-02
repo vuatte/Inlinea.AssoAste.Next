@@ -433,6 +433,60 @@ public sealed class ContrattoTests : IDisposable
         Assert.Equal(StatoPagamento.ContabileDaVerificare, (await Ricarica()).StatoPagamento);
     }
 
+    async Task<string> ReinvioPoiCompletataVecchia(string stato = "paid")
+    {
+        await Setup(destinatariStaff: "staff@test");
+        await _svc.Invia(_id, MetodoPagamento.Bonifico, null, "staff", null, default);
+        await _svc.Invia(_id, MetodoPagamento.Carta, null, "staff", null, default);
+        _trasporto.Inviati.Clear();
+        await _svc.BustaCompletata("env-1", stato, default);
+        return "env-1";
+    }
+
+    [Fact]
+    public async Task Invia_TracciaLaBustaInTimeline()
+    {
+        await Setup();
+        await _svc.Invia(_id, MetodoPagamento.Bonifico, null, "staff", null, default);
+        Assert.Contains(await Timeline(), a => a.Oggetto == "Contratto inviato per la firma (DocuSign)" && a.Corpo!.Contains("Busta: env-1"));
+    }
+
+    [Fact]
+    public async Task BustaSuperataCompletata_AttivitaEAvvisoStaff_StatoInvariato()
+    {
+        await ReinvioPoiCompletataVecchia();
+        var r = await Ricarica();
+        Assert.Equal(StatoContratto.Inviato, r.Contratto);
+        Assert.Equal("env-2", r.DocuSignEnvelopeId);
+        Assert.Equal(2, r.StatoId);
+        Assert.Single((await Timeline()).Where(a => a.Oggetto == "Busta superata firmata dal cliente" && a.Corpo!.Contains("env-1")));
+        Assert.Contains("superata", Assert.Single(_trasporto.Inviati).Email.Html);
+    }
+
+    [Fact]
+    public async Task BustaSuperataCompletata_ConsegnataDueVolte_UnaSolaAttivita()
+    {
+        await ReinvioPoiCompletataVecchia();
+        await _svc.BustaCompletata("env-1", "paid", default);
+        Assert.Single((await Timeline()).Where(a => a.Oggetto == "Busta superata firmata dal cliente"));
+        Assert.Single(_trasporto.Inviati);
+    }
+
+    [Fact]
+    public async Task Webhook_BustaSconosciutaMaTracciabile_200_ERegistra()
+    {
+        const string corpo = """{"event":"envelope-completed","data":{"envelopeId":"env-1"}}""";
+        await Setup(destinatariStaff: "staff@test");
+        await _svc.Invia(_id, MetodoPagamento.Bonifico, null, "staff", null, default);
+        await _svc.Invia(_id, MetodoPagamento.Carta, null, "staff", null, default);
+        var ctx = new Microsoft.AspNetCore.Http.DefaultHttpContext();
+        ctx.Request.Body = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(corpo));
+        ctx.Request.Headers["X-DocuSign-Signature-1"] = Convert.ToBase64String(System.Security.Cryptography.HMACSHA256.HashData("k"u8, System.Text.Encoding.UTF8.GetBytes(corpo)));
+        var r = await DocuSignWebhook.RiceviAsync(ctx.Request, _db, _svc, Options.Create(new DocuSignOptions { HmacKey = "k" }), NullLogger<ContrattoService>.Instance, default);
+        Assert.Equal(200, ((Microsoft.AspNetCore.Http.IStatusCodeHttpResult)r).StatusCode);
+        Assert.Contains(await Timeline(), a => a.Oggetto == "Busta superata firmata dal cliente");
+    }
+
     async Task<Incident> Inviata(MetodoPagamento metodo)
     {
         await Setup(metodo);

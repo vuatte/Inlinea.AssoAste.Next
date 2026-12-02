@@ -158,6 +158,7 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
         }
         catch (DocuSignException e) { throw new ContrattoNonValidoException(e.Message); }
 
+        invio.Corpo += $"\nBusta: {busta}";
         i.DocuSignEnvelopeId = busta;
         i.MetodoPagamento = metodo;
         i.Contratto = StatoContratto.Inviato;

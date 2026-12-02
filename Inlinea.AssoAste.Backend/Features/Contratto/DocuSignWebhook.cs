@@ -28,7 +28,7 @@ public static class DocuSignWebhook
             log.LogWarning("Webhook DocuSign: payload non riconosciuto");
             return Results.Ok();
         }
-        if (!await db.Incidenti.AnyAsync(x => x.DocuSignEnvelopeId == e.EnvelopeId, ct))
+        if (e.Evento != "envelope-completed" && !await db.Incidenti.AnyAsync(x => x.DocuSignEnvelopeId == e.EnvelopeId, ct))
         {
             log.LogWarning("Webhook DocuSign: nessuna richiesta per la busta {Envelope} ({Evento}), ignorato", e.EnvelopeId, e.Evento);
             return Results.Ok();

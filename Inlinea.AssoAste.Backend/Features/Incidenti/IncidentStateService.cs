@@ -60,23 +60,28 @@ public class IncidentStateService(AssoAsteDbContext db, AssegnazioneService asse
         // Best effort: se DocuSign non risponde il cambio di stato passa lo stesso e l'errore resta in timeline.
         if (da.Id == InAttesaAttivazione && incident.Contratto == StatoContratto.Inviato && incident.DocuSignEnvelopeId is { } env && docusign is not null)
         {
-            string? errore = null;
-            try { await docusign.Annulla(env, "Richiesta chiusa.", ct); }
-            catch (BustaNonAnnullabileException) { }
-            catch (DocuSignException e) { errore = e.Message; }
-            if (errore is null)
+            string oggetto, corpo = "La richiesta e' uscita dall'attesa di attivazione.";
+            try
             {
+                await docusign.Annulla(env, "Richiesta chiusa.", ct);
                 incident.Contratto = StatoContratto.Generato;
                 incident.DocuSignEnvelopeId = null;
+                oggetto = "Busta DocuSign annullata";
             }
+            catch (BustaNonAnnullabileException)
+            {
+                // Potrebbe essere stata appena completata: busta e contratto restano, il webhook di DocuSign li troverà.
+                oggetto = "Busta DocuSign non annullabile (già chiusa): si attende la notifica di DocuSign";
+            }
+            catch (DocuSignException ex) { oggetto = "Annullamento della busta DocuSign non riuscito"; corpo = ex.Message; }
             db.Attivita.Add(new Attivita
             {
                 IncidentId = incident.Id,
                 Tipo = TipoAttivita.Sistema,
                 Origine = OrigineAttivita.Sistema,
                 Autore = "sistema",
-                Oggetto = errore is null ? "Busta DocuSign annullata" : "Annullamento della busta DocuSign non riuscito",
-                Corpo = errore ?? "La richiesta e' uscita dall'attesa di attivazione.",
+                Oggetto = oggetto,
+                Corpo = corpo,
             });
         }
         await db.SaveChangesAsync(ct);

@@ -42,7 +42,7 @@ public class DocuSignWebhookTests
         Assert.Equal(401, await Esegui(Completed, Firma("altro")));
     }
 
-    [Fact] public async Task BustaSconosciuta_200_NessunEffetto() => Assert.Equal(200, await Esegui(Completed, Firma(Completed)));
+    [Fact] public async Task BustaSconosciuta_Rifiutata_200_NessunEffetto() => Assert.Equal(200, await Esegui(Declined, Firma(Declined)));
 
     [Fact]
     public async Task PayloadNonRiconosciuto_200()

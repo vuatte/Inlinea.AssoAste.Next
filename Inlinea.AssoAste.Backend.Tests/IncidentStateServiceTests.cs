@@ -112,6 +112,29 @@ public class IncidentStateServiceTests
     }
 
     [Fact]
+    public async Task BustaGiaChiusa_BustaEContrattoRestano_StatoCambia_NotaInTimeline()
+    {
+        var ds = new Finto { Errore = new BustaNonAnnullabileException("chiusa") };
+        var (db, svc, id) = Setup(2, ds, StatoContratto.Inviato, "env-1");
+        await svc.Forza(id, 4, "chiusa", "mario");
+        var inc = db.Incidenti.Single(i => i.Id == id);
+        Assert.Equal(4, inc.StatoId);
+        Assert.Equal("env-1", inc.DocuSignEnvelopeId);
+        Assert.Equal(StatoContratto.Inviato, inc.Contratto);
+        Assert.Contains(db.Attivita, a => a.Oggetto == "Busta DocuSign non annullabile (già chiusa): si attende la notifica di DocuSign");
+    }
+
+    [Fact]
+    public async Task Applica_DaAttesaConBustaInviata_AnnullaBusta()
+    {
+        var ds = new Finto();
+        var (db, svc, id) = Setup(2, ds, StatoContratto.Inviato, "env-1");
+        await svc.Applica(id, "AttivazioneCompletata", "sistema");
+        Assert.Equal(["env-1"], ds.Annullati);
+        Assert.Null(db.Incidenti.Single().DocuSignEnvelopeId);
+    }
+
+    [Fact]
     public async Task AttivazioneCompletata_NonToccaLaBusta()
     {
         var ds = new Finto();

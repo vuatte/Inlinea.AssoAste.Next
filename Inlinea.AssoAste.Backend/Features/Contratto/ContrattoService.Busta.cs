@@ -12,7 +12,8 @@ public partial class ContrattoService
     public async Task BustaCompletata(string envelopeId, string? statoPagamento, CancellationToken ct)
     {
         var i = await db.Incidenti.FirstOrDefaultAsync(x => x.DocuSignEnvelopeId == envelopeId, ct);
-        if (i is null || i.Contratto == StatoContratto.Firmato) return;
+        if (i is null) { await BustaSuperataCompletata(envelopeId, statoPagamento, ct); return; }
+        if (i.Contratto == StatoContratto.Firmato) return;
 
         var pdf = await docusign.ScaricaFirmato(envelopeId, ct);
         var a = new Attivita
@@ -45,6 +46,21 @@ public partial class ContrattoService
         // Prima il salvataggio: se fallisce DocuSign ritenta e non parte nessun avviso doppio.
         await SalvaEAttiva(i, ct);
         foreach (var testo in avvisi) await AvvisaStaff(i, testo, ct);
+    }
+
+    /// <summary>Busta non più collegata a una richiesta (reinvio o annullo mentre il cliente firmava): se tracciata in timeline avvisa lo staff, senza cambiare stato.</summary>
+    async Task BustaSuperataCompletata(string envelopeId, string? statoPagamento, CancellationToken ct)
+    {
+        var riga = $"Busta: {envelopeId}";
+        var invio = await db.Attivita.FirstOrDefaultAsync(a => a.Oggetto == "Contratto inviato per la firma (DocuSign)" && a.Corpo!.Contains(riga), ct);
+        if (invio is null) return;
+        const string oggetto = "Busta superata firmata dal cliente";
+        if (await db.Attivita.AnyAsync(a => a.IncidentId == invio.IncidentId && a.Oggetto == oggetto && a.Corpo!.Contains(envelopeId), ct)) return;
+        var i = await db.Incidenti.Include(x => x.Contatto).FirstOrDefaultAsync(x => x.Id == invio.IncidentId, ct);
+        if (i is null) return;
+        Registra(i, oggetto, string.IsNullOrWhiteSpace(statoPagamento) ? riga : $"{riga}\nPagamento: {statoPagamento}");
+        await db.SaveChangesAsync(ct);
+        await AvvisaStaff(i, "Il cliente ha firmato (ed eventualmente pagato) una busta DocuSign superata da un reinvio o annullata: verificare ed eventualmente rimborsare.", ct);
     }
 
     /// <summary>Il cliente ha rifiutato la firma: contratto rifiutato, motivo in timeline, avviso allo staff.</summary>
