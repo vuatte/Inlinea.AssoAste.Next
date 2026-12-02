@@ -21,6 +21,7 @@ public static class AccessiEndpoints
         (Permessi.AccessiImpersona, "Accessi", "Visualizzare come un altro utente"),
         (Permessi.ModelliEmailGestisci, "Configurazione", "Gestire i modelli email"),
         (Permessi.ProdottiGestisci, "Configurazione", "Gestire il catalogo prodotti"),
+        (Permessi.ImpostazioniGestisci, "Configurazione", "Gestire le impostazioni"),
         (Permessi.ClientiVisualizza, "Clienti", "Vedere la scheda cliente"),
         (Permessi.ClientiModifica, "Clienti", "Modificare i dati del cliente"),
     ];

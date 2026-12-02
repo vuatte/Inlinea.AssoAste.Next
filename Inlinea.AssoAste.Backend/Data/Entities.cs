@@ -138,6 +138,8 @@ public class Incident
     public string? DocuSignEnvelopeId { get; set; }
     public StatoNotifica? NotificaPostFirma { get; set; }
     public StatoNotifica? NotificaConsulente { get; set; }
+    /// <summary>Canale con cui è partita la mail di firma della busta corrente (null = busta precedente all'impostazione: DocuSign).</summary>
+    public CanaleEmailFirma? CanaleEmailFirma { get; set; }
     public TipoFirmaNamirial? FirmaNamirial { get; set; }
     public StatoNotifica? StatoFirmaNamirial { get; set; }
 
@@ -322,6 +324,18 @@ public class ModelloDocumento
 {
     public required string Codice { get; set; }
     public required string Corpo { get; set; }
+    public string? ModificatoDa { get; set; }
+    public DateTime? ModificatoIl { get; set; }
+}
+
+/// <summary>Chi invia la mail con il link di firma del contratto.</summary>
+public enum CanaleEmailFirma { DocuSign = 0, AssoAste = 1 }
+
+/// <summary>Impostazione modificabile dal pannello (chiave/valore testuale).</summary>
+public class Impostazione
+{
+    public required string Chiave { get; set; }
+    public required string Valore { get; set; }
     public string? ModificatoDa { get; set; }
     public DateTime? ModificatoIl { get; set; }
 }

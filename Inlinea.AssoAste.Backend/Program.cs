@@ -46,6 +46,7 @@ builder.Services
     .AddNegotiate();
 builder.Services.AddPermessi();
 builder.Services.AddScoped<GestioneAccessi>();
+builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.Impostazioni.ImpostazioniService>();
 // Credenziali OpenCluster solo da user-secrets / variabili d'ambiente (sezione "OpenCluster": BaseUrl, User, Password).
 builder.Services.Configure<Inlinea.AssoAste.Backend.Features.RicercheSalvate.OpenCluster.OpenClusterOptions>(builder.Configuration.GetSection("OpenCluster"));
 builder.Services.AddHttpClient<Inlinea.AssoAste.Backend.Features.RicercheSalvate.OpenCluster.IOpenClusterClient,
@@ -112,6 +113,7 @@ Inlinea.AssoAste.Backend.Features.RicercheSalvate.UtentiRicerche.MapUtentiRicerc
 Inlinea.AssoAste.Backend.Features.RicercheSalvate.SimulaEndpoint.MapSimula(app);
 Inlinea.AssoAste.Backend.Features.Email.ModelliEmailEndpoints.Map(app);
 Inlinea.AssoAste.Backend.Features.Prodotti.ProdottiEndpoints.Map(app);
+Inlinea.AssoAste.Backend.Features.Impostazioni.ImpostazioniEndpoints.Map(app);
 Inlinea.AssoAste.Backend.Features.Acquisto.AcquistoEndpoints.Map(app);
 Inlinea.AssoAste.Backend.Features.Contratto.ContrattoEndpoints.Map(app);
 Inlinea.AssoAste.Backend.Features.Contratto.DocuSignWebhook.Map(app);

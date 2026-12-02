@@ -185,6 +185,29 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                     b.ToTable("Contatti", "crm");
                 });
 
+            modelBuilder.Entity("Inlinea.AssoAste.Backend.Data.Impostazione", b =>
+                {
+                    b.Property<string>("Chiave")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("ModificatoDa")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime?>("ModificatoIl")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Valore")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Chiave");
+
+                    b.ToTable("Impostazione", "crm");
+                });
+
             modelBuilder.Entity("Inlinea.AssoAste.Backend.Data.Incident", b =>
                 {
                     b.Property<Guid>("Id")
@@ -203,6 +226,9 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
 
                     b.Property<DateTime?>("AssegnatoIl")
                         .HasColumnType("datetime2");
+
+                    b.Property<int?>("CanaleEmailFirma")
+                        .HasColumnType("int");
 
                     b.Property<Guid>("ContattoId")
                         .HasColumnType("uniqueidentifier");
@@ -1160,6 +1186,11 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                         {
                             RuoloId = new Guid("a0000000-0000-0000-0000-000000000001"),
                             Permesso = "clienti.modifica"
+                        },
+                        new
+                        {
+                            RuoloId = new Guid("a0000000-0000-0000-0000-000000000001"),
+                            Permesso = "impostazioni.gestisci"
                         },
                         new
                         {

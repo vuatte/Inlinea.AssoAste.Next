@@ -24,6 +24,7 @@ public class AssoAsteDbContext(DbContextOptions<AssoAsteDbContext> options) : Db
     public DbSet<ModelloEmail> ModelliEmail => Set<ModelloEmail>();
     public DbSet<ModelloEmailAllegato> ModelliEmailAllegati => Set<ModelloEmailAllegato>();
     public DbSet<ModelloDocumento> ModelliDocumento => Set<ModelloDocumento>();
+    public DbSet<Impostazione> Impostazioni => Set<Impostazione>();
 
     public DbSet<Ruolo> Ruoli => Set<Ruolo>();
     public DbSet<RuoloPermesso> RuoliPermessi => Set<RuoloPermesso>();
@@ -193,6 +194,15 @@ public class AssoAsteDbContext(DbContextOptions<AssoAsteDbContext> options) : Db
             e.ToTable("ModelloDocumento");
             e.HasKey(x => x.Codice);
             e.Property(x => x.Codice).HasMaxLength(64);
+            e.Property(x => x.ModificatoDa).HasMaxLength(256);
+        });
+
+        b.Entity<Impostazione>(e =>
+        {
+            e.ToTable("Impostazione");
+            e.HasKey(x => x.Chiave);
+            e.Property(x => x.Chiave).HasMaxLength(100);
+            e.Property(x => x.Valore).HasMaxLength(500);
             e.Property(x => x.ModificatoDa).HasMaxLength(256);
         });
 
