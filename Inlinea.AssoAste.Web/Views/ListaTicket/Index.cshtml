@@ -70,7 +70,14 @@
                                     break;
                                 case "Inviato":
                                     <span class="badge bg-warning text-dark">In attesa di firma</span>
-                                    <div class="small mt-1">Riceverai il link per la firma via email</div>
+                                    <div class="small mt-1">Puoi firmare qui o dal link nell'email di DocuSign</div>
+                                    @if (p.Firmabile)
+                                    {
+                                        <form asp-controller="ListaTicket" asp-action="Firma" method="post" class="mt-1">
+                                            <input type="hidden" name="incidentId" value="@p.Id" />
+                                            <button type="submit" class="btn btn-sm btn-primary">Firma contratto</button>
+                                        </form>
+                                    }
                                     break;
                                 case "Rifiutato":
                                     <span class="badge bg-danger">Rifiutato</span>

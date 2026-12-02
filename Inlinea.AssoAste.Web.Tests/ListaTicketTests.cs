@@ -29,9 +29,9 @@ public class ListaTicketTests : IDisposable
         _account.ElencoPratiche.AddRange(
         [
             new(Respinta, "CAS-00650-AAA", new DateTime(2026, 11, 20, 9, 30, 0, DateTimeKind.Utc), ["Analisi del fascicolo", "Bollo"], "Acquirente",
-                "In attesa di attivazione", false, "Firmato", "Bonifico", "ContabileRespinta", "Importo non corretto", true, true),
+                "In attesa di attivazione", false, "Firmato", "Bonifico", "ContabileRespinta", "Importo non corretto", true, true, false),
             new(Inviata, "CAS-00651-BBB", new DateTime(2026, 11, 21, 9, 30, 0, DateTimeKind.Utc), ["Consulenza"], null,
-                "In attesa di attivazione", false, "Inviato", "Carta", "DaPagare", null, false, false),
+                "In attesa di attivazione", false, "Inviato", "Carta", "DaPagare", null, false, false, true),
         ]);
     }
 
@@ -97,7 +97,7 @@ public class ListaTicketTests : IDisposable
     {
         _account.ElencoPratiche.Clear();
         _account.ElencoPratiche.Add(new(Guid.NewGuid(), "CAS-00010-CCC", DateTime.UtcNow, ["Analisi"], null,
-            "Completata", true, null, null, "DaPagare", null, false, false));
+            "Completata", true, null, null, "DaPagare", null, false, false, false));
         await Entra();
         var html = await Testo(await _client.GetAsync("/ListaTicket"));
         Assert.Contains("CAS-00010-CCC", html);
@@ -178,5 +178,62 @@ public class ListaTicketTests : IDisposable
         Assert.Equal("/ListaTicket", r.Headers.Location!.OriginalString);
         Assert.Empty(_account.Contabili);
         Assert.Contains("La sessione è scaduta", await Testo(await _client.GetAsync("/ListaTicket")));
+    }
+
+    async Task<HttpResponseMessage> Firma(Guid pratica, string? token)
+    {
+        var campi = new Dictionary<string, string> { ["incidentId"] = pratica.ToString() };
+        if (token is not null) campi["__RequestVerificationToken"] = token;
+        return await _client.PostAsync("/ListaTicket/Firma", new FormUrlEncodedContent(campi));
+    }
+
+    [Fact]
+    public async Task Firma_RedirectAllUrlDocuSign()
+    {
+        await Entra();
+        var r = await Firma(Inviata, await TokenPagina());
+        Assert.Equal(HttpStatusCode.Redirect, r.StatusCode);
+        Assert.Equal("https://demo.docusign.net/firma/xyz", r.Headers.Location!.OriginalString);
+        Assert.Equal((5, Inviata), Assert.Single(_account.Firme));
+    }
+
+    [Fact]
+    public async Task Firma_PraticaNonTrovata_TornaAllElencoConErrore()
+    {
+        await Entra();
+        var r = await Firma(Guid.NewGuid(), await TokenPagina());
+        Assert.Equal("/ListaTicket", r.Headers.Location!.OriginalString);
+        Assert.Contains("Pratica non trovata.", await Testo(await _client.GetAsync("/ListaTicket")));
+    }
+
+    [Fact]
+    public async Task Firma_SenzaAntiforgery_NessunaChiamata()
+    {
+        await Entra();
+        var r = await Firma(Inviata, null);
+        Assert.Equal("/ListaTicket", r.Headers.Location!.OriginalString);
+        Assert.Empty(_account.Firme);
+    }
+
+    [Fact]
+    public async Task Firma_BackendGiu_MessaggioGenerico()
+    {
+        await Entra();
+        var token = await TokenPagina();
+        _account.Giu = true;
+        var r = await Firma(Inviata, token);
+        Assert.Equal("/ListaTicket", r.Headers.Location!.OriginalString);
+        _account.Giu = false;
+        Assert.Contains("Servizio momentaneamente non disponibile", await Testo(await _client.GetAsync("/ListaTicket")));
+    }
+
+    [Fact]
+    public async Task Index_PraticaFirmabile_MostraPulsanteFirma()
+    {
+        await Entra();
+        var html = await Testo(await _client.GetAsync("/ListaTicket"));
+        Assert.Single(Regex.Matches(html, "action=\"/ListaTicket/Firma\""));
+        Assert.Contains("Firma contratto", html);
+        Assert.Contains($"value=\"{Inviata}\"", html);
     }
 }

@@ -52,6 +52,7 @@ public class SessioneTests
         public Task<IReadOnlyList<PraticaSito>> Pratiche(int id, CancellationToken ct) => throw new NotSupportedException();
         public Task<FileScaricato?> ContrattoPratica(int id, Guid praticaId, CancellationToken ct) => throw new NotSupportedException();
         public Task CaricaContabile(int id, Guid praticaId, string nomeFile, Stream contenuto, CancellationToken ct) => throw new NotSupportedException();
+        public Task<string?> UrlFirma(int id, Guid praticaId, CancellationToken ct) => throw new NotSupportedException();
     }
 
     static ProfiloSito Profilo(Guid stamp, bool attivo = true) => new(5, "Ada", "Rossi", "a@x.it", null, null, [], stamp, attivo);

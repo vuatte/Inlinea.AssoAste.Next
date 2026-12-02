@@ -3,12 +3,13 @@ using Inlinea.AssoAste.Backend.Features.Contratto;
 using Inlinea.AssoAste.Backend.Features.Richieste;
 using Inlinea.AssoAste.Backend.Storage;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace Inlinea.AssoAste.Backend.Features.AccountSito;
 
 public record PraticaSito(Guid Id, string Numero, DateTime CreataIl, IReadOnlyList<string> Prodotti, string? Ruolo,
     string Stato, bool StatoFinale, StatoContratto? Contratto, MetodoPagamento? MetodoPagamento, StatoPagamento StatoPagamento,
-    string? MotivoRespinta, bool ContrattoScaricabile, bool ContabileCaricabile);
+    string? MotivoRespinta, bool ContrattoScaricabile, bool ContabileCaricabile, bool Firmabile);
 
 public record FileSito(string NomeFile, string Mime, Stream Contenuto);
 
@@ -16,7 +17,7 @@ public record FileSito(string NomeFile, string Mime, Stream Contenuto);
 /// "Servizi acquistati" dell'area personale: le pratiche sono quelle del contatto collegato all'utente (Anagrafica.ContactId),
 /// e ogni operazione su una pratica verifica che sia sua (il legacy non lo faceva).
 /// </summary>
-public class PraticheSitoService(AssoAsteDbContext db, IAllegatoStorage storage, ContrattoService contratto)
+public class PraticheSitoService(AssoAsteDbContext db, IAllegatoStorage storage, ContrattoService contratto, IDocuSign docusign, IOptions<AccountSitoOptions> sito)
 {
     const string OggettoRespinta = "Contabile del bonifico respinta";
 
@@ -53,7 +54,23 @@ public class PraticheSitoService(AssoAsteDbContext db, IAllegatoStorage storage,
             motivi.GetValueOrDefault(i.Id),
             conContratto.Contains((i.Id, ContrattoService.NomeFile(i))),
             !(i.Stato?.Finale ?? false) && i.Contratto == StatoContratto.Firmato && i.MetodoPagamento == MetodoPagamento.Bonifico
-                && i.StatoPagamento is StatoPagamento.DaPagare or StatoPagamento.ContabileRespinta)).ToList();
+                && i.StatoPagamento is StatoPagamento.DaPagare or StatoPagamento.ContabileRespinta,
+            Firmabile(i))).ToList();
+    }
+
+    static bool Firmabile(Incident i) => i.Contratto == StatoContratto.Inviato && i.DocuSignEnvelopeId != null && i.StatoPagamento != StatoPagamento.Pagato;
+
+    /// <summary>URL di firma embedded (DocuSign) per la pratica dell'utente; null = pratica non sua. Ritorno sempre sul sito configurato.</summary>
+    public async Task<string?> UrlFirma(int utenteId, Guid praticaId, CancellationToken ct)
+    {
+        if (await ContattoDi(utenteId, ct) is not { } c) return null;
+        var i = await db.Incidenti.AsNoTracking().Include(x => x.Contatto).FirstOrDefaultAsync(x => x.Id == praticaId && x.ContattoId == c, ct);
+        if (i is null) return null;
+        if (!Firmabile(i)) throw new ContrattoNonValidoException("Il contratto non è più in attesa di firma.");
+        if (i.Contatto is not { Email: { Length: > 0 } mail } k) throw new ContrattoNonValidoException("Il cliente non ha un indirizzo email.");
+        var nome = string.Join(' ', new[] { k.Nome ?? k.RagioneSociale, k.Cognome }.Where(x => !string.IsNullOrWhiteSpace(x)));
+        try { return await docusign.UrlFirma(i.DocuSignEnvelopeId!, new FirmatarioBusta(k.Id, nome, mail), $"{sito.Value.UrlBase.TrimEnd('/')}/contrattofirmato", ct); }
+        catch (DocuSignException e) { throw new ContrattoNonValidoException(e.Message); } // stessa mappatura di Invia: 400 col messaggio
     }
 
     /// <summary>Il PDF più recente del contratto nella timeline (oggi quello inviato per la firma; con DocuSign il firmato).</summary>

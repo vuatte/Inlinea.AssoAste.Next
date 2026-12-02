@@ -14,7 +14,7 @@ public record DatiProfilo(string Nome, string Cognome, string? Telefono, string?
 // Enum del Backend come stringhe (es. "Firmato", "Bonifico", "ContabileRespinta").
 public record PraticaSito(Guid Id, string Numero, DateTime CreataIl, IReadOnlyList<string> Prodotti, string? Ruolo,
     string Stato, bool StatoFinale, string? Contratto, string? MetodoPagamento, string StatoPagamento,
-    string? MotivoRespinta, bool ContrattoScaricabile, bool ContabileCaricabile);
+    string? MotivoRespinta, bool ContrattoScaricabile, bool ContabileCaricabile, bool Firmabile);
 public record FileScaricato(byte[] Contenuto, string Mime, string NomeFile);
 
 /// <summary>Dati rifiutati dal Backend (400): il messaggio è destinato al cliente.</summary>
@@ -37,6 +37,8 @@ public interface IAccountSito
     Task<FileScaricato?> ContrattoPratica(int id, Guid praticaId, CancellationToken ct);
     /// <summary>Regola violata o pratica non dell'utente: AccountNonValidoException con il messaggio per il cliente.</summary>
     Task CaricaContabile(int id, Guid praticaId, string nomeFile, Stream contenuto, CancellationToken ct);
+    /// <summary>URL DocuSign per firmare (firma embedded). Pratica non dell'utente o regola violata: AccountNonValidoException.</summary>
+    Task<string?> UrlFirma(int id, Guid praticaId, CancellationToken ct);
 }
 
 public class AccountSito : IAccountSito
@@ -128,6 +130,14 @@ public class AccountSito : IAccountSito
         return true;
     }, ct);
 
+    public Task<string?> UrlFirma(int id, Guid praticaId, CancellationToken ct) => BackendSito.Esegui("avvio firma", async () =>
+    {
+        using var r = await _http.PostAsync($"sito/account/utenti/{id}/pratiche/{praticaId}/firma", null, ct);
+        if (r.StatusCode == HttpStatusCode.NotFound) throw new AccountNonValidoException("Pratica non trovata.");
+        await ControllaDati(r, "avvio firma", ct);
+        return (await r.Content.ReadFromJsonAsync<UrlFirmaRisposta>(ct))?.Url;
+    }, ct);
+
     Task Invia(string percorso, string operazione, object corpo, CancellationToken ct) => BackendSito.Esegui(operazione, async () =>
     {
         using var r = await _http.PostAsJsonAsync("sito/account/" + percorso, corpo, ct);
@@ -149,4 +159,5 @@ public class AccountSito : IAccountSito
     }
 
     sealed record Errore(string? Message);
+    sealed record UrlFirmaRisposta(string? Url);
 }

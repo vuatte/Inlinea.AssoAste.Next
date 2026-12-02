@@ -32,7 +32,12 @@ public sealed class PraticheSitoTests : IDisposable
     {
         public Task<string> CreaBusta(BustaDaInviare b, CancellationToken ct) => throw new NotSupportedException();
         public Task Annulla(string envelopeId, string motivo, CancellationToken ct) => throw new NotSupportedException();
-        public Task<string> UrlFirma(string envelopeId, FirmatarioBusta f, string returnUrl, CancellationToken ct) => throw new NotSupportedException();
+        public List<(string Busta, FirmatarioBusta Firmatario, string ReturnUrl)> Url { get; } = [];
+        public Task<string> UrlFirma(string envelopeId, FirmatarioBusta f, string returnUrl, CancellationToken ct)
+        {
+            Url.Add((envelopeId, f, returnUrl));
+            return Task.FromResult("https://docusign.test/firma/" + envelopeId);
+        }
         public Task<byte[]> ScaricaFirmato(string envelopeId, CancellationToken ct) => throw new NotSupportedException();
     }
 
@@ -46,6 +51,7 @@ public sealed class PraticheSitoTests : IDisposable
 
     AssoAsteDbContext _db = null!;
     FileSystemAllegatoStorage _storage = null!;
+    readonly DocuSignMuto _docusign = new();
     PraticheSitoService _svc = null!;
     int _ada, _bruno, _senzaContatto;
     Guid _contattoAda, _contattoBruno;
@@ -59,8 +65,8 @@ public sealed class PraticheSitoTests : IDisposable
         var email = new EmailService(_db, new TrasportoFinto(), _storage, Options.Create(new EmailOptions { Test = new TestOptions { Attivo = false } }), new Ambiente());
         var assegnazione = new AssegnazioneService(_db);
         var contratto = new ContrattoService(_db, email, new IncidentStateService(_db, assegnazione), assegnazione,
-            new Ambiente(), _storage, new DocuSignMuto(), new ConfigurationBuilder().Build(), NullLogger<ContrattoService>.Instance);
-        _svc = new PraticheSitoService(_db, _storage, contratto);
+            new Ambiente(), _storage, _docusign, new ConfigurationBuilder().Build(), NullLogger<ContrattoService>.Instance);
+        _svc = new PraticheSitoService(_db, _storage, contratto, _docusign, Options.Create(new AccountSitoOptions { UrlBase = "https://sito.test/" }));
 
         var ca = new Contatto { Nome = "Ada", Cognome = "Rossi", Email = "ada@example.com" };
         var cb = new Contatto { Nome = "Bruno", Cognome = "Verdi", Email = "bruno@example.com" };
@@ -103,6 +109,60 @@ public sealed class PraticheSitoTests : IDisposable
     }
 
     static Stream Pdf() => new MemoryStream(Encoding.ASCII.GetBytes("%PDF-1.4 contabile"));
+
+    // ---- Firma ----
+
+    static Incident Inviata(Incident i, string busta = "env-1")
+    {
+        i.Contratto = StatoContratto.Inviato;
+        i.DocuSignEnvelopeId = busta;
+        return i;
+    }
+
+    [Fact]
+    public async Task UrlFirma_PraticaInviata_UrlDocuSign_ConRitornoAlSito()
+    {
+        await Setup();
+        var i = await Pratica(_contattoAda, 1, DateTime.UtcNow, x => Inviata(x));
+        Assert.Equal("https://docusign.test/firma/env-1", await _svc.UrlFirma(_ada, i.Id, default));
+        var (busta, f, ritorno) = Assert.Single(_docusign.Url);
+        Assert.Equal("env-1", busta);
+        Assert.Equal(new FirmatarioBusta(_contattoAda, "Ada Rossi", "ada@example.com"), f);
+        Assert.Equal("https://sito.test/contrattofirmato", ritorno);
+    }
+
+    [Fact]
+    public async Task UrlFirma_PraticaAltrui_Null()
+    {
+        await Setup();
+        var i = await Pratica(_contattoBruno, 1, DateTime.UtcNow, x => Inviata(x));
+        Assert.Null(await _svc.UrlFirma(_ada, i.Id, default));
+        Assert.Empty(_docusign.Url);
+    }
+
+    [Theory]
+    [InlineData(StatoContratto.Firmato, StatoPagamento.DaPagare)]
+    [InlineData(StatoContratto.Inviato, StatoPagamento.Pagato)]
+    [InlineData(null, StatoPagamento.DaPagare)]
+    public async Task UrlFirma_GiaFirmataOPagata_Rifiutata(StatoContratto? contratto, StatoPagamento pagamento)
+    {
+        await Setup();
+        var i = await Pratica(_contattoAda, 1, DateTime.UtcNow, x => { Inviata(x); x.Contratto = contratto; x.StatoPagamento = pagamento; });
+        await Assert.ThrowsAsync<ContrattoNonValidoException>(() => _svc.UrlFirma(_ada, i.Id, default));
+        Assert.Empty(_docusign.Url);
+    }
+
+    [Fact]
+    public async Task Elenco_Firmabile_SoloInviataNonPagata()
+    {
+        await Setup();
+        var ok = await Pratica(_contattoAda, 1, DateTime.UtcNow, x => Inviata(x));
+        var pagata = await Pratica(_contattoAda, 2, DateTime.UtcNow, x => { Inviata(x); x.StatoPagamento = StatoPagamento.Pagato; });
+        var senzaBusta = await Pratica(_contattoAda, 3, DateTime.UtcNow, x => { x.Contratto = StatoContratto.Inviato; });
+        var firmata = await Pratica(_contattoAda, 4, DateTime.UtcNow, x => Firmata(x));
+        var e = (await _svc.Elenco(_ada, default)).ToDictionary(p => p.Id, p => p.Firmabile);
+        Assert.Equal([true, false, false, false], [e[ok.Id], e[pagata.Id], e[senzaBusta.Id], e[firmata.Id]]);
+    }
 
     // ---- Elenco ----
 

@@ -10,7 +10,7 @@ namespace Inlinea.AssoAste.Controllers;
 
 /// <summary>
 /// Area personale, servizi acquistati (fase 3b): le pratiche del cliente collegato, download del contratto e contabile del bonifico.
-/// La proprietà della pratica la verifica il Backend (404 per le pratiche altrui). Firma e preistruttoria arrivano dopo.
+/// La proprietà della pratica la verifica il Backend (404 per le pratiche altrui). La firma apre DocuSign (embedded); la preistruttoria arriva dopo.
 /// </summary>
 [Authorize, IgnoreAntiforgeryToken]
 public class ListaTicketController(IAccountSito account, IAntiforgery antiforgery, ILogger<ListaTicketController> log) : Controller
@@ -46,6 +46,29 @@ public class ListaTicketController(IAccountSito account, IAntiforgery antiforger
             return Redirect("/ListaTicket");
         }
         return f is null ? NotFound() : File(f.Contenuto, f.Mime, f.NomeFile);
+    }
+
+    /// <summary>Apre la firma DocuSign: l'URL arriva dal nostro Backend, quindi il redirect esterno è voluto (niente LocalRedirect).</summary>
+    [HttpPost]
+    public async Task<IActionResult> Firma(Guid incidentId, CancellationToken ct)
+    {
+        if (!await antiforgery.IsRequestValidAsync(HttpContext))
+            TempData["Errore"] = "La sessione è scaduta: ricarica la pagina e riprova.";
+        else
+        {
+            try
+            {
+                if (await account.UrlFirma(IdUtente(), incidentId, ct) is { Length: > 0 } url) return Redirect(url);
+                TempData["Errore"] = Indisponibile;
+            }
+            catch (AccountNonValidoException e) { TempData["Errore"] = e.Message; }
+            catch (BackendSitoException e)
+            {
+                log.LogError("ListaTicket: avvio firma non riuscito: {Motivo}", e.Message);
+                TempData["Errore"] = Indisponibile;
+            }
+        }
+        return Redirect("/ListaTicket");
     }
 
     [HttpPost]

@@ -28,6 +28,8 @@ public sealed class AccountFinto : IAccountSito
     public List<PraticaSito> ElencoPratiche { get; } = [];
     public Dictionary<Guid, FileScaricato> Contratti { get; } = [];
     public List<(int Utente, Guid Pratica, string NomeFile, byte[] Contenuto)> Contabili { get; } = [];
+    public List<(int Utente, Guid Pratica)> Firme { get; } = [];
+    public string UrlDocuSign { get; set; } = "https://demo.docusign.net/firma/xyz";
 
     void Controlla() { if (Giu) throw new BackendSitoException("Backend non disponibile (503)."); }
     public Task<UtenteSito?> Login(string email, string password, CancellationToken ct) { Controlla(); return Task.FromResult(EsitoLogin); }
@@ -65,6 +67,14 @@ public sealed class AccountFinto : IAccountSito
         var m = new MemoryStream();
         await contenuto.CopyToAsync(m, ct);
         Contabili.Add((id, praticaId, nomeFile, m.ToArray()));
+    }
+    public Task<string?> UrlFirma(int id, Guid praticaId, CancellationToken ct)
+    {
+        Controlla();
+        if (Rifiuto is not null) throw Rifiuto;
+        if (ElencoPratiche.All(p => p.Id != praticaId)) throw new AccountNonValidoException("Pratica non trovata.");
+        Firme.Add((id, praticaId));
+        return Task.FromResult<string?>(UrlDocuSign);
     }
 }
 

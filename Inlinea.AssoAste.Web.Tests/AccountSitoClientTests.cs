@@ -52,7 +52,7 @@ public class AccountSitoClientTests
         var (a, h) = Crea(HttpStatusCode.OK, $$"""
             [{"id":"{{id}}","numero":"CAS-00650","creataIl":"2026-11-20T10:00:00Z","prodotti":["Analisi"],"ruolo":null,"stato":"In attesa di attivazione",
               "statoFinale":false,"contratto":"Firmato","metodoPagamento":"Bonifico","statoPagamento":"ContabileRespinta","motivoRespinta":"Illeggibile",
-              "contrattoScaricabile":true,"contabileCaricabile":true}]
+              "contrattoScaricabile":true,"contabileCaricabile":true,"firmabile":false}]
             """);
         var p = Assert.Single(await a.Pratiche(7, default));
         Assert.Equal((id, "Firmato", "Bonifico", "ContabileRespinta", "Illeggibile"), (p.Id, p.Contratto, p.MetodoPagamento, p.StatoPagamento, p.MotivoRespinta));
@@ -187,5 +187,30 @@ public class AccountSitoClientTests
         var (a, h) = Crea(HttpStatusCode.Accepted, "");
         await a.RichiediReset("a@x.it", default);
         Assert.Equal("/api/sito/account/recupero-password", h.Ricevute.Single().Richiesta.RequestUri!.AbsolutePath);
+    }
+
+    [Fact]
+    public async Task UrlFirma_200_LeggeUrl()
+    {
+        var (a, h) = Crea(HttpStatusCode.OK, "{\"url\":\"https://demo.docusign.net/x\"}");
+        var id = Guid.NewGuid();
+        Assert.Equal("https://demo.docusign.net/x", await a.UrlFirma(7, id, default));
+        Assert.Equal($"/api/sito/account/utenti/7/pratiche/{id}/firma", h.Ricevute.Single().Richiesta.RequestUri!.AbsolutePath);
+    }
+
+    [Fact]
+    public async Task UrlFirma_404_PraticaNonTrovata()
+    {
+        var (a, _) = Crea(HttpStatusCode.NotFound, "");
+        var e = await Assert.ThrowsAsync<AccountNonValidoException>(() => a.UrlFirma(7, Guid.NewGuid(), default));
+        Assert.Equal("Pratica non trovata.", e.Message);
+    }
+
+    [Fact]
+    public async Task UrlFirma_400_LanciaConMessaggio()
+    {
+        var (a, _) = Crea(HttpStatusCode.BadRequest, "{\"message\":\"DocuSign non raggiungibile.\"}");
+        var e = await Assert.ThrowsAsync<AccountNonValidoException>(() => a.UrlFirma(7, Guid.NewGuid(), default));
+        Assert.Equal("DocuSign non raggiungibile.", e.Message);
     }
 }

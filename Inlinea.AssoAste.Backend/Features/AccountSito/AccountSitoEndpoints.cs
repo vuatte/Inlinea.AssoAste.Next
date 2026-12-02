@@ -43,6 +43,7 @@ public static class AccountSitoEndpoints
         g.MapGet("/utenti/{id:int}/pratiche", async (int id, PraticheSitoService s, CancellationToken ct) => Results.Ok(await s.Elenco(id, ct)));
         g.MapGet("/utenti/{id:int}/pratiche/{praticaId:guid}/contratto", ContrattoPratica);
         g.MapPost("/utenti/{id:int}/pratiche/{praticaId:guid}/contabile", ContabilePratica).DisableAntiforgery();
+        g.MapPost("/utenti/{id:int}/pratiche/{praticaId:guid}/firma", FirmaPratica);
     }
 
     // Pratica di un altro utente o inesistente: 404, senza dire quale dei due.
@@ -57,6 +58,12 @@ public static class AccountSitoEndpoints
             await using var contenuto = file.OpenReadStream();
             return await s.CaricaContabile(id, praticaId, file.FileName, contenuto, file.Length, ct) ? Results.NoContent() : Results.NotFound();
         }
+        catch (Contratto.ContrattoNonValidoException e) { return Errore(400, e.Message); }
+    }
+
+    public static async Task<IResult> FirmaPratica(int id, Guid praticaId, PraticheSitoService s, CancellationToken ct)
+    {
+        try { return await s.UrlFirma(id, praticaId, ct) is { } url ? Results.Ok(new { url }) : Results.NotFound(); }
         catch (Contratto.ContrattoNonValidoException e) { return Errore(400, e.Message); }
     }
 
