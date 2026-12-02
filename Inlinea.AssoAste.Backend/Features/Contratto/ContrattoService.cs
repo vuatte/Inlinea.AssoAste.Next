@@ -22,7 +22,7 @@ public record TestoContratto(string Corpo, IReadOnlyList<CampoEmailDto> Campi, b
 /// Contratto e pagamento (spec 2026-11-18-contratto-pagamenti, parti 2-3 ridotte).
 /// La firma passa da una busta DocuSign (invio e annullamento qui, esito dal webhook).
 /// </summary>
-public class ContrattoService(AssoAsteDbContext db, EmailService email, IncidentStateService stati, AssegnazioneService assegnazione,
+public partial class ContrattoService(AssoAsteDbContext db, EmailService email, IncidentStateService stati, AssegnazioneService assegnazione,
     IHostEnvironment env, IAllegatoStorage storage, IDocuSign docusign, IConfiguration cfg, ILogger<ContrattoService> log)
 {
     const int InAttesaAttivazione = 2;

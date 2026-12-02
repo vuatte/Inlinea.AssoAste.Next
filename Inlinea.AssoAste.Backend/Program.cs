@@ -110,6 +110,7 @@ Inlinea.AssoAste.Backend.Features.Email.ModelliEmailEndpoints.Map(app);
 Inlinea.AssoAste.Backend.Features.Prodotti.ProdottiEndpoints.Map(app);
 Inlinea.AssoAste.Backend.Features.Acquisto.AcquistoEndpoints.Map(app);
 Inlinea.AssoAste.Backend.Features.Contratto.ContrattoEndpoints.Map(app);
+Inlinea.AssoAste.Backend.Features.Contratto.DocuSignWebhook.Map(app);
 Inlinea.AssoAste.Backend.Features.AccountSito.AccountSitoEndpoints.Map(app);
 app.MapGet("/health",() => Results.Ok(new { status = "ok" })).AllowAnonymous();
 

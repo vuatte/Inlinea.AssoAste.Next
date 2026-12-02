@@ -64,7 +64,9 @@ public sealed class ContrattoTests : IDisposable
             return Task.CompletedTask;
         }
         public Task<string> UrlFirma(string envelopeId, FirmatarioBusta f, string returnUrl, CancellationToken ct) => throw new NotSupportedException();
-        public Task<byte[]> ScaricaFirmato(string envelopeId, CancellationToken ct) => throw new NotSupportedException();
+        public Task<byte[]> ScaricaFirmato(string envelopeId, CancellationToken ct) { Scaricati++; return Task.FromResult(PdfFirmato); }
+        public int Scaricati { get; set; }
+        public byte[] PdfFirmato { get; set; } = "%PDF-firmato"u8.ToArray();
     }
 
     DocuSignFinto _docusign = new();
@@ -429,5 +431,98 @@ public sealed class ContrattoTests : IDisposable
 
         await _svc.CaricaContabile(_id, "nuova.png", Pdf(), 4, null, null, default);
         Assert.Equal(StatoPagamento.ContabileDaVerificare, (await Ricarica()).StatoPagamento);
+    }
+
+    async Task<Incident> Inviata(MetodoPagamento metodo)
+    {
+        await Setup(metodo);
+        await _svc.Invia(_id, metodo, null, "DOM\\staff", null, default);
+        return await Ricarica();
+    }
+
+    async Task<List<Attivita>> Timeline() => await _db.Attivita.Include(a => a.Allegati).Where(a => a.IncidentId == _id).ToListAsync();
+
+    [Fact]
+    public async Task Completata_Carta_Paid_FirmatoPagatoEAttiva()
+    {
+        var i = await Inviata(MetodoPagamento.Carta);
+        await _svc.BustaCompletata("env-1", "PAID", default);
+        var r = await Ricarica();
+        Assert.Equal(StatoContratto.Firmato, r.Contratto);
+        Assert.Equal(StatoPagamento.Pagato, r.StatoPagamento);
+        Assert.Equal(3, r.StatoId);
+        var pdf = (await Timeline()).SelectMany(a => a.Allegati).Where(a => a.NomeFile == ContrattoService.NomeFile(i)).ToList();
+        Assert.Equal(2, pdf.Count); // inviato + firmato
+        Assert.Contains(await Timeline(), a => a.Oggetto == "Pagamento con carta ricevuto in DocuSign");
+    }
+
+    [Fact]
+    public async Task Completata_Bonifico_FirmatoNonPagato()
+    {
+        await Inviata(MetodoPagamento.Bonifico);
+        await _svc.BustaCompletata("env-1", null, default);
+        var r = await Ricarica();
+        Assert.Equal(StatoContratto.Firmato, r.Contratto);
+        Assert.NotEqual(StatoPagamento.Pagato, r.StatoPagamento);
+        Assert.Equal(2, r.StatoId);
+        Assert.Empty(_trasporto.Inviati);
+    }
+
+    [Fact]
+    public async Task Completata_Carta_NonPaid_FirmatoNonPagato_AvvisoStaff()
+    {
+        await Inviata(MetodoPagamento.Carta);
+        await _svc.BustaCompletata("env-1", "pending", default);
+        var r = await Ricarica();
+        Assert.Equal(StatoContratto.Firmato, r.Contratto);
+        Assert.NotEqual(StatoPagamento.Pagato, r.StatoPagamento);
+        Assert.Equal(["staff@test"], Assert.Single(_trasporto.Inviati).Email.A);
+    }
+
+    [Fact]
+    public async Task Completata_DueVolte_UnSoloPdfEStato()
+    {
+        await Inviata(MetodoPagamento.Carta);
+        await _svc.BustaCompletata("env-1", "paid", default);
+        await _svc.BustaCompletata("env-1", "paid", default);
+        Assert.Equal(1, _docusign.Scaricati);
+        Assert.Equal(2, (await Timeline()).SelectMany(a => a.Allegati).Count());
+        Assert.Equal(3, (await Ricarica()).StatoId);
+    }
+
+    [Fact]
+    public async Task Completata_BustaSuperata_Ignorata()
+    {
+        await Inviata(MetodoPagamento.Bonifico);
+        await _svc.Invia(_id, MetodoPagamento.Bonifico, null, "DOM\\staff", null, default); // reinvio: env-2
+        await _svc.BustaCompletata("env-1", null, default);
+        Assert.Equal(StatoContratto.Inviato, (await Ricarica()).Contratto);
+        Assert.Equal(0, _docusign.Scaricati);
+    }
+
+    [Fact]
+    public async Task Completata_RichiestaNonInAttesa_Niente_Attivazione_AvvisoStaff()
+    {
+        await Inviata(MetodoPagamento.Carta);
+        (await _db.Incidenti.SingleAsync(x => x.Id == _id)).StatoId = 7; // Annullata
+        await _db.SaveChangesAsync();
+        await _svc.BustaCompletata("env-1", "paid", default);
+        var r = await Ricarica();
+        Assert.Equal(StatoContratto.Firmato, r.Contratto);
+        Assert.Equal(StatoPagamento.Pagato, r.StatoPagamento);
+        Assert.Equal(7, r.StatoId);
+        Assert.Contains("rimborso", Assert.Single(_trasporto.Inviati).Email.Html);
+    }
+
+    [Fact]
+    public async Task Rifiutata_ContrattoRifiutato_MotivoInTimeline_AvvisoStaff()
+    {
+        var prima = await Inviata(MetodoPagamento.Carta);
+        await _svc.BustaRifiutata("env-1", "Importo errato", default);
+        var r = await Ricarica();
+        Assert.Equal(StatoContratto.Rifiutato, r.Contratto);
+        Assert.Equal(prima.StatoPagamento, r.StatoPagamento);
+        Assert.Equal("Importo errato", (await Timeline()).Single(a => a.Oggetto == "Contratto rifiutato dal cliente").Corpo);
+        Assert.Contains("Importo errato", Assert.Single(_trasporto.Inviati).Email.Html);
     }
 }
