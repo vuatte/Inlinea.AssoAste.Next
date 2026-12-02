@@ -1,4 +1,5 @@
 using Inlinea.AssoAste.Backend.Data;
+using Inlinea.AssoAste.Backend.Features.Contratto;
 using Inlinea.AssoAste.Backend.Features.Incidenti;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,15 +8,15 @@ namespace Inlinea.AssoAste.Backend.Tests;
 public class IncidentStateServiceTests
 {
     // shortcut: provider InMemory (niente SQL reale: sequence e indici filtrati non provati), upgrade a Testcontainers quando c'e' Docker sul build agent.
-    static (AssoAsteDbContext db, IncidentStateService svc, Guid id) Setup(int statoId = 1)
+    static (AssoAsteDbContext db, IncidentStateService svc, Guid id) Setup(int statoId = 1, IDocuSign? docusign = null, StatoContratto? contratto = null, string? envelope = null)
     {
         var db = new AssoAsteDbContext(new DbContextOptionsBuilder<AssoAsteDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
         db.Database.EnsureCreated();
         var contatto = new Contatto();
-        var inc = new Incident { ContattoId = contatto.Id, StatoId = statoId };
+        var inc = new Incident { ContattoId = contatto.Id, StatoId = statoId, Contratto = contratto, DocuSignEnvelopeId = envelope };
         db.AddRange(contatto, inc);
         db.SaveChanges();
-        return (db, new IncidentStateService(db, new AssegnazioneService(db)), inc.Id);
+        return (db, new IncidentStateService(db, new AssegnazioneService(db), docusign), inc.Id);
     }
 
     [Fact]
@@ -68,4 +69,55 @@ public class IncidentStateServiceTests
     [Fact]
     public async Task RichiestaInesistente_NotFound() =>
         await Assert.ThrowsAsync<KeyNotFoundException>(() => Setup().svc.Applica(Guid.NewGuid(), "PraticaCreata", "sistema"));
+
+    sealed class Finto : IDocuSign
+    {
+        public List<string> Annullati { get; } = [];
+        public Exception? Errore { get; set; }
+        public Task<string> CreaBusta(BustaDaInviare b, CancellationToken ct) => throw new NotSupportedException();
+        public Task Annulla(string envelopeId, string motivo, CancellationToken ct)
+        {
+            if (Errore is not null) throw Errore;
+            Annullati.Add(envelopeId);
+            return Task.CompletedTask;
+        }
+        public Task<string> UrlFirma(string envelopeId, FirmatarioBusta f, string returnUrl, CancellationToken ct) => throw new NotSupportedException();
+        public Task<byte[]> ScaricaFirmato(string envelopeId, CancellationToken ct) => throw new NotSupportedException();
+    }
+
+    [Fact]
+    public async Task Forza_DaAttesaConBustaInviata_AnnullaBusta()
+    {
+        var ds = new Finto();
+        var (db, svc, id) = Setup(2, ds, StatoContratto.Inviato, "env-1");
+        await svc.Forza(id, 4, "chiusa", "mario");
+        Assert.Equal(["env-1"], ds.Annullati);
+        var inc = db.Incidenti.Single(i => i.Id == id);
+        Assert.Equal(StatoContratto.Generato, inc.Contratto);
+        Assert.Null(inc.DocuSignEnvelopeId);
+        Assert.Contains(db.Attivita, a => a.Oggetto == "Busta DocuSign annullata");
+    }
+
+    [Fact]
+    public async Task Annullata_DocuSignGiu_CambioStatoRiesce_ErroreInTimeline()
+    {
+        var ds = new Finto { Errore = new DocuSignException("DocuSign non raggiungibile.") };
+        var (db, svc, id) = Setup(2, ds, StatoContratto.Inviato, "env-1");
+        await svc.Forza(id, 4, "chiusa", "mario");
+        var inc = db.Incidenti.Single(i => i.Id == id);
+        Assert.Equal(4, inc.StatoId);
+        Assert.Equal("env-1", inc.DocuSignEnvelopeId);
+        Assert.Equal(StatoContratto.Inviato, inc.Contratto);
+        Assert.Contains(db.Attivita, a => a.Oggetto == "Annullamento della busta DocuSign non riuscito" && a.Corpo!.Contains("non raggiungibile"));
+    }
+
+    [Fact]
+    public async Task AttivazioneCompletata_NonToccaLaBusta()
+    {
+        var ds = new Finto();
+        var (db, svc, id) = Setup(2, ds, StatoContratto.Firmato, "env-1");
+        await svc.Forza(id, 4, "ok", "mario");
+        Assert.Empty(ds.Annullati);
+        Assert.Equal("env-1", db.Incidenti.Single().DocuSignEnvelopeId);
+    }
 }

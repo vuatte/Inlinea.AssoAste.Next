@@ -1,4 +1,5 @@
 using Inlinea.AssoAste.Backend.Data;
+using Inlinea.AssoAste.Backend.Features.Contratto;
 using Microsoft.EntityFrameworkCore;
 
 namespace Inlinea.AssoAste.Backend.Features.Incidenti;
@@ -6,8 +7,10 @@ namespace Inlinea.AssoAste.Backend.Features.Incidenti;
 public class TransizioneNonValidaException(string message) : Exception(message);
 
 /// <summary>Unico punto in cui cambia lo stato di una richiesta; ogni cambio scrive una riga di timeline.</summary>
-public class IncidentStateService(AssoAsteDbContext db, AssegnazioneService assegnazione)
+public class IncidentStateService(AssoAsteDbContext db, AssegnazioneService assegnazione, IDocuSign? docusign = null)
 {
+    const int InAttesaAttivazione = 2;
+
     /// <param name="manuale">true se l'evento parte dallo staff: ammette anche le transizioni non automatiche.</param>
     /// <param name="assegnaA">account dello staff a cui assegnare la pratica nello stesso salvataggio (null = nessuna assegnazione).</param>
     public async Task<StatoIncident> Applica(Guid incidentId, string evento, string autore, bool manuale = false, string? motivo = null, CancellationToken ct = default, string? assegnaA = null)
@@ -54,6 +57,28 @@ public class IncidentStateService(AssoAsteDbContext db, AssegnazioneService asse
             Corpo = string.IsNullOrWhiteSpace(motivo) ? causa : $"{causa}: {motivo}",
         });
         if (assegnaA is not null) await assegnazione.Assegna(incident, assegnaA, ct);
+        // Best effort: se DocuSign non risponde il cambio di stato passa lo stesso e l'errore resta in timeline.
+        if (da.Id == InAttesaAttivazione && incident.Contratto == StatoContratto.Inviato && incident.DocuSignEnvelopeId is { } env && docusign is not null)
+        {
+            string? errore = null;
+            try { await docusign.Annulla(env, "Richiesta chiusa.", ct); }
+            catch (BustaNonAnnullabileException) { }
+            catch (DocuSignException e) { errore = e.Message; }
+            if (errore is null)
+            {
+                incident.Contratto = StatoContratto.Generato;
+                incident.DocuSignEnvelopeId = null;
+            }
+            db.Attivita.Add(new Attivita
+            {
+                IncidentId = incident.Id,
+                Tipo = TipoAttivita.Sistema,
+                Origine = OrigineAttivita.Sistema,
+                Autore = "sistema",
+                Oggetto = errore is null ? "Busta DocuSign annullata" : "Annullamento della busta DocuSign non riuscito",
+                Corpo = errore ?? "La richiesta e' uscita dall'attesa di attivazione.",
+            });
+        }
         await db.SaveChangesAsync(ct);
         return a;
     }
