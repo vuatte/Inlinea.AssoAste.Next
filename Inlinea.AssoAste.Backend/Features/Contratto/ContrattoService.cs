@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using Aspose.Words;
 using Aspose.Words.Fonts;
 using Inlinea.AssoAste.Backend.Data;
@@ -6,15 +5,11 @@ using Inlinea.AssoAste.Backend.Features.Email;
 using Inlinea.AssoAste.Backend.Features.Incidenti;
 using Inlinea.AssoAste.Backend.Features.Richieste;
 using Inlinea.AssoAste.Backend.Storage;
-using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 
 namespace Inlinea.AssoAste.Backend.Features.Contratto;
 
 public class ContrattoNonValidoException(string message) : Exception(message);
-
-/// <summary>Superato = link di un invio precedente: il contratto è stato reinviato (magari con un altro metodo di pagamento).</summary>
-public enum EsitoFirma { Firmato, GiaFirmato, NonValido, Superato }
 
 public record Totali(decimal Imponibile, decimal Iva)
 {
@@ -25,13 +20,13 @@ public record TestoContratto(string Corpo, IReadOnlyList<CampoEmailDto> Campi, b
 
 /// <summary>
 /// Contratto e pagamento (spec 2026-11-18-contratto-pagamenti, parti 2-3 ridotte).
-/// shortcut: firma simulata da un link nell'email al posto di DocuSign; da sostituire con busta + webhook quando ci sono le credenziali.
+/// La firma passa da una busta DocuSign (invio e annullamento qui, esito dal webhook).
 /// </summary>
 public class ContrattoService(AssoAsteDbContext db, EmailService email, IncidentStateService stati, AssegnazioneService assegnazione,
-    IDataProtectionProvider protezione, IHostEnvironment env, IAllegatoStorage storage)
+    IHostEnvironment env, IAllegatoStorage storage, IDocuSign docusign, IConfiguration cfg, ILogger<ContrattoService> log)
 {
     const int InAttesaAttivazione = 2;
-    public const string ModelloEmail = "contratto-firma";
+    public const string ModelloAvvisoStaff = "contratto-avviso-staff";
     public const string ModelloContabileRespinta = "contabile-respinta";
     public const long MaxContabile = 5L * 1024 * 1024;
     static readonly Dictionary<string, string> MimeContabile = new(StringComparer.OrdinalIgnoreCase)
@@ -39,8 +34,6 @@ public class ContrattoService(AssoAsteDbContext db, EmailService email, Incident
         [".pdf"] = "application/pdf", [".jpg"] = "image/jpeg", [".jpeg"] = "image/jpeg", [".png"] = "image/png",
     };
     public const string MimePdf = "application/pdf";
-
-    ITimeLimitedDataProtector Protettore => protezione.CreateProtector("contratto.firma-simulata").ToTimeLimitedDataProtector();
 
     /// <summary>Licenza Aspose (stessa del legacy). Senza licenza Aspose funziona ma scrive una filigrana di valutazione nei documenti.</summary>
     public static void ImpostaLicenza(string? percorso, ILogger log)
@@ -121,76 +114,99 @@ public class ContrattoService(AssoAsteDbContext db, EmailService email, Incident
         await db.Incidenti.Include(x => x.Contatto).Include(x => x.Righe).FirstOrDefaultAsync(x => x.Id == id, ct)
             ?? throw new KeyNotFoundException($"Richiesta {id} non trovata.");
 
-    /// <summary>Genera il contratto e lo manda al cliente con il link di firma simulata. Prima l'email: se non parte, lo stato non cambia.</summary>
-    /// <param name="urlBase">Indirizzo pubblico del Backend, per il link di firma.</param>
+    /// <summary>Genera il contratto e crea la busta DocuSign (l'email al cliente la spedisce DocuSign). Prima la busta: se DocuSign non risponde, lo stato non cambia.</summary>
     /// <param name="corpo">Testo modificato solo per questa richiesta (null = modello).</param>
-    public async Task Invia(Guid id, MetodoPagamento metodo, string? corpo, string autore, string? account, string urlBase, CancellationToken ct)
+    public async Task Invia(Guid id, MetodoPagamento metodo, string? corpo, string autore, string? account, CancellationToken ct)
     {
         if (!Enum.IsDefined(metodo)) throw new ContrattoNonValidoException("Metodo di pagamento non valido.");
         var i = await Carica(id, ct);
         if (i.Contratto == StatoContratto.Firmato) throw new ContrattoNonValidoException("Il contratto è già firmato.");
         if (i.StatoId != InAttesaAttivazione)
             throw new ContrattoNonValidoException("Il contratto si invia solo con la richiesta in attesa di attivazione.");
-        if (Calcola(i.Righe).Totale <= 0) throw new ContrattoNonValidoException("Il totale della richiesta è zero: non c'è nulla da firmare.");
+        var totale = Calcola(i.Righe).Totale;
+        if (totale <= 0) throw new ContrattoNonValidoException("Il totale della richiesta è zero: non c'è nulla da firmare.");
+        if (i.Contatto is not { Email: { Length: > 0 } mail } c) throw new ContrattoNonValidoException("Il cliente non ha un indirizzo email.");
 
         var pdf = await Genera(i, corpo, ct);
-        // Il link porta anche l'id di QUESTO invio: dopo un reinvio (es. cambio di metodo) i link precedenti non firmano più.
-        var invio = new Attivita
-        {
-            IncidentId = i.Id, Tipo = TipoAttivita.Sistema, Origine = OrigineAttivita.Manuale, Autore = autore, Oggetto = OggettoInvio,
-        };
-        var link = $"{urlBase.TrimEnd('/')}/firma-simulata/{Protettore.Protect($"{i.Id}:{invio.Id}", TimeSpan.FromDays(30))}";
-        var c = await ValoriDaRichiesta.Carica(db, i.Id, CatalogoEmail.Esempio(CatalogoEmail.Trova(ModelloEmail)!), ct)
+        if (i.Contratto == StatoContratto.Inviato && i.DocuSignEnvelopeId is { } vecchia) await Annulla(vecchia, "Documento annullato.", ct);
+
+        var ctx = await ValoriDaRichiesta.Carica(db, i.Id, CatalogoEmail.Esempio(CatalogoEmail.Trova("docusign-busta")!), ct)
             ?? throw new KeyNotFoundException($"Richiesta {id} non trovata.");
-        var valori = new Dictionary<string, string?>(c.Valori) { ["Link.FirmaContratto"] = link };
-        var esito = await email.Invia(ModelloEmail, c with { Valori = valori, Allegati = [new AllegatoGenerato(NomeFile(i), MimePdf, pdf)], Autore = autore }, ct);
-        if (!esito.Inviata) throw new ContrattoNonValidoException(esito.Avviso ?? "Email del contratto non inviata.");
+        var valori = new Dictionary<string, string?>(ctx.Valori) { ["Documento.Nome"] = Path.GetFileNameWithoutExtension(NomeFile(i)) };
+        var testo = await email.Componi("docusign-busta", ctx with { Valori = valori }, ct); // Testo = corpo HTML in testo semplice
+        var nome = string.Join(' ', new[] { c.Nome ?? c.RagioneSociale, c.Cognome }.Where(x => !string.IsNullOrWhiteSpace(x)));
+        string busta;
+        try
+        {
+            busta = await docusign.CreaBusta(new BustaDaInviare(NomeFile(i), pdf, new FirmatarioBusta(c.Id, nome, mail),
+                metodo == MetodoPagamento.Carta ? totale : null, RichiesteContract.TicketNumber(i), testo.Oggetto, testo.Testo), ct);
+        }
+        catch (DocuSignException e) { throw new ContrattoNonValidoException(e.Message); }
 
         var nota = $"Metodo di pagamento: {metodo}";
         if (i.PreferenzaPagamento is { } p && p != metodo) nota += $" (il cliente aveva indicato {p})";
         if (corpo is not null) nota += "\nTesto del contratto modificato per questa richiesta.";
+        i.DocuSignEnvelopeId = busta;
         i.MetodoPagamento = metodo;
         i.Contratto = StatoContratto.Inviato;
         i.AggiornatoIl = DateTime.UtcNow;
-        invio.Corpo = nota;
+        var invio = new Attivita
+        {
+            IncidentId = i.Id, Tipo = TipoAttivita.Sistema, Origine = OrigineAttivita.Manuale, Autore = autore,
+            Oggetto = "Contratto inviato per la firma (DocuSign)", Corpo = nota,
+        };
+        invio.Allegati.Add(new AttivitaAllegato
+        {
+            AttivitaId = invio.Id, NomeFile = NomeFile(i), Mime = MimePdf, Dimensione = pdf.LongLength,
+            Percorso = await storage.Salva(RichiesteContract.TicketNumber(i), NomeFile(i), new MemoryStream(pdf), ct),
+        });
         db.Attivita.Add(invio);
         if (account is not null) await assegnazione.Assegna(i, account, ct);
         await db.SaveChangesAsync(ct);
     }
 
-    const string OggettoInvio = "Contratto inviato per la firma (firma simulata)";
-
-    /// <summary>Clic del cliente sul link: fa quello che farà il webhook DocuSign "completed".</summary>
-    public async Task<EsitoFirma> Firma(string token, CancellationToken ct)
+    /// <summary>Annulla la busta su DocuSign; una busta già chiusa (firmata, annullata) non si può annullare ma non impedisce di procedere.</summary>
+    async Task Annulla(string envelopeId, string motivo, CancellationToken ct)
     {
-        Guid id, invioId;
+        try { await docusign.Annulla(envelopeId, motivo, ct); }
+        catch (BustaNonAnnullabileException e) { log.LogWarning("Busta {Envelope} già chiusa, procedo comunque: {Messaggio}", envelopeId, e.Message); }
+        catch (DocuSignException e) { throw new ContrattoNonValidoException(e.Message); }
+    }
+
+    /// <summary>Lo staff ritira il contratto inviato (es. dati sbagliati): la busta si annulla e il contratto torna "generato".</summary>
+    public async Task AnnullaBusta(Guid id, string motivo, string autore, string? account, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(motivo)) throw new ContrattoNonValidoException("Il motivo è obbligatorio.");
+        var i = await db.Incidenti.FirstOrDefaultAsync(x => x.Id == id, ct) ?? throw new KeyNotFoundException($"Richiesta {id} non trovata.");
+        if (i.Contratto != StatoContratto.Inviato || i.DocuSignEnvelopeId is not { } busta)
+            throw new ContrattoNonValidoException("Non c'è un contratto inviato da annullare.");
+        await Annulla(busta, motivo.Trim(), ct);
+
+        i.Contratto = StatoContratto.Generato;
+        i.DocuSignEnvelopeId = null;
+        i.AggiornatoIl = DateTime.UtcNow;
+        Registra(i, "Busta DocuSign annullata dallo staff", motivo.Trim(), autore);
+        if (account is not null) await assegnazione.Assegna(i, account, ct);
+        await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>Avviso interno ai referenti (Acquisto:DestinatariStaff). Senza destinatari si scrive solo nel log; un errore d'invio non blocca.</summary>
+    public async Task AvvisaStaff(Incident i, string testo, CancellationToken ct)
+    {
+        if (cfg["Acquisto:DestinatariStaff"] is not { Length: > 0 } staff)
+        {
+            log.LogWarning("Pratica {Ticket}: Acquisto:DestinatariStaff non configurato, avviso allo staff non inviato ({Testo})", RichiesteContract.TicketNumber(i), testo);
+            return;
+        }
         try
         {
-            var parti = Protettore.Unprotect(token).Split(':');
-            if (parti.Length != 2) return EsitoFirma.NonValido;
-            (id, invioId) = (Guid.Parse(parti[0]), Guid.Parse(parti[1]));
+            var c = await ValoriDaRichiesta.Carica(db, i.Id, CatalogoEmail.Esempio(CatalogoEmail.Trova(ModelloAvvisoStaff)!), ct)
+                ?? throw new KeyNotFoundException($"Richiesta {i.Id} non trovata.");
+            var link = cfg["Acquisto:UrlBackOffice"] is { Length: > 0 } bo ? $"{bo.TrimEnd('/')}/#/richieste/{i.Id}" : "";
+            var valori = new Dictionary<string, string?>(c.Valori) { ["Staff.Destinatari"] = staff, ["Avviso.Testo"] = testo, ["Link.SchedaRichiesta"] = link };
+            await email.Invia(ModelloAvvisoStaff, c with { Valori = valori }, ct);
         }
-        catch (Exception e) when (e is CryptographicException or FormatException) { return EsitoFirma.NonValido; }
-
-        var i = await db.Incidenti.FirstOrDefaultAsync(x => x.Id == id, ct);
-        if (i is null) return EsitoFirma.NonValido;
-        if (i.Contratto == StatoContratto.Firmato) return EsitoFirma.GiaFirmato;
-        if (i.Contratto != StatoContratto.Inviato) return EsitoFirma.NonValido;
-        var ultimo = await db.Attivita.Where(a => a.IncidentId == id && a.Oggetto == OggettoInvio)
-            .OrderByDescending(a => a.Data).Select(a => a.Id).FirstOrDefaultAsync(ct);
-        if (ultimo != invioId) return EsitoFirma.Superato;
-
-        i.Contratto = StatoContratto.Firmato;
-        i.AggiornatoIl = DateTime.UtcNow;
-        Registra(i, "Contratto firmato dal cliente (firma simulata)", null);
-        // Come la busta DocuSign con il pagamento Stripe incluso: con la carta la firma porta con sé il pagamento.
-        if (i.MetodoPagamento == MetodoPagamento.Carta && i.StatoPagamento != StatoPagamento.Pagato)
-        {
-            i.StatoPagamento = StatoPagamento.Pagato;
-            Registra(i, "Pagamento con carta ricevuto (firma simulata)", null);
-        }
-        await SalvaEAttiva(i, ct);
-        return EsitoFirma.Firmato;
+        catch (Exception e) { log.LogError(e, "Avviso allo staff per la pratica {Ticket} non inviato", RichiesteContract.TicketNumber(i)); }
     }
 
     /// <summary>Pagamento arrivato per altre vie (es. bonifico): solo a contratto firmato, motivo obbligatorio.</summary>

@@ -185,19 +185,15 @@ public static partial class CatalogoEmail
                 "<p>Gentile {{Cliente.Nome}} {{Cliente.Cognome}},</p><p>La invitiamo a firmare il documento relativo al Modulo Ordine {{Richiesta.Ticket}}.</p>",
                 sito: false));
 
-        // shortcut: sostituisce la busta DocuSign finché non ci sono le credenziali; il link registra la firma senza valore legale.
-        yield return new("contratto-firma", "Contratto da firmare (firma simulata)",
-            "Quando parte: lo staff invia il contratto alla firma. Allega il Modulo Ordine in PDF e contiene il link di firma simulata (solo ambienti di prova).",
-            AreaEmail.Firma, Impaginazione.Cliente,
-            [clienteEmail, ClienteNome, ClienteCognome, T("Richiesta.Ticket", "Numero pratica", "CAS-02066-A1B2C3", o: true),
-             L("Link.FirmaContratto", "Link di firma del contratto")],
-            Testo("Contratto AssoAste", "{{Cliente.Email}}", "Modulo Ordine {{Richiesta.Ticket}} – firma del contratto",
-                "<p>Gentile {{Cliente.Nome}} {{Cliente.Cognome}},</p>" +
-                "<p>in allegato trova il Modulo Ordine relativo alla pratica {{Richiesta.Ticket}}.</p>" +
-                "<p>Dopo averlo letto, per sottoscriverlo clicchi sul pulsante qui sotto:</p>" +
-                "<p><a href=\"{{Link.FirmaContratto}}\"><strong>Firma il contratto</strong></a></p>" +
-                "<p>Il servizio sarà attivato dopo la firma del contratto e il pagamento.</p>" + Chiusura,
-                sito: false));
+        yield return new("contratto-avviso-staff", "Avviso allo staff sul contratto (notifica interna)",
+            "Quando parte: il cliente firma o rifiuta il contratto, o la busta DocuSign scade. Va ai referenti (Acquisto:DestinatariStaff).",
+            AreaEmail.Firma, Impaginazione.Interna,
+            [I("Staff.Destinatari", "Destinatari staff", "staff@assoaste.it"), T("Richiesta.Ticket", "Numero pratica", "CAS-02066-A1B2C3", o: true),
+             T("Avviso.Testo", "Cosa è successo", "Il cliente ha firmato il contratto.", o: true),
+             L("Link.SchedaRichiesta", "Link alla scheda della richiesta", o: false)],
+            Testo("Asso Aste", "{{Staff.Destinatari}}", "Contratto – pratica {{Richiesta.Ticket}}",
+                "<p>Notifica interna.</p><p>Pratica {{Richiesta.Ticket}}: {{Avviso.Testo}}</p>" +
+                "<p><a href=\"{{Link.SchedaRichiesta}}\">Apri la richiesta</a></p><p><strong>Asso Aste</strong></p>", sito: false));
 
         yield return new("contabile-respinta", "Contabile del bonifico respinta",
             "Quando parte: lo staff respinge la contabile del bonifico caricata dal cliente. Riporta il motivo scritto dallo staff.",

@@ -7,12 +7,13 @@ using Inlinea.AssoAste.Backend.Features.Incidenti;
 using Inlinea.AssoAste.Backend.Features.RicercheSalvate;
 using Inlinea.AssoAste.Backend.Features.Richieste;
 using Inlinea.AssoAste.Backend.Storage;
-using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 
 namespace Inlinea.AssoAste.Backend.Tests.AccountSito;
@@ -25,6 +26,14 @@ public sealed class PraticheSitoTests : IDisposable
     sealed class TrasportoFinto : IEmailTrasporto
     {
         public Task Invia(MessaggioEmail m, CancellationToken ct) => Task.CompletedTask;
+    }
+
+    sealed class DocuSignMuto : IDocuSign
+    {
+        public Task<string> CreaBusta(BustaDaInviare b, CancellationToken ct) => throw new NotSupportedException();
+        public Task Annulla(string envelopeId, string motivo, CancellationToken ct) => throw new NotSupportedException();
+        public Task<string> UrlFirma(string envelopeId, FirmatarioBusta f, string returnUrl, CancellationToken ct) => throw new NotSupportedException();
+        public Task<byte[]> ScaricaFirmato(string envelopeId, CancellationToken ct) => throw new NotSupportedException();
     }
 
     sealed class Ambiente : IHostEnvironment
@@ -50,7 +59,7 @@ public sealed class PraticheSitoTests : IDisposable
         var email = new EmailService(_db, new TrasportoFinto(), _storage, Options.Create(new EmailOptions { Test = new TestOptions { Attivo = false } }), new Ambiente());
         var assegnazione = new AssegnazioneService(_db);
         var contratto = new ContrattoService(_db, email, new IncidentStateService(_db, assegnazione), assegnazione,
-            new EphemeralDataProtectionProvider(), new Ambiente(), _storage);
+            new Ambiente(), _storage, new DocuSignMuto(), new ConfigurationBuilder().Build(), NullLogger<ContrattoService>.Instance);
         _svc = new PraticheSitoService(_db, _storage, contratto);
 
         var ca = new Contatto { Nome = "Ada", Cognome = "Rossi", Email = "ada@example.com" };

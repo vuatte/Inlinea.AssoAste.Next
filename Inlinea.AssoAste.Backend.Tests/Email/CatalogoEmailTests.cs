@@ -10,7 +10,7 @@ public class CatalogoEmailTests
         "account-attivazione", "password-reset", "accesso-magic-link", "account-gia-registrato", "contatti-staff", "affidaci-vendita-staff", "acquisto-conferma",
         "acquisto-notifica-staff", "preistruttoria-autologin", "preistruttoria-consulente", "firma-digitale-riconoscimento",
         "firma-spid-3anni", "firma-spid-1ora", "firma-spid-1mese", "videoriconoscimento", "docusign-busta",
-        "contratto-firma", "contabile-respinta",
+        "contratto-avviso-staff", "contabile-respinta",
     ];
 
     public static TheoryData<string> TuttiICodici() => new(Codici);

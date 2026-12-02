@@ -4,10 +4,11 @@ using Inlinea.AssoAste.Backend.Features.Contratto;
 using Inlinea.AssoAste.Backend.Features.Email;
 using Inlinea.AssoAste.Backend.Features.Incidenti;
 using Inlinea.AssoAste.Backend.Storage;
-using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 
 namespace Inlinea.AssoAste.Backend.Tests;
@@ -37,8 +38,34 @@ public sealed class ContrattoTests : IDisposable
     ContrattoService _svc = null!;
     Guid _id;
 
-    async Task Setup(MetodoPagamento preferenza = MetodoPagamento.Bonifico)
+    sealed class DocuSignFinto : IDocuSign
     {
+        public List<BustaDaInviare> Create { get; } = [];
+        public List<string> Annullati { get; } = [];
+        public Exception? ErroreCrea { get; set; }
+        public Exception? ErroreAnnulla { get; set; }
+        public Task<string> CreaBusta(BustaDaInviare b, CancellationToken ct)
+        {
+            if (ErroreCrea is not null) throw ErroreCrea;
+            Create.Add(b);
+            return Task.FromResult($"env-{Create.Count}");
+        }
+        public Task Annulla(string envelopeId, string motivo, CancellationToken ct)
+        {
+            if (ErroreAnnulla is not null) throw ErroreAnnulla;
+            Annullati.Add(envelopeId);
+            return Task.CompletedTask;
+        }
+        public Task<string> UrlFirma(string envelopeId, FirmatarioBusta f, string returnUrl, CancellationToken ct) => throw new NotSupportedException();
+        public Task<byte[]> ScaricaFirmato(string envelopeId, CancellationToken ct) => throw new NotSupportedException();
+    }
+
+    DocuSignFinto _docusign = new();
+
+    async Task Setup(MetodoPagamento preferenza = MetodoPagamento.Bonifico, string? destinatariStaff = "staff@test")
+    {
+        _docusign = new();
+        var cfg = new ConfigurationBuilder().AddInMemoryCollection(destinatariStaff is null ? [] : [new("Acquisto:DestinatariStaff", destinatariStaff)]).Build();
         _db = new AssoAsteDbContext(new DbContextOptionsBuilder<AssoAsteDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
         _db.Database.EnsureCreated();
         await SeedModelliEmail.Esegui(_db);
@@ -53,16 +80,15 @@ public sealed class ContrattoTests : IDisposable
             Options.Create(new EmailOptions { Test = new TestOptions { Attivo = false } }), new Ambiente());
         var assegnazione = new AssegnazioneService(_db);
         _svc = new ContrattoService(_db, email, new IncidentStateService(_db, assegnazione), assegnazione,
-            new EphemeralDataProtectionProvider(), new Ambiente(), new FileSystemAllegatoStorage(_radice));
+            new Ambiente(), new FileSystemAllegatoStorage(_radice), _docusign, cfg, NullLogger<ContrattoService>.Instance);
     }
 
-    /// <summary>Invia e restituisce il token del link di firma letto dall'email.</summary>
-    async Task<string> Invia(MetodoPagamento metodo, string? corpo = null)
+    /// <summary>Invia e segna il contratto firmato direttamente sul DB (l'esito vero arriva dal webhook).</summary>
+    async Task Firmato(MetodoPagamento metodo)
     {
-        await _svc.Invia(_id, metodo, corpo, "DOM\\staff", "DOM\\staff", "https://be.test", default);
-        var html = Assert.Single(_trasporto.Inviati).Email.Html;
-        var inizio = html.IndexOf("/firma-simulata/", StringComparison.Ordinal) + "/firma-simulata/".Length;
-        return html[inizio..html.IndexOf('"', inizio)];
+        await _svc.Invia(_id, metodo, null, "DOM\\staff", "DOM\\staff", default);
+        (await _db.Incidenti.SingleAsync(x => x.Id == _id)).Contratto = StatoContratto.Firmato;
+        await _db.SaveChangesAsync();
     }
 
     async Task<Incident> Ricarica() => await _db.Incidenti.AsNoTracking().SingleAsync(x => x.Id == _id);
@@ -141,48 +167,127 @@ public sealed class ContrattoTests : IDisposable
     {
         await Setup();
         var corpo = (await _svc.Testo(default)).Corpo + "<p>Clausola concordata per questo cliente.</p>";
-        await Invia(MetodoPagamento.Bonifico, corpo);
-        Assert.Contains("Clausola concordata", TestoPdf(Assert.Single(Assert.Single(_trasporto.Inviati).Allegati).Contenuto));
+        await _svc.Invia(_id, MetodoPagamento.Bonifico, corpo, "DOM\\staff", "DOM\\staff", default);
+        Assert.Contains("Clausola concordata", TestoPdf(Assert.Single(_docusign.Create).Pdf));
         Assert.Contains(await _db.Attivita.Where(a => a.IncidentId == _id).ToListAsync(), a => a.Corpo != null && a.Corpo.Contains("modificato per questa richiesta"));
         Assert.False((await _svc.Testo(default)).Modificato); // il modello resta quello
     }
 
     [Fact]
-    public async Task Invia_EmailConPdfEStatoInviato()
-    {
+    public async Task Invia_Carta_CreaBustaConImporto_EStatoInviato()
+    {   // totale del Setup: 300 + 66 IVA + 16 bollo = 382.00
         await Setup();
-        await Invia(MetodoPagamento.Carta);
-        var allegato = Assert.Single(Assert.Single(_trasporto.Inviati).Allegati);
-        Assert.StartsWith("Modulo Ordine CAS-", allegato.NomeFile);
-        Assert.EndsWith(".pdf", allegato.NomeFile);
+        await _svc.Invia(_id, MetodoPagamento.Carta, null, "DOM\\staff", "DOM\\staff", default);
+        var b = Assert.Single(_docusign.Create);
+        Assert.Equal(382.00m, b.Importo);
+        Assert.Equal(ContrattoService.NomeFile(await Ricarica()), b.NomeDocumento);
+        Assert.StartsWith("Modulo Ordine", b.Oggetto); // dal modello docusign-busta
+        Assert.DoesNotContain("<", b.Testo); // testo semplice
+        Assert.Equal("tadej@example.com", b.Firmatario.Email);
+        Assert.Equal("Tadej Pogacar", b.Firmatario.Nome);
         var i = await Ricarica();
-        Assert.Equal(StatoContratto.Inviato, i.Contratto);
-        Assert.Equal(MetodoPagamento.Carta, i.MetodoPagamento);
-        Assert.Contains(await _db.Attivita.Where(a => a.IncidentId == _id).ToListAsync(), a => a.Corpo != null && a.Corpo.Contains("aveva indicato Bonifico"));
+        Assert.Equal((StatoContratto.Inviato, "env-1", MetodoPagamento.Carta), (i.Contratto, i.DocuSignEnvelopeId, i.MetodoPagamento));
+        Assert.Empty(_trasporto.Inviati); // l'email la manda DocuSign
+        var att = await _db.Attivita.Include(a => a.Allegati).Where(a => a.IncidentId == _id).ToListAsync();
+        Assert.Contains(att, a => a.Corpo != null && a.Corpo.Contains("aveva indicato Bonifico"));
+        Assert.Equal(b.NomeDocumento, Assert.Single(att.SelectMany(a => a.Allegati)).NomeFile);
     }
 
     [Fact]
-    public async Task Firma_ConCarta_PagaEAttiva()
+    public async Task Invia_Bonifico_BustaSenzaImporto()
     {
         await Setup();
-        var token = await Invia(MetodoPagamento.Carta);
-        Assert.Equal(EsitoFirma.Firmato, await _svc.Firma(token, default));
-        var i = await Ricarica();
-        Assert.Equal(StatoContratto.Firmato, i.Contratto);
-        Assert.Equal(StatoPagamento.Pagato, i.StatoPagamento);
-        Assert.Equal(3, i.StatoId); // In acquisizione dati
-        Assert.Equal(EsitoFirma.GiaFirmato, await _svc.Firma(token, default));
+        await _svc.Invia(_id, MetodoPagamento.Bonifico, null, "DOM\\staff", null, default);
+        Assert.Null(Assert.Single(_docusign.Create).Importo);
     }
 
     [Fact]
-    public async Task Firma_ConBonifico_NonAttiva_FinoAlPagamentoManuale()
+    public async Task Reinvio_AnnullaLaBustaPrecedente()
+    {
+        await Setup();
+        await _svc.Invia(_id, MetodoPagamento.Bonifico, null, "DOM\\staff", null, default);
+        await _svc.Invia(_id, MetodoPagamento.Carta, null, "DOM\\staff", null, default);
+        Assert.Equal(["env-1"], _docusign.Annullati);
+        Assert.Equal("env-2", (await Ricarica()).DocuSignEnvelopeId);
+    }
+
+    [Fact]
+    public async Task Reinvio_BustaGiaChiusa_ProcedeComunque()
+    {
+        await Setup();
+        await _svc.Invia(_id, MetodoPagamento.Bonifico, null, "DOM\\staff", null, default);
+        _docusign.ErroreAnnulla = new BustaNonAnnullabileException("chiusa");
+        await _svc.Invia(_id, MetodoPagamento.Carta, null, "DOM\\staff", null, default);
+        Assert.Equal("env-2", (await Ricarica()).DocuSignEnvelopeId);
+    }
+
+    [Fact]
+    public async Task Reinvio_DocuSignGiu_BloccaENonCambiaStato()
+    {
+        await Setup();
+        await _svc.Invia(_id, MetodoPagamento.Bonifico, null, "DOM\\staff", null, default);
+        _docusign.ErroreAnnulla = new DocuSignException("DocuSign non raggiungibile.");
+        await Assert.ThrowsAsync<ContrattoNonValidoException>(() => _svc.Invia(_id, MetodoPagamento.Carta, null, "DOM\\staff", null, default));
+        Assert.Single(_docusign.Create);
+        var i = await Ricarica();
+        Assert.Equal(("env-1", MetodoPagamento.Bonifico), (i.DocuSignEnvelopeId, i.MetodoPagamento));
+    }
+
+    [Fact]
+    public async Task Invia_CreaBustaFallisce_StatoInvariato()
+    {
+        await Setup();
+        _docusign.ErroreCrea = new DocuSignException("DocuSign non raggiungibile.");
+        var ex = await Assert.ThrowsAsync<ContrattoNonValidoException>(() => _svc.Invia(_id, MetodoPagamento.Carta, null, "DOM\\staff", "DOM\\staff", default));
+        Assert.Contains("non raggiungibile", ex.Message);
+        Assert.Null((await Ricarica()).Contratto);
+        Assert.Empty(await _db.Attivita.Where(a => a.IncidentId == _id).ToListAsync());
+    }
+
+    [Fact]
+    public async Task AnnullaBusta_TornaGenerato_EAzzeraEnvelope()
+    {
+        await Setup();
+        await _svc.Invia(_id, MetodoPagamento.Bonifico, null, "DOM\\staff", null, default);
+        await Assert.ThrowsAsync<ContrattoNonValidoException>(() => _svc.AnnullaBusta(_id, " ", "DOM\\staff", null, default));
+        await _svc.AnnullaBusta(_id, "Dati errati", "DOM\\staff", null, default);
+        var i = await Ricarica();
+        Assert.Equal((StatoContratto.Generato, (string?)null), (i.Contratto, i.DocuSignEnvelopeId));
+        Assert.Equal(["env-1"], _docusign.Annullati);
+        Assert.Contains(await _db.Attivita.Where(a => a.IncidentId == _id).ToListAsync(), a => a.Corpo == "Dati errati");
+    }
+
+    [Fact]
+    public async Task AnnullaBusta_SenzaBustaInviata_Rifiutata()
+    {
+        await Setup();
+        await Assert.ThrowsAsync<ContrattoNonValidoException>(() => _svc.AnnullaBusta(_id, "Boh", "DOM\\staff", null, default));
+        await Firmato(MetodoPagamento.Bonifico);
+        await Assert.ThrowsAsync<ContrattoNonValidoException>(() => _svc.AnnullaBusta(_id, "Boh", "DOM\\staff", null, default));
+    }
+
+    [Fact]
+    public async Task AvvisaStaff_ConDestinatari_InviaEmailInterna_SenzaDestinatari_NonInvia()
+    {
+        await Setup();
+        await _svc.AvvisaStaff(await _svc.Carica(_id, default), "Il cliente ha firmato.", default);
+        var m = Assert.Single(_trasporto.Inviati).Email;
+        Assert.Equal(["staff@test"], m.A);
+        Assert.Contains("Il cliente ha firmato.", m.Html);
+
+        _trasporto.Inviati.Clear();
+        await Setup(destinatariStaff: null);
+        await _svc.AvvisaStaff(await _svc.Carica(_id, default), "x", default);
+        Assert.Empty(_trasporto.Inviati);
+    }
+
+    [Fact]
+    public async Task Pagamento_ConBonifico_NonAttiva_FinoAlPagamentoManuale()
     {
         await Setup();
         await Assert.ThrowsAsync<ContrattoNonValidoException>(() => _svc.SegnaPagato(_id, "bonifico", "DOM\\staff", null, default));
-        var token = await Invia(MetodoPagamento.Bonifico);
-        await _svc.Firma(token, default);
+        await Firmato(MetodoPagamento.Bonifico);
         var i = await Ricarica();
-        Assert.Equal(StatoContratto.Firmato, i.Contratto);
         Assert.Equal(StatoPagamento.DaPagare, i.StatoPagamento);
         Assert.Equal(2, i.StatoId);
 
@@ -201,7 +306,7 @@ public sealed class ContrattoTests : IDisposable
         await Setup();
         var ex = await Assert.ThrowsAsync<ContrattoNonValidoException>(() => _svc.CaricaContabile(_id, "c.pdf", Pdf(), 4, null, null, default));
         Assert.Contains("dopo la firma", ex.Message);
-        await _svc.Firma(await Invia(MetodoPagamento.Bonifico), default);
+        await Firmato(MetodoPagamento.Bonifico);
         await Assert.ThrowsAsync<ContrattoNonValidoException>(() => _svc.CaricaContabile(_id, "c.exe", Pdf(), 4, null, null, default));
         await Assert.ThrowsAsync<ContrattoNonValidoException>(() => _svc.CaricaContabile(_id, "c.pdf", Pdf(), ContrattoService.MaxContabile + 1, null, null, default));
         await Assert.ThrowsAsync<ContrattoNonValidoException>(() => _svc.ConfermaContabile(_id, "DOM\\staff", null, default)); // niente da verificare
@@ -211,7 +316,7 @@ public sealed class ContrattoTests : IDisposable
     public async Task Contabile_ConMetodoCarta_Rifiutata()
     {
         await Setup();
-        await _svc.Firma(await Invia(MetodoPagamento.Bonifico), default);
+        await Firmato(MetodoPagamento.Bonifico);
         var i = await _db.Incidenti.SingleAsync(x => x.Id == _id);
         i.MetodoPagamento = MetodoPagamento.Carta; // firmato con carta ma pagamento non arrivato
         await _db.SaveChangesAsync();
@@ -224,7 +329,7 @@ public sealed class ContrattoTests : IDisposable
     public async Task Contabile_DalSito_DaVerificare_ConfermaAttiva()
     {
         await Setup();
-        await _svc.Firma(await Invia(MetodoPagamento.Bonifico), default);
+        await Firmato(MetodoPagamento.Bonifico);
         await _svc.CaricaContabile(_id, "Ricevuta Banca.PDF", Pdf(), 4, null, null, default);
 
         var i = await Ricarica();
@@ -248,7 +353,7 @@ public sealed class ContrattoTests : IDisposable
     public async Task Contabile_Respinta_EmailConMotivo_EPoiSiPuoRicaricare()
     {
         await Setup();
-        await _svc.Firma(await Invia(MetodoPagamento.Bonifico), default);
+        await Firmato(MetodoPagamento.Bonifico);
         await _svc.CaricaContabile(_id, "c.jpg", Pdf(), 4, "DOM\\staff", "DOM\\staff", default);
         await Assert.ThrowsAsync<ContrattoNonValidoException>(() => _svc.RespingiContabile(_id, " ", "DOM\\staff", null, default));
 
@@ -260,29 +365,5 @@ public sealed class ContrattoTests : IDisposable
 
         await _svc.CaricaContabile(_id, "nuova.png", Pdf(), 4, null, null, default);
         Assert.Equal(StatoPagamento.ContabileDaVerificare, (await Ricarica()).StatoPagamento);
-    }
-
-    [Fact]
-    public async Task Firma_LinkDiUnInvioPrecedente_Superato_ValeSoloLUltimo()
-    {
-        await Setup();
-        var vecchio = await Invia(MetodoPagamento.Bonifico);
-        _trasporto.Inviati.Clear();
-        var nuovo = await Invia(MetodoPagamento.Carta); // il cliente ha cambiato idea: reinvio con la carta
-
-        Assert.Equal(EsitoFirma.Superato, await _svc.Firma(vecchio, default));
-        Assert.Equal(StatoContratto.Inviato, (await Ricarica()).Contratto);
-        Assert.Equal(EsitoFirma.Firmato, await _svc.Firma(nuovo, default));
-        Assert.Equal(StatoPagamento.Pagato, (await Ricarica()).StatoPagamento);
-    }
-
-    [Fact]
-    public async Task Firma_TokenManomesso_NonValido()
-    {
-        await Setup();
-        var token = await Invia(MetodoPagamento.Carta);
-        Assert.Equal(EsitoFirma.NonValido, await _svc.Firma(token[..^2] + "xx", default));
-        Assert.Equal(EsitoFirma.NonValido, await _svc.Firma("abc", default));
-        Assert.Equal(StatoContratto.Inviato, (await Ricarica()).Contratto);
     }
 }
