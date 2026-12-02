@@ -63,6 +63,9 @@ builder.Services.AddSingleton(sp => Inlinea.AssoAste.Backend.Features.Email.Emai
 builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.Email.EmailService>();
 builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.Email.GestioneModelliEmail>();
 builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.Contratto.ContrattoService>();
+builder.Services.Configure<Inlinea.AssoAste.Backend.Features.Contratto.DocuSignOptions>(builder.Configuration.GetSection("DocuSign"));
+builder.Services.AddSingleton<Inlinea.AssoAste.Backend.Features.Contratto.DocuSignTokenCache>();
+builder.Services.AddHttpClient<Inlinea.AssoAste.Backend.Features.Contratto.IDocuSign, Inlinea.AssoAste.Backend.Features.Contratto.DocuSignClient>(c => c.Timeout = TimeSpan.FromSeconds(30));
 builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.AccountSito.PasswordSito>();
 builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.AccountSito.TokenAccessoService>();
 builder.Services.AddOptions<Inlinea.AssoAste.Backend.Features.AccountSito.AccountSitoOptions>().Bind(builder.Configuration.GetSection("Sito"))
