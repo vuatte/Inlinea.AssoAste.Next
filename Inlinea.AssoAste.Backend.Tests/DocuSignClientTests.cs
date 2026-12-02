@@ -9,7 +9,8 @@ namespace Inlinea.AssoAste.Backend.Tests;
 
 public class DocuSignClientTests
 {
-    static readonly string ChiavePrivata = RSA.Create(2048).ExportRSAPrivateKeyPem();
+    static readonly RSA Rsa = RSA.Create(2048);
+    static readonly string ChiavePrivata = Rsa.ExportRSAPrivateKeyPem();
     const string Token = "access-token-segreto";
     static readonly Guid Contatto = Guid.NewGuid();
     static readonly FirmatarioBusta Firmatario = new(Contatto, "Mario Rossi", "mario@test.it");
@@ -32,11 +33,11 @@ public class DocuSignClientTests
     static HttpResponseMessage Json(string s, HttpStatusCode c = HttpStatusCode.OK) =>
         new(c) { Content = new StringContent(s, Encoding.UTF8, "application/json") };
 
-    static DocuSignClient Client(Fake h) => new(new HttpClient(h), Options.Create(new DocuSignOptions
+    static DocuSignClient Client(Fake h, TimeProvider? t = null) => new(new HttpClient(h), Options.Create(new DocuSignOptions
     {
         AuthServer = "account-d.docusign.com", IntegrationKey = "ik", UserId = "uid", AccountId = "acc-1", Scope = "signature impersonation",
         PrivateKey = ChiavePrivata, StripeGatewayId = "gw-1", HmacKey = "hk", UrlWebhook = "https://hook.test/webhooks/docusign",
-    }), new DocuSignTokenCache());
+    }), new DocuSignTokenCache(), t);
 
     static BustaDaInviare Busta(decimal? importo) => new("Modulo Ordine T1", [1, 2, 3], Firmatario, importo, "T1", "Oggetto", "Testo");
 
@@ -155,5 +156,63 @@ public class DocuSignClientTests
         Assert.DoesNotContain(Token, ex.Message);
         Assert.DoesNotContain("PRIVATE KEY", ex.Message);
         Assert.Contains("500", ex.Message);
+    }
+
+    class Tempo(DateTimeOffset ora) : TimeProvider
+    {
+        public DateTimeOffset Ora = ora;
+        public override DateTimeOffset GetUtcNow() => Ora;
+    }
+
+    [Fact]
+    public async Task Jwt_HaClaimEFirmaAttesi()
+    {
+        var h = new Fake((_, _) => null);
+        await Client(h).CreaBusta(Busta(null), CancellationToken.None);
+        var assertion = System.Web.HttpUtility.ParseQueryString(h.Chiamate[0].Body!)["assertion"]!;
+        var r = await new Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler().ValidateTokenAsync(assertion, new Microsoft.IdentityModel.Tokens.TokenValidationParameters
+        {
+            IssuerSigningKey = new Microsoft.IdentityModel.Tokens.RsaSecurityKey(Rsa.ExportParameters(false)),
+            ValidIssuer = "ik", ValidAudience = "account-d.docusign.com", ValidAlgorithms = ["RS256"],
+        });
+        Assert.True(r.IsValid, r.Exception?.Message);
+        var jwt = (Microsoft.IdentityModel.JsonWebTokens.JsonWebToken)r.SecurityToken;
+        Assert.Equal("RS256", jwt.Alg);
+        Assert.Equal("uid", jwt.GetClaim("sub").Value);
+        Assert.Equal("signature impersonation", jwt.GetClaim("scope").Value);
+    }
+
+    [Fact]
+    public async Task Token_ScadutoDopoMargine_NeRichiedeUnoNuovo()
+    {
+        var h = new Fake((_, _) => null);
+        var t = new Tempo(DateTimeOffset.UtcNow);
+        var c = Client(h, t);
+        await c.CreaBusta(Busta(null), CancellationToken.None);
+        t.Ora = t.Ora.AddSeconds(3600 - 5 * 60 - 1);   // appena prima del margine
+        await c.CreaBusta(Busta(null), CancellationToken.None);
+        Assert.Equal(1, h.Token_);
+        t.Ora = t.Ora.AddSeconds(2);                   // oltre expires_in - 5 minuti
+        await c.CreaBusta(Busta(null), CancellationToken.None);
+        Assert.Equal(2, h.Token_);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ReteAssenteOTimeout_DiventaDocuSignException(bool timeout)
+    {
+        var h = new Fake((_, _) => throw (timeout ? new TaskCanceledException("t") : new HttpRequestException("rete")));
+        var ex = await Assert.ThrowsAnyAsync<DocuSignException>(() => Client(h).CreaBusta(Busta(null), CancellationToken.None));
+        Assert.Equal("DocuSign non raggiungibile.", ex.Message);
+    }
+
+    [Fact]
+    public async Task AnnullamentoDelChiamante_NonEWrappato()
+    {
+        var h = new Fake((_, _) => null);
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Client(h).CreaBusta(Busta(null), cts.Token));
     }
 }

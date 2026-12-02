@@ -18,9 +18,21 @@ public class DocuSignTokenCache
     internal (string Token, string BaseUri, DateTime Scadenza)? Valore;
 }
 
-public class DocuSignClient(HttpClient http, IOptions<DocuSignOptions> opzioni, DocuSignTokenCache cache) : IDocuSign
+public class DocuSignClient(HttpClient http, IOptions<DocuSignOptions> opzioni, DocuSignTokenCache cache, TimeProvider? tempo = null) : IDocuSign
 {
     readonly DocuSignOptions _o = opzioni.Value;
+    readonly TimeProvider _t = tempo ?? TimeProvider.System;
+    DateTime Adesso => _t.GetUtcNow().UtcDateTime;
+
+    // Rete assente o timeout (non causato dal chiamante) diventano DocuSignException: i chiamanti catturano solo quella.
+    async Task<HttpResponseMessage> Manda(HttpRequestMessage req, CancellationToken ct)
+    {
+        try { return await http.SendAsync(req, ct); }
+        catch (Exception e) when (e is HttpRequestException || (e is TaskCanceledException && !ct.IsCancellationRequested))
+        {
+            throw new DocuSignException("DocuSign non raggiungibile.");
+        }
+    }
 
     public async Task<string> CreaBusta(BustaDaInviare b, CancellationToken ct)
     {
@@ -95,7 +107,7 @@ public class DocuSignClient(HttpClient http, IOptions<DocuSignOptions> opzioni, 
     {
         var (token, baseUri) = await Accesso(ct);
         using var req = Richiesta(HttpMethod.Get, token, $"{baseUri}/restapi/v2.1/accounts/{_o.AccountId}/envelopes/{Uri.EscapeDataString(envelopeId)}/documents/combined");
-        using var res = await http.SendAsync(req, ct);
+        using var res = await Manda(req, ct);
         if (!res.IsSuccessStatusCode) throw Errore(res.StatusCode, await res.Content.ReadAsStringAsync(ct));
         return await res.Content.ReadAsByteArrayAsync(ct);
     }
@@ -127,7 +139,7 @@ public class DocuSignClient(HttpClient http, IOptions<DocuSignOptions> opzioni, 
         var (token, baseUri) = await Accesso(ct);
         using var req = Richiesta(m, token, $"{baseUri}/restapi/v2.1/accounts/{_o.AccountId}/{percorso}");
         req.Content = JsonContent.Create(corpo);
-        using var res = await http.SendAsync(req, ct);
+        using var res = await Manda(req, ct);
         var testo = await res.Content.ReadAsStringAsync(ct);
         if (!res.IsSuccessStatusCode) throw Errore(res.StatusCode, testo);
         return string.IsNullOrWhiteSpace(testo) ? null : JsonNode.Parse(testo);
@@ -140,7 +152,7 @@ public class DocuSignClient(HttpClient http, IOptions<DocuSignOptions> opzioni, 
         await cache.Lock.WaitAsync(ct);
         try
         {
-            if (cache.Valore is { } v && v.Scadenza > DateTime.UtcNow) return (v.Token, v.BaseUri);
+            if (cache.Valore is { } v && v.Scadenza > Adesso) return (v.Token, v.BaseUri);
 
             var auth = $"https://{_o.AuthServer}";
             using var rt = new HttpRequestMessage(HttpMethod.Post, $"{auth}/oauth/token")
@@ -151,7 +163,7 @@ public class DocuSignClient(HttpClient http, IOptions<DocuSignOptions> opzioni, 
                     ["assertion"] = CreaJwt(),
                 }),
             };
-            using var tr = await http.SendAsync(rt, ct);
+            using var tr = await Manda(rt, ct);
             var tj = await tr.Content.ReadAsStringAsync(ct);
             if (!tr.IsSuccessStatusCode) throw new DocuSignException($"Autenticazione DocuSign rifiutata ({(int)tr.StatusCode}).");
             var tn = JsonNode.Parse(tj);
@@ -159,14 +171,14 @@ public class DocuSignClient(HttpClient http, IOptions<DocuSignOptions> opzioni, 
             var scade = tn?["expires_in"]?.GetValue<int>() ?? 3600;
 
             using var ru = Richiesta(HttpMethod.Get, token, $"{auth}/oauth/userinfo");
-            using var ur = await http.SendAsync(ru, ct);
+            using var ur = await Manda(ru, ct);
             if (!ur.IsSuccessStatusCode) throw new DocuSignException($"DocuSign: lettura dell'account non riuscita ({(int)ur.StatusCode}).");
             var conti = JsonNode.Parse(await ur.Content.ReadAsStringAsync(ct))?["accounts"]?.AsArray();
             var baseUri = conti?.FirstOrDefault(a => string.Equals(a?["account_id"]?.GetValue<string>(), _o.AccountId, StringComparison.OrdinalIgnoreCase))?["base_uri"]?.GetValue<string>()
                 ?? throw new DocuSignException("DocuSign: l'account configurato non risulta tra quelli dell'utente.");
 
             baseUri = baseUri.TrimEnd('/');
-            cache.Valore = (token, baseUri, DateTime.UtcNow.AddSeconds(scade).AddMinutes(-5));
+            cache.Valore = (token, baseUri, Adesso.AddSeconds(scade).AddMinutes(-5));
             return (token, baseUri);
         }
         finally { cache.Lock.Release(); }
@@ -182,7 +194,7 @@ public class DocuSignClient(HttpClient http, IOptions<DocuSignOptions> opzioni, 
             {
                 Issuer = _o.IntegrationKey,
                 Audience = _o.AuthServer,
-                Expires = DateTime.UtcNow.AddHours(1),
+                Expires = Adesso.AddHours(1),
                 Subject = new ClaimsIdentity([new Claim("sub", _o.UserId), new Claim("scope", _o.Scope)]),
                 // La chiave RSA e' locale e usa-e-getta: niente cache dei signature provider.
                 SigningCredentials = new SigningCredentials(new RsaSecurityKey(rsa) { CryptoProviderFactory = new CryptoProviderFactory { CacheSignatureProviders = false } }, SecurityAlgorithms.RsaSha256),
