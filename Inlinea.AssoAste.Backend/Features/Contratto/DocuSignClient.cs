@@ -54,7 +54,7 @@ public class DocuSignClient(HttpClient http, IOptions<DocuSignOptions> opzioni, 
                 ["required"] = "true", ["locked"] = "true", ["anchorString"] = "/p/", ["anchorUnits"] = "pixels",
                 ["paymentDetails"] = new JsonObject
                 {
-                    ["currencyCode"] = "EUR", ["gatewayAccountId"] = _o.StripeGatewayId, ["gatewayName"] = "stripe", ["status"] = "payment_required",
+                    ["currencyCode"] = "EUR", ["gatewayAccountId"] = _o.StripeGatewayId, ["gatewayName"] = "stripe",
                     ["lineItems"] = new JsonArray(new JsonObject { ["name"] = b.NomeDocumento, ["description"] = b.NomeDocumento, ["itemCode"] = b.Ticket, ["amountReference"] = "PaymentAmount" }),
                 },
             });
@@ -86,8 +86,10 @@ public class DocuSignClient(HttpClient http, IOptions<DocuSignOptions> opzioni, 
 
     public async Task Annulla(string envelopeId, string motivo, CancellationToken ct)
     {
-        try { await Invia(HttpMethod.Put, $"envelopes/{Uri.EscapeDataString(envelopeId)}", new JsonObject { ["status"] = "voided", ["voidedReason"] = motivo }, ct); }
-        catch (DocuSignHttpException e) when (e.Stato is HttpStatusCode.NotFound or HttpStatusCode.BadRequest)
+        // DocuSign accetta al massimo 200 caratteri in voidedReason.
+        var ragione = motivo.Length > 200 ? motivo[..200] : motivo;
+        try { await Invia(HttpMethod.Put, $"envelopes/{Uri.EscapeDataString(envelopeId)}", new JsonObject { ["status"] = "voided", ["voidedReason"] = ragione }, ct); }
+        catch (DocuSignHttpException e) when (e.Stato == HttpStatusCode.NotFound || e.Codice is "ENVELOPE_CANNOT_VOID_INVALID_STATE" or "ENVELOPE_DOES_NOT_EXIST")
         {
             throw new BustaNonAnnullabileException("La busta DocuSign non esiste, e' gia' annullata o gia' chiusa.");
         }
@@ -114,9 +116,11 @@ public class DocuSignClient(HttpClient http, IOptions<DocuSignOptions> opzioni, 
 
     // --- HTTP ---
 
-    class DocuSignHttpException(HttpStatusCode stato, string message) : DocuSignException(message)
+    // I codici errore di "busta già chiusa o inesistente" (usati da Annulla) sono da confermare in demo; ogni altro 400 blocca.
+    class DocuSignHttpException(HttpStatusCode stato, string? codice, string message) : DocuSignException(message)
     {
         public HttpStatusCode Stato { get; } = stato;
+        public string? Codice { get; } = codice;
     }
 
     static HttpRequestMessage Richiesta(HttpMethod m, string token, string url)
@@ -131,7 +135,7 @@ public class DocuSignClient(HttpClient http, IOptions<DocuSignOptions> opzioni, 
     {
         string? codice = null;
         try { codice = JsonNode.Parse(corpo)?["errorCode"]?.GetValue<string>(); } catch (Exception) { }
-        return new(stato, $"DocuSign ha risposto {(int)stato}{(codice == null ? "" : " (" + codice + ")")}.");
+        return new(stato, codice, $"DocuSign ha risposto {(int)stato}{(codice == null ? "" : " (" + codice + ")")}.");
     }
 
     async Task<JsonNode?> Invia(HttpMethod m, string percorso, JsonNode corpo, CancellationToken ct)

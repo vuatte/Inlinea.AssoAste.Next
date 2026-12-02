@@ -17,7 +17,7 @@ public record FileSito(string NomeFile, string Mime, Stream Contenuto);
 /// "Servizi acquistati" dell'area personale: le pratiche sono quelle del contatto collegato all'utente (Anagrafica.ContactId),
 /// e ogni operazione su una pratica verifica che sia sua (il legacy non lo faceva).
 /// </summary>
-public class PraticheSitoService(AssoAsteDbContext db, IAllegatoStorage storage, ContrattoService contratto, IDocuSign docusign, IOptions<AccountSitoOptions> sito)
+public class PraticheSitoService(AssoAsteDbContext db, IAllegatoStorage storage, ContrattoService contratto, IDocuSign docusign, IOptions<AccountSitoOptions> sito, ILogger<PraticheSitoService> log)
 {
     const string OggettoRespinta = "Contabile del bonifico respinta";
 
@@ -58,7 +58,10 @@ public class PraticheSitoService(AssoAsteDbContext db, IAllegatoStorage storage,
             Firmabile(i))).ToList();
     }
 
-    static bool Firmabile(Incident i) => i.Contratto == StatoContratto.Inviato && i.DocuSignEnvelopeId != null && i.StatoPagamento != StatoPagamento.Pagato;
+    const int InAttesaAttivazione = 2;
+
+    // Anche la richiesta deve essere ancora in attesa di attivazione: un annullo non riuscito non deve lasciare la firma aperta al cliente.
+    static bool Firmabile(Incident i) => i.StatoId == InAttesaAttivazione && i.Contratto == StatoContratto.Inviato && i.DocuSignEnvelopeId != null && i.StatoPagamento != StatoPagamento.Pagato;
 
     /// <summary>URL di firma embedded (DocuSign) per la pratica dell'utente; null = pratica non sua. Ritorno sempre sul sito configurato.</summary>
     public async Task<string?> UrlFirma(int utenteId, Guid praticaId, CancellationToken ct)
@@ -70,7 +73,11 @@ public class PraticheSitoService(AssoAsteDbContext db, IAllegatoStorage storage,
         if (i.Contatto is not { Email: { Length: > 0 } mail } k) throw new ContrattoNonValidoException("Il cliente non ha un indirizzo email.");
         var nome = string.Join(' ', new[] { k.Nome ?? k.RagioneSociale, k.Cognome }.Where(x => !string.IsNullOrWhiteSpace(x)));
         try { return await docusign.UrlFirma(i.DocuSignEnvelopeId!, new FirmatarioBusta(k.Id, nome, mail), $"{sito.Value.UrlBase.TrimEnd('/')}/contrattofirmato", ct); }
-        catch (DocuSignException e) { throw new ContrattoNonValidoException(e.Message); } // stessa mappatura di Invia: 400 col messaggio
+        catch (DocuSignException e)
+        {
+            log.LogError(e, "Firma DocuSign non disponibile per la pratica {Pratica}", praticaId);
+            throw new ContrattoNonValidoException("La firma non è al momento disponibile. Riprova più tardi o usa il link nell'email di DocuSign."); // niente dettagli tecnici al cliente
+        }
     }
 
     /// <summary>Il PDF più recente del contratto nella timeline (oggi quello inviato per la firma; con DocuSign il firmato).</summary>

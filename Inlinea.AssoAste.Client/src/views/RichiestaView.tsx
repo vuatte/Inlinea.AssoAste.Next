@@ -380,7 +380,7 @@ export function RichiestaView() {
             descrizione="Registra un pagamento arrivato per altre vie (es. bonifico senza contabile). Con contratto firmato e pagamento registrato la richiesta si attiva."
             segnaposto="Motivo (obbligatorio), es. bonifico ricevuto il…" />
           <DialogMotivo aperto={motivoAperto === 'annulla'} onChiudi={() => setMotivoAperto(null)} scrivi={scrivi}
-            path={`/incidenti/${id}/contratto/annulla`} titolo="Annulla la busta DocuSign" pulsante="Annulla busta" pericolosa
+            path={`/incidenti/${id}/contratto/annulla`} titolo="Annulla la busta DocuSign" pulsante="Annulla busta" pericolosa maxLength={200}
             descrizione="Il cliente non potrà più firmare questa busta. Il contratto torna da inviare. Il motivo viene inviato a DocuSign e il cliente può vederlo nella sua notifica di annullamento."
             segnaposto="Motivo (obbligatorio)" />
           <DialogMotivo aperto={motivoAperto === 'respingi'} onChiudi={() => setMotivoAperto(null)} scrivi={scrivi}
@@ -486,7 +486,7 @@ function InviaContratto({ id, ticket, preferenza, aperto, onChiudi, scrivi }: {
         <DialogHeader>
           <DialogTitle>Invia il contratto per la firma</DialogTitle>
           <DialogDescription>
-            Il cliente riceve il Modulo Ordine in PDF e un link di firma simulata (ambiente di prova, al posto di DocuSign).
+            Il cliente riceve il Modulo Ordine in PDF in una email di DocuSign da cui firmare (si può firmare anche dal sito); con pagamento con carta il pagamento avviene dentro la busta.
             Preferenza del cliente: {etichetta(preferenza)}.
           </DialogDescription>
         </DialogHeader>
@@ -524,9 +524,9 @@ function InviaContratto({ id, ticket, preferenza, aperto, onChiudi, scrivi }: {
 }
 
 /** Azione che richiede un motivo scritto (segna pagato, respingi contabile): POST { motivo } su `path`. */
-function DialogMotivo({ aperto, onChiudi, scrivi, path, titolo, descrizione, segnaposto, pulsante, pericolosa }: {
+function DialogMotivo({ aperto, onChiudi, scrivi, path, titolo, descrizione, segnaposto, pulsante, pericolosa, maxLength }: {
   aperto: boolean; onChiudi: () => void; scrivi: Scrittura; path: string
-  titolo: string; descrizione: string; segnaposto: string; pulsante: string; pericolosa?: boolean
+  titolo: string; descrizione: string; segnaposto: string; pulsante: string; pericolosa?: boolean; maxLength?: number
 }) {
   const [motivo, setMotivo] = useState('')
 
@@ -545,7 +545,7 @@ function DialogMotivo({ aperto, onChiudi, scrivi, path, titolo, descrizione, seg
           <DialogTitle>{titolo}</DialogTitle>
           <DialogDescription>{descrizione}</DialogDescription>
         </DialogHeader>
-        <Textarea value={motivo} onChange={e => setMotivo(e.target.value)} rows={3} placeholder={segnaposto} aria-label="Motivo" />
+        <Textarea value={motivo} onChange={e => setMotivo(e.target.value)} rows={3} placeholder={segnaposto} aria-label="Motivo" maxLength={maxLength} />
         {scrivi.error && <Alert variant="destructive"><AlertDescription>{scrivi.error.message}</AlertDescription></Alert>}
         <DialogFooter>
           <Button variant="outline" onClick={onChiudi}>Annulla</Button>

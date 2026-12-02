@@ -218,7 +218,7 @@ Il contratto si firma con una busta DocuSign (email al cliente, oppure pulsante 
 
    Tieni acceso il tunnel solo durante le prove (è un endpoint anonimo, protetto dalla sola firma HMAC).
 
-**Produzione**: `.\Inlinea.AssoAste.Backend\scripts\imposta-segreti-docusign.ps1 -Produzione -CrmHost <host CRM di produzione> -FileOutput <file JSON fuori dal repo>` (accetta solo `account.docusign.com`). Lo script NON tocca gli user-secrets (le chiavi di produzione in locale farebbero partire buste vere): scrive i valori nel file indicato (rifiuta percorsi dentro il repo) come `{ "DocuSign": { ... } }`; copiali nella configurazione del server e cancella il file. È lo stesso account DocuSign del CRM: durante la transizione i flussi Power Automate ricevono anche le nostre buste.
+**Produzione**: `.\Inlinea.AssoAste.Backend\scripts\imposta-segreti-docusign.ps1 -Produzione -CrmHost <host CRM di produzione> -FileOutput <file JSON fuori dal repo>` (accetta solo `account.docusign.com`). Lo script NON tocca gli user-secrets (le chiavi di produzione in locale farebbero partire buste vere): scrive i valori nel file indicato (rifiuta percorsi dentro il repo) come `{ "DocuSign": { ... } }`; copiali nella configurazione del server e cancella il file. Il file NON contiene `DocuSign:HmacKey` né `DocuSign:UrlWebhook` (punto 1 e 2): vanno impostati anche sul server, altrimenti il webhook rifiuta tutto (401) e le buste partono senza notifiche. È lo stesso account DocuSign del CRM: durante la transizione i flussi Power Automate ricevono anche le nostre buste.
 
 Dal back-office, "Annulla busta" (con motivo, che DocuSign può mostrare al cliente) annulla una busta inviata e riporta il contratto a "da inviare".
 

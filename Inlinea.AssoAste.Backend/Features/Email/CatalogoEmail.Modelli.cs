@@ -186,7 +186,7 @@ public static partial class CatalogoEmail
                 sito: false));
 
         yield return new("contratto-avviso-staff", "Avviso allo staff sul contratto (notifica interna)",
-            "Quando parte: il cliente firma o rifiuta il contratto, o la busta DocuSign scade. Va ai referenti (Acquisto:DestinatariStaff).",
+            "Quando parte: il cliente firma o rifiuta il contratto. Va ai referenti (Acquisto:DestinatariStaff).",
             AreaEmail.Firma, Impaginazione.Interna,
             [I("Staff.Destinatari", "Destinatari staff", "staff@assoaste.it"), T("Richiesta.Ticket", "Numero pratica", "CAS-02066-A1B2C3", o: true),
              T("Avviso.Testo", "Cosa è successo", "Il cliente ha firmato il contratto.", o: true),

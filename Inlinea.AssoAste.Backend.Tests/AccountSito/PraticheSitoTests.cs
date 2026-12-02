@@ -66,7 +66,7 @@ public sealed class PraticheSitoTests : IDisposable
         var assegnazione = new AssegnazioneService(_db);
         var contratto = new ContrattoService(_db, email, new IncidentStateService(_db, assegnazione), assegnazione,
             new Ambiente(), _storage, _docusign, new ConfigurationBuilder().Build(), NullLogger<ContrattoService>.Instance);
-        _svc = new PraticheSitoService(_db, _storage, contratto, _docusign, Options.Create(new AccountSitoOptions { UrlBase = "https://sito.test/" }));
+        _svc = new PraticheSitoService(_db, _storage, contratto, _docusign, Options.Create(new AccountSitoOptions { UrlBase = "https://sito.test/" }), NullLogger<PraticheSitoService>.Instance);
 
         var ca = new Contatto { Nome = "Ada", Cognome = "Rossi", Email = "ada@example.com" };
         var cb = new Contatto { Nome = "Bruno", Cognome = "Verdi", Email = "bruno@example.com" };
@@ -162,6 +162,16 @@ public sealed class PraticheSitoTests : IDisposable
         var firmata = await Pratica(_contattoAda, 4, DateTime.UtcNow, x => Firmata(x));
         var e = (await _svc.Elenco(_ada, default)).ToDictionary(p => p.Id, p => p.Firmabile);
         Assert.Equal([true, false, false, false], [e[ok.Id], e[pagata.Id], e[senzaBusta.Id], e[firmata.Id]]);
+    }
+
+    [Fact]
+    public async Task Firmabile_RichiestaNonInAttesa_FalseEUrlFirmaRifiutata()
+    {
+        await Setup();
+        var i = await Pratica(_contattoAda, 1, DateTime.UtcNow, x => { Inviata(x); x.StatoId = 1; });
+        Assert.False((await _svc.Elenco(_ada, default)).Single().Firmabile);
+        await Assert.ThrowsAsync<ContrattoNonValidoException>(() => _svc.UrlFirma(_ada, i.Id, default));
+        Assert.Empty(_docusign.Url);
     }
 
     // ---- Elenco ----

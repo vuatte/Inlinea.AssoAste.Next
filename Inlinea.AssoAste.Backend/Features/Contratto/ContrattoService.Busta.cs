@@ -31,17 +31,20 @@ public partial class ContrattoService
         i.AggiornatoIl = DateTime.UtcNow;
 
         var avvisi = new List<string>();
+        var pagatoOra = false;
         if (i.MetodoPagamento == MetodoPagamento.Carta)
         {
-            if (string.Equals(statoPagamento, "paid", StringComparison.OrdinalIgnoreCase))
+            // Il valore reale di paymentDetails.status a pagamento riuscito è da confermare nel test in demo.
+            if (string.Equals(statoPagamento, "payment_complete", StringComparison.OrdinalIgnoreCase) || string.Equals(statoPagamento, "paid", StringComparison.OrdinalIgnoreCase))
             {
+                pagatoOra = true;
                 i.StatoPagamento = StatoPagamento.Pagato;
                 Registra(i, "Pagamento con carta ricevuto in DocuSign", null);
             }
             else avvisi.Add("Contratto firmato ma pagamento con carta non confermato da DocuSign: verificare.");
         }
         if (i.StatoId != InAttesaAttivazione)
-            avvisi.Add("Contratto firmato (e pagato) su una richiesta non più in attesa di attivazione: valutare il rimborso.");
+            avvisi.Add($"Contratto firmato{(pagatoOra ? " e pagato" : "")} su una richiesta non più in attesa di attivazione: valutare il rimborso.");
 
         // Prima il salvataggio: se fallisce DocuSign ritenta e non parte nessun avviso doppio.
         await SalvaEAttiva(i, ct);
@@ -53,7 +56,7 @@ public partial class ContrattoService
     {
         var riga = $"Busta: {envelopeId}";
         var invio = await db.Attivita.FirstOrDefaultAsync(a => a.Oggetto == "Contratto inviato per la firma (DocuSign)" && a.Corpo!.Contains(riga), ct);
-        if (invio is null) return;
+        if (invio is null) { log.LogWarning("Webhook DocuSign: busta {Envelope} completata ma né corrente né tracciata", envelopeId); return; }
         const string oggetto = "Busta superata firmata dal cliente";
         if (await db.Attivita.AnyAsync(a => a.IncidentId == invio.IncidentId && a.Oggetto == oggetto && a.Corpo!.Contains(envelopeId), ct)) return;
         var i = await db.Incidenti.Include(x => x.Contatto).FirstOrDefaultAsync(x => x.Id == invio.IncidentId, ct);

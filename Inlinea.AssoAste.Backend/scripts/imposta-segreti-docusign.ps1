@@ -4,10 +4,12 @@
 # dotnet user-secrets da stdin (niente riga di comando) e restano solo nel profilo Windows di chi lo lancia.
 # Con -Produzione -CrmHost <host> legge invece dal CRM di PRODUZIONE e accetta solo account.docusign.com
 # (senza -Produzione accetta solo account-d.docusign.com). Attenzione: i valori di produzione vanno comunque
-# nella configurazione del server: con -Produzione gli user-secrets NON vengono toccati, i valori vanno nel file\n# -FileOutput (fuori dal repo) da copiare sul server e cancellare. Usa le stesse credenziali Crm:*
+# nella configurazione del server: con -Produzione gli user-secrets NON vengono toccati, i valori vanno nel file
+# -FileOutput (fuori dal repo) da copiare sul server e cancellare. Usa le stesse credenziali Crm:*
 # (l'app Entra deve avere accesso anche al CRM di produzione).
 # Esempio:  .\imposta-segreti-docusign.ps1
 #           .\imposta-segreti-docusign.ps1 -Produzione -CrmHost nomeorg.crm4.dynamics.com
+[CmdletBinding()]
 param(
     [switch]$Produzione,
     [string]$CrmHost,   # obbligatorio con -Produzione: nessun segreto conserva l'host di produzione
@@ -27,7 +29,7 @@ if ($Produzione) {
     $hostCrm = $CrmHost
     $authAtteso = 'account.docusign.com'
     if ([string]::IsNullOrWhiteSpace($FileOutput)) { throw 'Con -Produzione serve -FileOutput <file JSON fuori dal repo>.' }
-    $FileOutput = [IO.Path]::GetFullPath($FileOutput)
+    $FileOutput = $PSCmdlet.GetUnresolvedProviderPathFromPSPath($FileOutput)
     $radiceRepo = [IO.Path]::GetFullPath((Split-Path -Parent $progetto)).TrimEnd('\','/') + [IO.Path]::DirectorySeparatorChar
     if ($FileOutput.StartsWith($radiceRepo, [StringComparison]::OrdinalIgnoreCase)) { throw "-FileOutput e' dentro il repository ($radiceRepo): scegli un percorso fuori." }
 } else {
@@ -64,8 +66,10 @@ $valori = [ordered]@{
     'DocuSign:StripeGatewayId' = Leggi 'stripegatewayid' # gateway di pagamento Stripe collegato all'account DocuSign
 }
 if ($Produzione) {
+    # Nel JSON annidato la sezione DocuSign vale gia' come prefisso: chiavi senza "DocuSign:".
+    $annidati = [ordered]@{}; foreach ($k in $valori.Keys) { $annidati[$k -replace "^DocuSign:", ""] = $valori[$k] }
     # Niente user-secrets: le chiavi di produzione in locale farebbero partire buste vere dall'account reale.
-    [IO.File]::WriteAllText($FileOutput, (@{ DocuSign = $valori } | ConvertTo-Json -Depth 3), (New-Object Text.UTF8Encoding($false)))
+    [IO.File]::WriteAllText($FileOutput, (@{ DocuSign = $annidati } | ConvertTo-Json -Depth 3), (New-Object Text.UTF8Encoding($false)))
     Write-Host "Valori di PRODUZIONE scritti in $FileOutput (chiavi: $($valori.Keys -join ', '); valori non mostrati)."
     Write-Warning 'Copia i valori nella configurazione del server e CANCELLA il file. Gli user-secrets non sono stati modificati.'
     return

@@ -116,6 +116,31 @@ public class DocuSignClientTests
     }
 
     [Fact]
+    public async Task Annulla_400ConAltroCodice_DocuSignExceptionNonBustaNonAnnullabile()
+    {
+        var h = new Fake((_, _) => Json("""{"errorCode":"INVALID_REQUEST_BODY"}""", HttpStatusCode.BadRequest));
+        var e = await Assert.ThrowsAnyAsync<DocuSignException>(() => Client(h).Annulla("env-1", "motivo", CancellationToken.None));
+        Assert.IsNotType<BustaNonAnnullabileException>(e);
+    }
+
+    [Fact]
+    public async Task Annulla_MotivoLungo_TroncatoA200()
+    {
+        var h = new Fake((_, _) => Json("{}"));
+        await Client(h).Annulla("env-1", new string('x', 500), CancellationToken.None);
+        Assert.Equal(200, ((string?)JsonNode.Parse(h.Chiamate[^1].Body!)!["voidedReason"])!.Length);
+    }
+
+    [Fact]
+    public async Task CreaBusta_Carta_SenzaStatoInPaymentDetails()
+    {
+        var h = new Fake((_, _) => null);
+        await Client(h).CreaBusta(Busta(10m), CancellationToken.None);
+        var pd = JsonNode.Parse(h.Chiamate[^1].Body!)!["recipients"]!["signers"]![0]!["tabs"]!["formulaTabs"]![0]!["paymentDetails"]!;
+        Assert.Null(pd["status"]);
+    }
+
+    [Fact]
     public async Task Annulla_Ok_InviaVoided()
     {
         var h = new Fake((_, _) => Json("{}"));

@@ -533,6 +533,25 @@ public sealed class ContrattoTests : IDisposable
         Assert.Equal(["staff@test"], Assert.Single(_trasporto.Inviati).Email.A);
     }
 
+
+    [Fact]
+    public async Task Completata_Carta_PaymentComplete_Pagato()
+    {
+        await Inviata(MetodoPagamento.Carta);
+        await _svc.BustaCompletata("env-1", "payment_complete", default);
+        Assert.Equal(StatoPagamento.Pagato, (await Ricarica()).StatoPagamento);
+    }
+
+    [Fact]
+    public async Task Completata_Carta_AuthComplete_FirmatoNonPagato_AvvisoStaff()
+    {
+        await Inviata(MetodoPagamento.Carta);
+        await _svc.BustaCompletata("env-1", "auth_complete", default);
+        var r = await Ricarica();
+        Assert.Equal(StatoContratto.Firmato, r.Contratto);
+        Assert.NotEqual(StatoPagamento.Pagato, r.StatoPagamento);
+        Assert.Single(_trasporto.Inviati);
+    }
     [Fact]
     public async Task Completata_DueVolte_UnSoloPdfEStato()
     {

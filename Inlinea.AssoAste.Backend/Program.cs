@@ -74,7 +74,7 @@ builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.AccountSito.Account
 builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.AccountSito.PraticheSitoService>();
 builder.Services.AddSingleton<Inlinea.AssoAste.Backend.Features.AccountSito.CodaEmailAccesso>();
 builder.Services.AddHostedService<Inlinea.AssoAste.Backend.Features.AccountSito.EmailAccessoWorker>();
-// Firma i token dei link di firma simulata (chiavi nel profilo utente / del pool IIS).
+// Chiavi di DataProtection (antiforgery e cookie), nel profilo utente / del pool IIS.
 builder.Services.AddDataProtection();
 // Gli enum dell'API staff (es. tipo di attivita') escono come stringhe; i DTO di compatibilita' col CRM usano int e non cambiano.
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
@@ -88,6 +88,10 @@ app.Services.GetRequiredService<Inlinea.AssoAste.Backend.Features.Email.IEmailTr
 Inlinea.AssoAste.Backend.Features.Contratto.ContrattoService.ImpostaLicenza(
     app.Configuration["Aspose:LicenzaWords"] is { Length: > 0 } lic ? Path.Combine(app.Environment.ContentRootPath, lic) : null, app.Logger);
 
+if (string.IsNullOrWhiteSpace(app.Configuration["DocuSign:HmacKey"]))
+    app.Logger.LogWarning("DocuSign:HmacKey mancante: webhook DocuSign: tutte le notifiche saranno rifiutate (401).");
+if (string.IsNullOrWhiteSpace(app.Configuration["DocuSign:UrlWebhook"]))
+    app.Logger.LogWarning("DocuSign:UrlWebhook mancante: le buste partiranno senza notifiche (webhook) verso questo Backend.");
 app.UseSerilogRequestLogging();
 if (app.Environment.IsDevelopment()) app.MapOpenApi();
 app.UseHttpsRedirection();

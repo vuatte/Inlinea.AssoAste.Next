@@ -21,11 +21,15 @@ public static class DocuSignWebhook
         await req.Body.CopyToAsync(ms, ct);
         var corpo = ms.ToArray();
         var firme = req.Headers.Where(h => h.Key.StartsWith("X-DocuSign-Signature-", StringComparison.OrdinalIgnoreCase)).SelectMany(h => h.Value.OfType<string>());
-        if (!DocuSignHmac.Valida(corpo, firme, opt.Value.HmacKey)) return Results.Unauthorized();
+        if (!DocuSignHmac.Valida(corpo, firme, opt.Value.HmacKey))
+        {
+            log.LogWarning("Webhook DocuSign: firma HMAC non valida (da {Ip})", req.HttpContext.Connection.RemoteIpAddress);
+            return Results.Unauthorized();
+        }
 
         if (Leggi(corpo) is not { } e)
         {
-            log.LogWarning("Webhook DocuSign: payload non riconosciuto");
+            log.LogError("Webhook DocuSign: payload con firma valida ma non riconosciuto");
             return Results.Ok();
         }
         if (e.Evento != "envelope-completed" && !await db.Incidenti.AnyAsync(x => x.DocuSignEnvelopeId == e.EnvelopeId, ct))
