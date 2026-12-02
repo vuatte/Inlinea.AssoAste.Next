@@ -70,7 +70,7 @@
                                     break;
                                 case "Inviato":
                                     <span class="badge bg-warning text-dark">In attesa di firma</span>
-                                    <div class="small mt-1">@(p.Firmabile ? "Puoi firmare qui o dal link nell'email di DocuSign" : "Riceverai/hai ricevuto il link per la firma via email")</div>
+                                    <div class="small mt-1">@(p.Firmabile ? "Puoi firmare qui o dal link nell'email ricevuta" : "Riceverai/hai ricevuto il link per la firma via email")</div>
                                     @if (p.Firmabile)
                                     {
                                         <form asp-controller="ListaTicket" asp-action="Firma" method="post" class="mt-1">

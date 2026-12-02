@@ -222,6 +222,12 @@ Il contratto si firma con una busta DocuSign (email al cliente, oppure pulsante 
 
 Dal back-office, "Annulla busta" (con motivo, che DocuSign può mostrare al cliente) annulla una busta inviata e riporta il contratto a "da inviare".
 
+**Email di firma (Configurazione › Impostazioni, solo Admin)**: sceglie chi spedisce al cliente l'email con cui firmare.
+- **DocuSign**: l'email la spedisce DocuSign, con oggetto e testo (solo testo semplice) dal modello «Email della busta DocuSign», grafica e mittente DocuSign; il cliente firma con un clic.
+- **AssoAste**: l'email la spedisce AssoAste con il modello «Invito alla firma del contratto (da AssoAste)», interamente modificabile; il cliente firma da «Servizi acquistati» dopo l'accesso al sito, dove può anche scaricare la copia firmata. DocuSign non invia nessuna email.
+
+Con il contratto inviato e non ancora pagato, il pulsante "Rimanda email di firma" (scheda richiesta) rispedisce l'email secondo il canale in uso. Prima dell'uso va applicata la migration `ImpostazioniCanaleFirma` (`Inlinea.AssoAste.Backend\scripts\aggiorna-db.ps1`).
+
 ---
 
 ## 8. Sito pubblico (`Inlinea.AssoAste.Web`)

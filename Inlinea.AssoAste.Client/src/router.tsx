@@ -15,6 +15,7 @@ const RuoliView = lazyRouteComponent(() => import('@/views/accessi/RuoliView'), 
 const ModelliEmailView = lazyRouteComponent(() => import('@/views/configurazione/ModelliEmailView'), 'ModelliEmailView')
 const ModelloEmailView = lazyRouteComponent(() => import('@/views/configurazione/ModelloEmailView'), 'ModelloEmailView')
 const ProdottiView = lazyRouteComponent(() => import('@/views/configurazione/ProdottiView'), 'ProdottiView')
+const ImpostazioniView = lazyRouteComponent(() => import('@/views/configurazione/ImpostazioniView'), 'ImpostazioniView')
 const ModelloContrattoView = lazyRouteComponent(() => import('@/views/configurazione/ModelloContrattoView'), 'ModelloContrattoView')
 
 type Contesto = { queryClient: QueryClient }
@@ -67,12 +68,13 @@ const modelliEmail = pagina('/configurazione/modelli-email', 'email.modelli.gest
 const modelloEmail = pagina('/configurazione/modelli-email/$codice', 'email.modelli.gestisci', ModelloEmailView)
 const prodotti = pagina('/configurazione/prodotti', 'prodotti.gestisci', ProdottiView)
 const modelloContratto = pagina('/configurazione/modello-contratto', 'email.modelli.gestisci', ModelloContrattoView)
+const impostazioni = pagina('/configurazione/impostazioni', 'impostazioni.gestisci', ImpostazioniView)
 const accessoNegato = createRoute({ getParentRoute: () => root, path: '/accesso-negato', component: AccessoNegatoView })
 
 export function creaRouter(queryClient: QueryClient) {
   return createRouter({
     routeTree: root.addChildren([
-      richieste, richiesta, utentiRicerche, cliente, accessiUtenti, accessiRuoli, modelliEmail, modelloEmail, modelloContratto, prodotti, accessoNegato,
+      richieste, richiesta, utentiRicerche, cliente, accessiUtenti, accessiRuoli, modelliEmail, modelloEmail, modelloContratto, prodotti, impostazioni, accessoNegato,
     ]),
     // Hash history: su IIS non serve nessuna regola di rewrite per le route della SPA.
     history: createHashHistory(),
