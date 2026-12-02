@@ -184,13 +184,12 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
             throw;
         }
         // La busta ora esiste e il DB la conosce: se l'email non parte lo stato resta Inviato e lo staff può rimandarla.
-        if (canale == CanaleEmailFirma.AssoAste) await InviaEmailAssoAste(i, pdf, autore, ct);
+        if (canale == CanaleEmailFirma.AssoAste) await InviaEmailAssoAste(i, pdf, autore, "Busta creata ma email al cliente non inviata: usa \"Rimanda email di firma\". ", ct);
     }
 
     /// <summary>Email di firma spedita da AssoAste: invita il cliente a firmare dall'area riservata del sito.</summary>
-    async Task InviaEmailAssoAste(Incident i, byte[]? pdf, string autore, CancellationToken ct)
+    async Task InviaEmailAssoAste(Incident i, byte[]? pdf, string autore, string prefisso, CancellationToken ct)
     {
-        const string Prefisso = "Busta creata ma email al cliente non inviata: usa \"Rimanda email di firma\".";
         var c = await ValoriDaRichiesta.Carica(db, i.Id, CatalogoEmail.Esempio(CatalogoEmail.Trova(ModelloFirmaAssoAste)!), ct)
             ?? throw new KeyNotFoundException($"Richiesta {i.Id} non trovata.");
         var valori = new Dictionary<string, string?>(c.Valori) { ["Link.AreaRiservata"] = $"{sito.Value.UrlBase.TrimEnd('/')}/ListaTicket" };
@@ -200,9 +199,9 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
         catch (Exception e) when (e is not OperationCanceledException)
         {
             log.LogError(e, "Email di firma AssoAste per la pratica {Ticket} non inviata", RichiesteContract.TicketNumber(i));
-            throw new ContrattoNonValidoException($"{Prefisso} {e.Message}");
+            throw new ContrattoNonValidoException($"{prefisso}{e.Message}");
         }
-        if (!esito.Inviata) throw new ContrattoNonValidoException($"{Prefisso} {esito.Avviso}");
+        if (!esito.Inviata) throw new ContrattoNonValidoException($"{prefisso}{esito.Avviso ?? "invio non riuscito"}");
     }
 
     /// <summary>Rimanda l'email di firma sul canale usato all'invio (senza canale registrato: DocuSign). Solo con contratto inviato, in attesa e non pagato.</summary>
@@ -217,7 +216,7 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
             try { await docusign.RimandaEmail(busta, ct); }
             catch (DocuSignException e) { throw new ContrattoNonValidoException(e.Message); }
         }
-        else await InviaEmailAssoAste(i, null, autore, ct);
+        else await InviaEmailAssoAste(i, null, autore, "Email di firma non inviata: ", ct);
 
         Registra(i, $"Email di firma rimandata ({canale})", null, autore);
         i.AggiornatoIl = DateTime.UtcNow;

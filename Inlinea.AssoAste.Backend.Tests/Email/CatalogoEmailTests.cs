@@ -28,7 +28,7 @@ public class CatalogoEmailTests
         Assert.True(d.Campi.Single(c => c.Chiave == "Link.AreaRiservata").Obbligatorio);
     }
     [Fact]
-    public void Codici_Sono18Attesi_EUnici()
+    public void Codici_SonoQuelliAttesi_EUnici()
     {
         var reali = CatalogoEmail.Tutti.Select(d => d.Codice).ToList();
         Assert.Equal(reali.Count, reali.Distinct().Count());

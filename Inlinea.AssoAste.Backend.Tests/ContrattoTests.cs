@@ -288,6 +288,20 @@ public sealed class ContrattoTests : IDisposable
     }
 
     [Fact]
+    public async Task Rimanda_AssoAste_EmailNonParte_MessaggioDelRimando()
+    {
+        await Setup();
+        await Canale(CanaleEmailFirma.AssoAste);
+        await _svc.Invia(_id, MetodoPagamento.Bonifico, null, "DOM\\staff", null, default);
+        (await _db.ModelliEmail.SingleAsync(x => x.Codice == "contratto-firma-assoaste")).Attivo = false;
+        await _db.SaveChangesAsync();
+        var e = await Assert.ThrowsAsync<ContrattoNonValidoException>(() => _svc.RimandaEmailFirma(_id, "DOM\\staff", null, default));
+        Assert.StartsWith("Email di firma non inviata: ", e.Message);
+        Assert.DoesNotContain("Busta creata", e.Message);
+        Assert.False(e.Message.TrimEnd().EndsWith(':'));
+    }
+
+    [Fact]
     public async Task Rimanda_CanaleNull_DocuSign()
     {
         await Setup();

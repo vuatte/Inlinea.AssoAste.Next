@@ -177,7 +177,7 @@ public static partial class CatalogoEmail
             Testo("Contratto AssoAste", "{{Cliente.Email}}", "Videoriconoscimento tramite AssoAste", Videoriconoscimento, sito: false));
 
         yield return new("docusign-busta", "Email della busta DocuSign",
-            "Quando parte: lo staff invia il contratto alla firma. Il testo lo spedisce DocuSign (solo testo semplice, senza impaginazione).",
+            "Quando parte: lo staff invia il contratto alla firma. Il testo lo spedisce DocuSign (solo testo semplice, senza impaginazione). Usata solo se il canale dell'email di firma (Configurazione › Impostazioni) è DocuSign.",
             AreaEmail.Firma, Impaginazione.Nessuna,
             [clienteEmail, ClienteNome, ClienteCognome, T("Richiesta.Ticket", "Numero pratica", "CAS-02066-A1B2C3", o: true),
              T("Documento.Nome", "Nome documento", "Modulo Ordine CAS-02066-A1B2C3")],
@@ -186,7 +186,7 @@ public static partial class CatalogoEmail
                 sito: false));
 
         yield return new("contratto-firma-assoaste", "Invito alla firma del contratto (da AssoAste)",
-            "Quando parte: lo staff invia il contratto alla firma e il canale scelto nelle impostazioni è AssoAste (o rimanda l'email di firma). Rimanda il cliente alla sua area riservata.",
+            "Quando parte: lo staff invia il contratto alla firma e il canale scelto nelle impostazioni è AssoAste (o rimanda l'email di firma). Rimanda il cliente alla sua area riservata. Usata solo se il canale dell'email di firma (Configurazione › Impostazioni) è AssoAste.",
             AreaEmail.Firma, Impaginazione.Cliente,
             [clienteEmail, ClienteNome, ClienteCognome, T("Richiesta.Ticket", "Numero pratica", "CAS-02066-A1B2C3", o: true),
              L("Link.AreaRiservata", "Link all'area riservata")],

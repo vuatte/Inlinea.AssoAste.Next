@@ -115,7 +115,8 @@ export function RichiestaView() {
     // FormData = caricamento di un file (es. contabile del bonifico)
     mutationFn: ({ path, body }: { path: string; body: unknown }) =>
       body instanceof FormData ? apiForm(path, body) : api(path, { method: 'POST', body: JSON.stringify(body) }),
-    onSuccess: () => Promise.all([
+    // onSettled: anche dopo un errore la scheda va ricaricata (es. 409 di Invia con canale AssoAste: busta creata e stato già cambiato)
+    onSettled: () => Promise.all([
       queryClient.invalidateQueries({ queryKey: ['richiesta', id] }),
       queryClient.invalidateQueries({ queryKey: ['richieste'] }),
     ]),
@@ -218,7 +219,7 @@ export function RichiestaView() {
                   {d.statoId === IN_ATTESA_ATTIVAZIONE && d.contratto !== 'Firmato' && (
                     <Button size="sm" disabled={scrivi.isPending} onClick={() => setInvioAperto(true)}>{d.contratto === 'Inviato' ? 'Reinvia per la firma' : 'Invia per la firma'}</Button>
                   )}
-                  {d.contratto === 'Inviato' && d.pagamento !== 'Pagato' && (
+                  {d.statoId === IN_ATTESA_ATTIVAZIONE && d.contratto === 'Inviato' && d.pagamento !== 'Pagato' && (
                     <Button size="sm" variant="outline" disabled={scrivi.isPending} onClick={async () => {
                       if (await conferma({ titolo: 'Rimanda email di firma', testo: 'Il cliente riceverà di nuovo l\'email per firmare il contratto.', conferma: 'Rimanda' }))
                         scrivi.mutate({ path: `/incidenti/${id}/contratto/rimanda-email`, body: {} }, { onSuccess: () => toast.success('Email di firma rimandata') })

@@ -76,7 +76,7 @@ public class PraticheSitoService(AssoAsteDbContext db, IAllegatoStorage storage,
         catch (DocuSignException e)
         {
             log.LogError(e, "Firma DocuSign non disponibile per la pratica {Pratica}", praticaId);
-            throw new ContrattoNonValidoException("La firma non è al momento disponibile. Riprova più tardi o usa il link nell'email di DocuSign."); // niente dettagli tecnici al cliente
+            throw new ContrattoNonValidoException("La firma non è al momento disponibile. Riprova più tardi o usa il link nell'email ricevuta."); // niente dettagli tecnici al cliente
         }
     }
 
