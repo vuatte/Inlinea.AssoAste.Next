@@ -29,6 +29,8 @@ public static class ContrattoEndpoints
                 if (r.Metodo is not { } metodo) throw new ContrattoNonValidoException("Scegliere il metodo di pagamento.");
                 await s.Invia(id, metodo, r.Corpo, u.Identity?.Name ?? "staff", AssegnazioneService.AccountStaff(u), ct);
             }));
+        g.MapPost("/contratto/rimanda-email", (Guid id, ClaimsPrincipal u, ContrattoService s, CancellationToken ct) =>
+            Esegui(() => s.RimandaEmailFirma(id, u.Identity?.Name ?? "staff", AssegnazioneService.AccountStaff(u), ct)));
         g.MapPost("/contratto/annulla", (Guid id, SegnaPagatoRequest r, ClaimsPrincipal u, ContrattoService s, CancellationToken ct) =>
             Esegui(() => s.AnnullaBusta(id, r.Motivo ?? "", u.Identity?.Name ?? "staff", AssegnazioneService.AccountStaff(u), ct)));
 

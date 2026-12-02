@@ -185,6 +185,18 @@ public static partial class CatalogoEmail
                 "<p>Gentile {{Cliente.Nome}} {{Cliente.Cognome}},</p><p>La invitiamo a firmare il documento relativo al Modulo Ordine {{Richiesta.Ticket}}.</p>",
                 sito: false));
 
+        yield return new("contratto-firma-assoaste", "Invito alla firma del contratto (da AssoAste)",
+            "Quando parte: lo staff invia il contratto alla firma e il canale scelto nelle impostazioni è AssoAste (o rimanda l'email di firma). Rimanda il cliente alla sua area riservata.",
+            AreaEmail.Firma, Impaginazione.Cliente,
+            [clienteEmail, ClienteNome, ClienteCognome, T("Richiesta.Ticket", "Numero pratica", "CAS-02066-A1B2C3", o: true),
+             L("Link.AreaRiservata", "Link all'area riservata")],
+            Testo("AssoAste", "{{Cliente.Email}}", "Modulo Ordine {{Richiesta.Ticket}} – firma del contratto",
+                "<p>Gentile {{Cliente.Nome}} {{Cliente.Cognome}},</p>" +
+                "<p>il Modulo Ordine {{Richiesta.Ticket}} è pronto per la firma: la invitiamo a firmarlo dalla sua area riservata.</p>" +
+                "<p><a href=\"{{Link.AreaRiservata}}\" target=\"_blank\" style=\"display:inline-block; background-color:#0a7b9d; color:#ffffff; padding:12px 24px; text-decoration:none; border-radius:4px; font-weight:bold;\">Vai all'area riservata</a></p>" +
+                "<p>Se ha scelto il pagamento con carta, lo completerà durante la firma.</p>" + Chiusura,
+                sito: false));
+
         yield return new("contratto-avviso-staff", "Avviso allo staff sul contratto (notifica interna)",
             "Quando parte: il cliente firma o rifiuta il contratto. Va ai referenti (Acquisto:DestinatariStaff).",
             AreaEmail.Firma, Impaginazione.Interna,

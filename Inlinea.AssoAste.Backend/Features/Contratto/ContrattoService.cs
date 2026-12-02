@@ -2,10 +2,13 @@ using Aspose.Words;
 using Aspose.Words.Fonts;
 using Inlinea.AssoAste.Backend.Data;
 using Inlinea.AssoAste.Backend.Features.Email;
+using Inlinea.AssoAste.Backend.Features.AccountSito;
+using Inlinea.AssoAste.Backend.Features.Impostazioni;
 using Inlinea.AssoAste.Backend.Features.Incidenti;
 using Inlinea.AssoAste.Backend.Features.Richieste;
 using Inlinea.AssoAste.Backend.Storage;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace Inlinea.AssoAste.Backend.Features.Contratto;
 
@@ -23,9 +26,11 @@ public record TestoContratto(string Corpo, IReadOnlyList<CampoEmailDto> Campi, b
 /// La firma passa da una busta DocuSign (invio e annullamento qui, esito dal webhook).
 /// </summary>
 public partial class ContrattoService(AssoAsteDbContext db, EmailService email, IncidentStateService stati, AssegnazioneService assegnazione,
-    IHostEnvironment env, IAllegatoStorage storage, IDocuSign docusign, IConfiguration cfg, ILogger<ContrattoService> log)
+    IHostEnvironment env, IAllegatoStorage storage, IDocuSign docusign, ImpostazioniService impostazioni, IOptions<AccountSitoOptions> sito,
+    IConfiguration cfg, ILogger<ContrattoService> log)
 {
     const int InAttesaAttivazione = 2;
+    public const string ModelloFirmaAssoAste = "contratto-firma-assoaste";
     public const string ModelloAvvisoStaff = "contratto-avviso-staff";
     public const string ModelloContabileRespinta = "contabile-respinta";
     public const long MaxContabile = 5L * 1024 * 1024;
@@ -149,18 +154,20 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
             Percorso = await storage.Salva(RichiesteContract.TicketNumber(i), NomeFile(i), new MemoryStream(pdf), ct),
         });
 
+        var canale = await impostazioni.CanaleEmailFirma(ct); // letto prima di qualsiasi chiamata remota
         if (i.Contratto == StatoContratto.Inviato && i.DocuSignEnvelopeId is { } vecchia) await Annulla(vecchia, "Documento annullato.", ct);
         string busta;
         try
         {
             busta = await docusign.CreaBusta(new BustaDaInviare(NomeFile(i), pdf, new FirmatarioBusta(c.Id, nome, mail),
-                metodo == MetodoPagamento.Carta ? totale : null, RichiesteContract.TicketNumber(i), testo.Oggetto, testo.Testo), ct);
+                metodo == MetodoPagamento.Carta ? totale : null, RichiesteContract.TicketNumber(i), testo.Oggetto, testo.Testo, canale == CanaleEmailFirma.DocuSign), ct);
         }
         catch (DocuSignException e) { throw new ContrattoNonValidoException(e.Message); }
 
         invio.Corpo += $"\nBusta: {busta}";
         i.DocuSignEnvelopeId = busta;
         i.MetodoPagamento = metodo;
+        i.CanaleEmailFirma = canale;
         i.Contratto = StatoContratto.Inviato;
         i.AggiornatoIl = DateTime.UtcNow;
         db.Attivita.Add(invio);
@@ -176,6 +183,46 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
             catch (Exception e) { log.LogError(e, "Busta {Envelope} creata ma non annullata dopo un errore di salvataggio", busta); }
             throw;
         }
+        // La busta ora esiste e il DB la conosce: se l'email non parte lo stato resta Inviato e lo staff può rimandarla.
+        if (canale == CanaleEmailFirma.AssoAste) await InviaEmailAssoAste(i, pdf, autore, ct);
+    }
+
+    /// <summary>Email di firma spedita da AssoAste: invita il cliente a firmare dall'area riservata del sito.</summary>
+    async Task InviaEmailAssoAste(Incident i, byte[]? pdf, string autore, CancellationToken ct)
+    {
+        const string Prefisso = "Busta creata ma email al cliente non inviata: usa \"Rimanda email di firma\".";
+        var c = await ValoriDaRichiesta.Carica(db, i.Id, CatalogoEmail.Esempio(CatalogoEmail.Trova(ModelloFirmaAssoAste)!), ct)
+            ?? throw new KeyNotFoundException($"Richiesta {i.Id} non trovata.");
+        var valori = new Dictionary<string, string?>(c.Valori) { ["Link.AreaRiservata"] = $"{sito.Value.UrlBase.TrimEnd('/')}/ListaTicket" };
+        var allegati = pdf is null ? null : new[] { new AllegatoGenerato(NomeFile(i), MimePdf, pdf) };
+        EsitoInvio esito;
+        try { esito = await email.Invia(ModelloFirmaAssoAste, c with { Valori = valori, Allegati = allegati, Autore = autore }, ct); }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            log.LogError(e, "Email di firma AssoAste per la pratica {Ticket} non inviata", RichiesteContract.TicketNumber(i));
+            throw new ContrattoNonValidoException($"{Prefisso} {e.Message}");
+        }
+        if (!esito.Inviata) throw new ContrattoNonValidoException($"{Prefisso} {esito.Avviso}");
+    }
+
+    /// <summary>Rimanda l'email di firma sul canale usato all'invio (senza canale registrato: DocuSign). Solo con contratto inviato, in attesa e non pagato.</summary>
+    public async Task RimandaEmailFirma(Guid id, string autore, string? account, CancellationToken ct)
+    {
+        var i = await Carica(id, ct);
+        if (i.Contratto != StatoContratto.Inviato || i.DocuSignEnvelopeId is not { } busta || i.StatoId != InAttesaAttivazione || i.StatoPagamento == StatoPagamento.Pagato)
+            throw new ContrattoNonValidoException("L'email di firma si rimanda solo con un contratto inviato e non ancora firmato né pagato.");
+        var canale = i.CanaleEmailFirma ?? CanaleEmailFirma.DocuSign;
+        if (canale == CanaleEmailFirma.DocuSign)
+        {
+            try { await docusign.RimandaEmail(busta, ct); }
+            catch (DocuSignException e) { throw new ContrattoNonValidoException(e.Message); }
+        }
+        else await InviaEmailAssoAste(i, null, autore, ct);
+
+        Registra(i, $"Email di firma rimandata ({canale})", null, autore);
+        i.AggiornatoIl = DateTime.UtcNow;
+        if (account is not null) await assegnazione.Assegna(i, account, ct);
+        await db.SaveChangesAsync(ct);
     }
 
     /// <summary>Annulla la busta su DocuSign; una busta già chiusa (firmata, annullata) non si può annullare ma non impedisce di procedere.</summary>

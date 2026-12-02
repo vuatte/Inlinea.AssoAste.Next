@@ -2,6 +2,7 @@ using System.Text;
 using Inlinea.AssoAste.Backend.Data;
 using Inlinea.AssoAste.Backend.Features.AccountSito;
 using Inlinea.AssoAste.Backend.Features.Contratto;
+using Inlinea.AssoAste.Backend.Features.Impostazioni;
 using Inlinea.AssoAste.Backend.Features.Email;
 using Inlinea.AssoAste.Backend.Features.Incidenti;
 using Inlinea.AssoAste.Backend.Features.RicercheSalvate;
@@ -31,6 +32,7 @@ public sealed class PraticheSitoTests : IDisposable
     sealed class DocuSignMuto : IDocuSign
     {
         public Task<string> CreaBusta(BustaDaInviare b, CancellationToken ct) => throw new NotSupportedException();
+        public Task RimandaEmail(string envelopeId, CancellationToken ct) => throw new NotSupportedException();
         public Task Annulla(string envelopeId, string motivo, CancellationToken ct) => throw new NotSupportedException();
         public List<(string Busta, FirmatarioBusta Firmatario, string ReturnUrl)> Url { get; } = [];
         public Task<string> UrlFirma(string envelopeId, FirmatarioBusta f, string returnUrl, CancellationToken ct)
@@ -65,7 +67,7 @@ public sealed class PraticheSitoTests : IDisposable
         var email = new EmailService(_db, new TrasportoFinto(), _storage, Options.Create(new EmailOptions { Test = new TestOptions { Attivo = false } }), new Ambiente());
         var assegnazione = new AssegnazioneService(_db);
         var contratto = new ContrattoService(_db, email, new IncidentStateService(_db, assegnazione), assegnazione,
-            new Ambiente(), _storage, _docusign, new ConfigurationBuilder().Build(), NullLogger<ContrattoService>.Instance);
+            new Ambiente(), _storage, _docusign, new ImpostazioniService(_db), Options.Create(new AccountSitoOptions { UrlBase = "https://sito.test/" }), new ConfigurationBuilder().Build(), NullLogger<ContrattoService>.Instance);
         _svc = new PraticheSitoService(_db, _storage, contratto, _docusign, Options.Create(new AccountSitoOptions { UrlBase = "https://sito.test/" }), NullLogger<PraticheSitoService>.Instance);
 
         var ca = new Contatto { Nome = "Ada", Cognome = "Rossi", Email = "ada@example.com" };

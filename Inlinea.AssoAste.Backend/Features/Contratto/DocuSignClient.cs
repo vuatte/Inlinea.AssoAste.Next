@@ -63,9 +63,11 @@ public class DocuSignClient(HttpClient http, IOptions<DocuSignOptions> opzioni, 
         var firmatario = new JsonObject
         {
             ["recipientId"] = "1", ["routingOrder"] = "1", ["name"] = b.Firmatario.Nome, ["email"] = b.Firmatario.Email,
-            ["clientUserId"] = b.Firmatario.ContattoId.ToString(), ["embeddedRecipientStartURL"] = "SIGN_AT_DOCUSIGN",
+            ["clientUserId"] = b.Firmatario.ContattoId.ToString(),
             ["tabs"] = tabs,
         };
+        // Con embeddedRecipientStartURL DocuSign manda la mail con il suo link; senza, la firma si apre solo dal sito.
+        if (b.EmailDaDocuSign) firmatario["embeddedRecipientStartURL"] = "SIGN_AT_DOCUSIGN";
         var corpo = new JsonObject
         {
             ["emailSubject"] = b.Oggetto,
@@ -83,6 +85,9 @@ public class DocuSignClient(HttpClient http, IOptions<DocuSignOptions> opzioni, 
         var r = await Invia(HttpMethod.Post, "envelopes", corpo, ct);
         return r?["envelopeId"]?.GetValue<string>() ?? throw new DocuSignException("DocuSign non ha restituito l'identificativo della busta.");
     }
+
+    public Task RimandaEmail(string envelopeId, CancellationToken ct) =>
+        Invia(HttpMethod.Put, $"envelopes/{Uri.EscapeDataString(envelopeId)}?resend_envelope=true", new JsonObject(), ct);
 
     public async Task Annulla(string envelopeId, string motivo, CancellationToken ct)
     {

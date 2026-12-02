@@ -75,6 +75,7 @@ public class IncidentStateServiceTests
         public List<string> Annullati { get; } = [];
         public Exception? Errore { get; set; }
         public Task<string> CreaBusta(BustaDaInviare b, CancellationToken ct) => throw new NotSupportedException();
+        public Task RimandaEmail(string envelopeId, CancellationToken ct) => throw new NotSupportedException();
         public Task Annulla(string envelopeId, string motivo, CancellationToken ct)
         {
             if (Errore is not null) throw Errore;

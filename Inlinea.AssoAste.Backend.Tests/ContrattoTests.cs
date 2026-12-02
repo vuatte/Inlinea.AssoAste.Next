@@ -1,6 +1,8 @@
 using Aspose.Words;
 using Inlinea.AssoAste.Backend.Data;
 using Inlinea.AssoAste.Backend.Features.Contratto;
+using Inlinea.AssoAste.Backend.Features.AccountSito;
+using Inlinea.AssoAste.Backend.Features.Impostazioni;
 using Inlinea.AssoAste.Backend.Features.Email;
 using Inlinea.AssoAste.Backend.Features.Incidenti;
 using Inlinea.AssoAste.Backend.Storage;
@@ -57,6 +59,14 @@ public sealed class ContrattoTests : IDisposable
             Create.Add(b);
             return Task.FromResult($"env-{Create.Count}");
         }
+        public List<string> Rimandati { get; } = [];
+        public Exception? ErroreRimanda { get; set; }
+        public Task RimandaEmail(string envelopeId, CancellationToken ct)
+        {
+            if (ErroreRimanda is not null) throw ErroreRimanda;
+            Rimandati.Add(envelopeId);
+            return Task.CompletedTask;
+        }
         public Task Annulla(string envelopeId, string motivo, CancellationToken ct)
         {
             if (ErroreAnnulla is not null) throw ErroreAnnulla;
@@ -89,7 +99,7 @@ public sealed class ContrattoTests : IDisposable
             Options.Create(new EmailOptions { Test = new TestOptions { Attivo = false } }), new Ambiente());
         var assegnazione = new AssegnazioneService(_db);
         _svc = new ContrattoService(_db, email, new IncidentStateService(_db, assegnazione), assegnazione,
-            new Ambiente(), new FileSystemAllegatoStorage(_radice), _docusign, cfg, NullLogger<ContrattoService>.Instance);
+            new Ambiente(), new FileSystemAllegatoStorage(_radice), _docusign, new ImpostazioniService(_db), Options.Create(new AccountSitoOptions { UrlBase = "https://sito.test/" }), cfg, NullLogger<ContrattoService>.Instance);
     }
 
     /// <summary>Invia e segna il contratto firmato direttamente sul DB (l'esito vero arriva dal webhook).</summary>
@@ -208,6 +218,114 @@ public sealed class ContrattoTests : IDisposable
         await Setup();
         await _svc.Invia(_id, MetodoPagamento.Bonifico, null, "DOM\\staff", null, default);
         Assert.Null(Assert.Single(_docusign.Create).Importo);
+    }
+
+    async Task Canale(CanaleEmailFirma c) => await new ImpostazioniService(_db).ImpostaCanaleEmailFirma(c, "t", default);
+
+    [Fact]
+    public async Task Invia_CanaleDocuSign_EmailDaDocuSign_CanaleSalvato()
+    {
+        await Setup();
+        await _svc.Invia(_id, MetodoPagamento.Bonifico, null, "DOM\\staff", null, default);
+        Assert.True(Assert.Single(_docusign.Create).EmailDaDocuSign);
+        Assert.Equal(CanaleEmailFirma.DocuSign, (await Ricarica()).CanaleEmailFirma);
+        Assert.Empty(_trasporto.Inviati);
+    }
+
+    [Fact]
+    public async Task Invia_CanaleAssoAste_BustaSenzaEmailDocuSign_EmailAssoAsteInviata()
+    {
+        await Setup();
+        await Canale(CanaleEmailFirma.AssoAste);
+        await _svc.Invia(_id, MetodoPagamento.Bonifico, null, "DOM\\staff", null, default);
+        Assert.False(Assert.Single(_docusign.Create).EmailDaDocuSign);
+        Assert.Equal(CanaleEmailFirma.AssoAste, (await Ricarica()).CanaleEmailFirma);
+        var m = Assert.Single(_trasporto.Inviati);
+        Assert.Contains("tadej@example.com", m.Email.A);
+        Assert.Contains("https://sito.test/ListaTicket", m.Email.Html);
+        Assert.Single(m.Allegati);
+    }
+
+    [Fact]
+    public async Task Invia_AssoAste_EmailNonParte_InviatoConErrore()
+    {
+        await Setup();
+        await Canale(CanaleEmailFirma.AssoAste);
+        var e = await Assert.ThrowsAsync<ContrattoNonValidoException>(async () =>
+        {
+            // Modello disattivato: l'email non parte, la busta c'è.
+            (await _db.ModelliEmail.SingleAsync(x => x.Codice == "contratto-firma-assoaste")).Attivo = false;
+            await _db.SaveChangesAsync();
+            await _svc.Invia(_id, MetodoPagamento.Bonifico, null, "DOM\\staff", null, default);
+        });
+        Assert.StartsWith("Busta creata ma email al cliente non inviata", e.Message);
+        var i = await Ricarica();
+        Assert.Equal((StatoContratto.Inviato, "env-1", CanaleEmailFirma.AssoAste), (i.Contratto, i.DocuSignEnvelopeId, i.CanaleEmailFirma));
+        Assert.Empty(_docusign.Annullati);
+    }
+
+    [Fact]
+    public async Task Rimanda_DocuSign_ChiamaRimandaEmail_Timeline()
+    {
+        await Setup();
+        await _svc.Invia(_id, MetodoPagamento.Bonifico, null, "DOM\\staff", null, default);
+        await _svc.RimandaEmailFirma(_id, "DOM\\staff", null, default);
+        Assert.Equal(["env-1"], _docusign.Rimandati);
+        Assert.Contains(await _db.Attivita.Where(a => a.IncidentId == _id).ToListAsync(), a => a.Oggetto == "Email di firma rimandata (DocuSign)" && a.Autore == "DOM\\staff");
+    }
+
+    [Fact]
+    public async Task Rimanda_AssoAste_RimandaEmailAssoAste_AncheSeImpostazioneCambiata()
+    {
+        await Setup();
+        await Canale(CanaleEmailFirma.AssoAste);
+        await _svc.Invia(_id, MetodoPagamento.Bonifico, null, "DOM\\staff", null, default);
+        await Canale(CanaleEmailFirma.DocuSign);
+        await _svc.RimandaEmailFirma(_id, "DOM\\staff", null, default);
+        Assert.Equal(2, _trasporto.Inviati.Count);
+        Assert.Empty(_docusign.Rimandati);
+        Assert.Contains(await _db.Attivita.Where(a => a.IncidentId == _id).ToListAsync(), a => a.Oggetto == "Email di firma rimandata (AssoAste)");
+    }
+
+    [Fact]
+    public async Task Rimanda_CanaleNull_DocuSign()
+    {
+        await Setup();
+        await _svc.Invia(_id, MetodoPagamento.Bonifico, null, "DOM\\staff", null, default);
+        (await _db.Incidenti.SingleAsync(x => x.Id == _id)).CanaleEmailFirma = null; // contratto inviato prima di questa funzione
+        await _db.SaveChangesAsync();
+        await _svc.RimandaEmailFirma(_id, "DOM\\staff", null, default);
+        Assert.Single(_docusign.Rimandati);
+    }
+
+    [Theory]
+    [InlineData("nonInviato")]
+    [InlineData("firmato")]
+    [InlineData("pagato")]
+    [InlineData("fuoriAttesa")]
+    public async Task Rimanda_NonInviatoOPagatoOFuoriAttesa_Rifiutato(string caso)
+    {
+        await Setup();
+        if (caso != "nonInviato") await _svc.Invia(_id, MetodoPagamento.Bonifico, null, "DOM\\staff", null, default);
+        var i = await _db.Incidenti.SingleAsync(x => x.Id == _id);
+        if (caso == "firmato") i.Contratto = StatoContratto.Firmato;
+        if (caso == "pagato") i.StatoPagamento = StatoPagamento.Pagato;
+        if (caso == "fuoriAttesa") i.StatoId = 1;
+        await _db.SaveChangesAsync();
+        await Assert.ThrowsAsync<ContrattoNonValidoException>(() => _svc.RimandaEmailFirma(_id, "DOM\\staff", null, default));
+        Assert.Empty(_docusign.Rimandati);
+    }
+
+    [Fact]
+    public async Task Rimanda_DocuSignGiu_ErroreNessunaAttivita()
+    {
+        await Setup();
+        await _svc.Invia(_id, MetodoPagamento.Bonifico, null, "DOM\\staff", null, default);
+        var prima = await _db.Attivita.CountAsync();
+        _docusign.ErroreRimanda = new DocuSignException("DocuSign non raggiungibile.");
+        var e = await Assert.ThrowsAsync<ContrattoNonValidoException>(() => _svc.RimandaEmailFirma(_id, "DOM\\staff", null, default));
+        Assert.Equal("DocuSign non raggiungibile.", e.Message);
+        Assert.Equal(prima, await _db.Attivita.CountAsync());
     }
 
     [Fact]

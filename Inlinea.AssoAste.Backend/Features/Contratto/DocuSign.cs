@@ -20,8 +20,8 @@ public class DocuSignOptions
 
 public record FirmatarioBusta(Guid ContattoId, string Nome, string Email);
 
-/// <summary>Importo null = niente pagamento in busta (Bonifico).</summary>
-public record BustaDaInviare(string NomeDocumento, byte[] Pdf, FirmatarioBusta Firmatario, decimal? Importo, string Ticket, string Oggetto, string Testo);
+/// <summary>Importo null = niente pagamento in busta (Bonifico). EmailDaDocuSign false = la mail al cliente la manda AssoAste.</summary>
+public record BustaDaInviare(string NomeDocumento, byte[] Pdf, FirmatarioBusta Firmatario, decimal? Importo, string Ticket, string Oggetto, string Testo, bool EmailDaDocuSign);
 
 /// <summary>Messaggio leggibile dallo staff, mai segreti.</summary>
 public class DocuSignException(string message) : Exception(message);
@@ -32,6 +32,7 @@ public class BustaNonAnnullabileException(string message) : DocuSignException(me
 public interface IDocuSign
 {
     Task<string> CreaBusta(BustaDaInviare b, CancellationToken ct);
+    Task RimandaEmail(string envelopeId, CancellationToken ct);
     Task Annulla(string envelopeId, string motivo, CancellationToken ct);
     Task<string> UrlFirma(string envelopeId, FirmatarioBusta f, string returnUrl, CancellationToken ct);
     Task<byte[]> ScaricaFirmato(string envelopeId, CancellationToken ct);

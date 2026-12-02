@@ -39,7 +39,7 @@ public class DocuSignClientTests
         PrivateKey = ChiavePrivata, StripeGatewayId = "gw-1", HmacKey = "hk", UrlWebhook = "https://hook.test/webhooks/docusign",
     }), new DocuSignTokenCache(), t);
 
-    static BustaDaInviare Busta(decimal? importo) => new("Modulo Ordine T1", [1, 2, 3], Firmatario, importo, "T1", "Oggetto", "Testo");
+    static BustaDaInviare Busta(decimal? importo) => new("Modulo Ordine T1", [1, 2, 3], Firmatario, importo, "T1", "Oggetto", "Testo", true);
 
     [Fact]
     public void Hmac_FirmaCorretta_Valida_AltrimentiNo()
@@ -139,6 +139,32 @@ public class DocuSignClientTests
         var pd = JsonNode.Parse(h.Chiamate[^1].Body!)!["recipients"]!["signers"]![0]!["tabs"]!["formulaTabs"]![0]!["paymentDetails"]!;
         Assert.Null(pd["status"]);
     }
+
+    [Theory]
+    [InlineData(false, null)]
+    [InlineData(true, "SIGN_AT_DOCUSIGN")]
+    public async Task CreaBusta_EmbeddedStartUrl_SoloSeLaMailLaManda_DocuSign(bool emailDaDocuSign, string? atteso)
+    {
+        var h = new Fake((_, _) => null);
+        await Client(h).CreaBusta(Busta(null) with { EmailDaDocuSign = emailDaDocuSign }, CancellationToken.None);
+        var s = JsonNode.Parse(h.Chiamate[^1].Body!)!["recipients"]!["signers"]![0]!;
+        Assert.Equal(atteso, (string?)s["embeddedRecipientStartURL"]);
+    }
+
+    [Fact]
+    public async Task RimandaEmail_PutConResendEnvelope()
+    {
+        var h = new Fake((_, _) => Json("{}"));
+        await Client(h).RimandaEmail("env-1", CancellationToken.None);
+        var c = h.Chiamate[^1];
+        Assert.Equal(HttpMethod.Put, c.Req.Method);
+        Assert.EndsWith("/accounts/acc-1/envelopes/env-1", c.Req.RequestUri!.AbsolutePath);
+        Assert.Equal("?resend_envelope=true", c.Req.RequestUri.Query);
+    }
+
+    [Fact]
+    public async Task RimandaEmail_Errore_DocuSignException() =>
+        await Assert.ThrowsAnyAsync<DocuSignException>(() => Client(new Fake((_, _) => Json("{}", HttpStatusCode.BadRequest))).RimandaEmail("env-1", CancellationToken.None));
 
     [Fact]
     public async Task Annulla_Ok_InviaVoided()

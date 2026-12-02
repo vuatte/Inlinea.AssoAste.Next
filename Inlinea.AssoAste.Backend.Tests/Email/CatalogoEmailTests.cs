@@ -10,7 +10,7 @@ public class CatalogoEmailTests
         "account-attivazione", "password-reset", "accesso-magic-link", "account-gia-registrato", "contatti-staff", "affidaci-vendita-staff", "acquisto-conferma",
         "acquisto-notifica-staff", "preistruttoria-autologin", "preistruttoria-consulente", "firma-digitale-riconoscimento",
         "firma-spid-3anni", "firma-spid-1ora", "firma-spid-1mese", "videoriconoscimento", "docusign-busta",
-        "contratto-avviso-staff", "contabile-respinta",
+        "contratto-avviso-staff", "contabile-respinta", "contratto-firma-assoaste",
     ];
 
     public static TheoryData<string> TuttiICodici() => new(Codici);
@@ -18,6 +18,15 @@ public class CatalogoEmailTests
     static IEnumerable<string> Chiavi(string? s) =>
         s is null ? [] : Regex.Matches(s, @"\{\{([A-Za-z0-9_.]+)\}\}").Select(m => m.Groups[1].Value);
 
+
+    [Fact]
+    public void FirmaAssoAste_AreaFirma_ImpaginazioneCliente_LinkObbligatorio()
+    {
+        var d = CatalogoEmail.Trova("contratto-firma-assoaste")!;
+        Assert.Equal(AreaEmail.Firma, d.Area);
+        Assert.Equal(Impaginazione.Cliente, d.Impaginazione);
+        Assert.True(d.Campi.Single(c => c.Chiave == "Link.AreaRiservata").Obbligatorio);
+    }
     [Fact]
     public void Codici_Sono18Attesi_EUnici()
     {
