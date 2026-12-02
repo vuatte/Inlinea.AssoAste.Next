@@ -4,13 +4,14 @@
 # dotnet user-secrets da stdin (niente riga di comando) e restano solo nel profilo Windows di chi lo lancia.
 # Con -Produzione -CrmHost <host> legge invece dal CRM di PRODUZIONE e accetta solo account.docusign.com
 # (senza -Produzione accetta solo account-d.docusign.com). Attenzione: i valori di produzione vanno comunque
-# nella configurazione del server, non negli user-secrets di uno sviluppatore. Usa le stesse credenziali Crm:*
+# nella configurazione del server: con -Produzione gli user-secrets NON vengono toccati, i valori vanno nel file\n# -FileOutput (fuori dal repo) da copiare sul server e cancellare. Usa le stesse credenziali Crm:*
 # (l'app Entra deve avere accesso anche al CRM di produzione).
 # Esempio:  .\imposta-segreti-docusign.ps1
 #           .\imposta-segreti-docusign.ps1 -Produzione -CrmHost nomeorg.crm4.dynamics.com
 param(
     [switch]$Produzione,
-    [string]$CrmHost   # obbligatorio con -Produzione: nessun segreto conserva l'host di produzione
+    [string]$CrmHost,   # obbligatorio con -Produzione: nessun segreto conserva l'host di produzione
+    [string]$FileOutput # obbligatorio con -Produzione: file JSON (fuori dal repo) dove scrivere i valori
 )
 $ErrorActionPreference = 'Stop'
 $progetto = Split-Path -Parent $PSScriptRoot   # cartella Inlinea.AssoAste.Backend
@@ -25,6 +26,10 @@ if ($Produzione) {
     if ($CrmHost -match '^https?://') { $CrmHost = ([uri]$CrmHost).Host }
     $hostCrm = $CrmHost
     $authAtteso = 'account.docusign.com'
+    if ([string]::IsNullOrWhiteSpace($FileOutput)) { throw 'Con -Produzione serve -FileOutput <file JSON fuori dal repo>.' }
+    $FileOutput = [IO.Path]::GetFullPath($FileOutput)
+    $radiceRepo = [IO.Path]::GetFullPath((Split-Path -Parent $progetto)).TrimEnd('\','/') + [IO.Path]::DirectorySeparatorChar
+    if ($FileOutput.StartsWith($radiceRepo, [StringComparison]::OrdinalIgnoreCase)) { throw "-FileOutput e' dentro il repository ($radiceRepo): scegli un percorso fuori." }
 } else {
     if ([string]::IsNullOrWhiteSpace($sec['Crm:SandboxHost'])) { throw 'Manca Crm:SandboxHost negli user-secrets: lancia prima imposta-segreti-crm.ps1.' }
     $hostCrm = $sec['Crm:SandboxHost']
@@ -57,6 +62,13 @@ $valori = [ordered]@{
     # Chiave RSA (PEM) dell'integration key: nel CRM gli a capo sono scritti come "\r\n" letterali.
     'DocuSign:PrivateKey'      = (Leggi 'privatekey').Replace('\r', '').Replace('\n', "`n")
     'DocuSign:StripeGatewayId' = Leggi 'stripegatewayid' # gateway di pagamento Stripe collegato all'account DocuSign
+}
+if ($Produzione) {
+    # Niente user-secrets: le chiavi di produzione in locale farebbero partire buste vere dall'account reale.
+    [IO.File]::WriteAllText($FileOutput, (@{ DocuSign = $valori } | ConvertTo-Json -Depth 3), (New-Object Text.UTF8Encoding($false)))
+    Write-Host "Valori di PRODUZIONE scritti in $FileOutput (chiavi: $($valori.Keys -join ', '); valori non mostrati)."
+    Write-Warning 'Copia i valori nella configurazione del server e CANCELLA il file. Gli user-secrets non sono stati modificati.'
+    return
 }
 # JSON piatto su stdin: dotnet user-secrets lo unisce ai segreti esistenti senza toccare le altre chiavi.
 $valori | ConvertTo-Json -Compress | dotnet user-secrets set --project $progetto | Out-Null

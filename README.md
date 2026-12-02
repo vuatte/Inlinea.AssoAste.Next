@@ -201,23 +201,24 @@ Senza `CartellaPickup` né `Host` il Backend non parte. In sviluppo imposta l'in
 
 Il contratto si firma con una busta DocuSign (email al cliente, oppure pulsante "Firma contratto" in `/ListaTicket`). Le chiavi `DocuSign:*` si impostano come in 2.1. Servono in più due chiavi, che lo script non imposta:
 
-1. **Chiave HMAC** (`DocuSign:HmacKey`): in DocuSign demo, Admin › Connect › Connect Keys › "Add Secret Key"; copia la chiave appena creata e salvala leggendola da stdin (niente riga di comando, come fa lo script):
+1. **Chiave HMAC** (`DocuSign:HmacKey`): in DocuSign demo, Admin › Connect › Connect Keys › "Add Secret Key"; copia la chiave appena creata e salvala leggendola da stdin (niente riga di comando, come fa lo script, PowerShell 7):
 
    ```powershell
    @{ 'DocuSign:HmacKey' = (Read-Host 'Chiave HMAC' -AsSecureString | ConvertFrom-SecureString -AsPlainText) } | ConvertTo-Json -Compress | dotnet user-secrets set --project Inlinea.AssoAste.Backend
    ```
 
    Nelle impostazioni Connect dell'account l'HMAC deve essere abilitato, altrimenti le notifiche arrivano senza firma e il Backend le rifiuta (401).
-2. **Webhook** (`DocuSign:UrlWebhook`): DocuSign deve raggiungere il Backend da internet, quindi in locale serve un tunnel verso la porta HTTPS del Backend:
+2. **Webhook** (`DocuSign:UrlWebhook`): DocuSign deve raggiungere il Backend da internet, quindi in locale serve un tunnel verso la porta HTTPS del Backend (quella di `launchSettings.json`, qui 7064):
 
    ```powershell
-   devtunnel host -p 7064 --allow-anonymous   # oppure Dev Tunnels in Visual Studio
+   devtunnel user login   # una volta
+   devtunnel host -p 7064 --protocol https --allow-anonymous   # oppure Dev Tunnels in Visual Studio
    dotnet user-secrets set "DocuSign:UrlWebhook" "https://<tunnel>/webhooks/docusign" --project Inlinea.AssoAste.Backend
    ```
 
    Tieni acceso il tunnel solo durante le prove (è un endpoint anonimo, protetto dalla sola firma HMAC).
 
-**Produzione**: `.\Inlinea.AssoAste.Backend\scripts\imposta-segreti-docusign.ps1 -Produzione -CrmHost <host CRM di produzione>` (accetta solo `account.docusign.com`). Attenzione: i valori di produzione vanno nella configurazione del server, non negli user-secrets di uno sviluppatore; usa lo script solo per leggerli e riportali sul server. È lo stesso account DocuSign del CRM: durante la transizione i flussi Power Automate ricevono anche le nostre buste.
+**Produzione**: `.\Inlinea.AssoAste.Backend\scripts\imposta-segreti-docusign.ps1 -Produzione -CrmHost <host CRM di produzione> -FileOutput <file JSON fuori dal repo>` (accetta solo `account.docusign.com`). Lo script NON tocca gli user-secrets (le chiavi di produzione in locale farebbero partire buste vere): scrive i valori nel file indicato (rifiuta percorsi dentro il repo) come `{ "DocuSign": { ... } }`; copiali nella configurazione del server e cancella il file. È lo stesso account DocuSign del CRM: durante la transizione i flussi Power Automate ricevono anche le nostre buste.
 
 Dal back-office, "Annulla busta" (con motivo, che DocuSign può mostrare al cliente) annulla una busta inviata e riporta il contratto a "da inviare".
 

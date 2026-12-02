@@ -219,7 +219,7 @@ export function RichiestaView() {
                     <Button size="sm" disabled={scrivi.isPending} onClick={() => setInvioAperto(true)}>{d.contratto === 'Inviato' ? 'Reinvia per la firma' : 'Invia per la firma'}</Button>
                   )}
                   {d.contratto === 'Inviato' && (
-                    <Button size="sm" variant="outline" disabled={scrivi.isPending} onClick={() => setMotivoAperto('annulla')}>Annulla busta</Button>
+                    <Button size="sm" variant="outline" className="text-destructive" disabled={scrivi.isPending} onClick={() => setMotivoAperto('annulla')}>Annulla busta</Button>
                   )}
                   {d.pagamento === 'ContabileDaVerificare' && (
                     <>
