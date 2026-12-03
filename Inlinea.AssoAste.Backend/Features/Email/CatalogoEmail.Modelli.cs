@@ -194,6 +194,8 @@ public static partial class CatalogoEmail
                 "<p>Gentile {{Cliente.Nome}} {{Cliente.Cognome}},</p>" +
                 "<p>il Modulo Ordine {{Richiesta.Ticket}} è pronto per la firma: la invitiamo a firmarlo dalla sua area riservata.</p>" +
                 "<p><a href=\"{{Link.AreaRiservata}}\" target=\"_blank\" style=\"display:inline-block; background-color:#0a7b9d; color:#ffffff; padding:12px 24px; text-decoration:none; border-radius:4px; font-weight:bold;\">Vai all'area riservata</a></p>" +
+                "<p>Se non ha ancora un account sul sito, dalla pagina di accesso scelga <strong>Registrati</strong> e usi questo stesso indirizzo email ({{Cliente.Email}}): " +
+                "dopo aver confermato la registrazione troverà il Modulo Ordine tra i suoi servizi acquistati.</p>" +
                 "<p>Se ha scelto il pagamento con carta, lo completerà durante la firma.</p>" + Chiusura,
                 sito: false));
 
