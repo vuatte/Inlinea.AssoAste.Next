@@ -230,6 +230,10 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                     b.Property<int?>("CanaleEmailFirma")
                         .HasColumnType("int");
 
+                    b.Property<string>("CodicePagamento")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
                     b.Property<Guid>("ContattoId")
                         .HasColumnType("uniqueidentifier");
 
@@ -290,6 +294,10 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                     b.Property<int>("StatoPagamento")
                         .HasColumnType("int");
 
+                    b.Property<string>("StripeSessionId")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
                     b.Property<DateTime?>("TerminePresentazioneOfferte")
                         .HasColumnType("datetime2");
 
@@ -315,6 +323,10 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AssegnatoA");
+
+                    b.HasIndex("CodicePagamento")
+                        .IsUnique()
+                        .HasFilter("[CodicePagamento] IS NOT NULL");
 
                     b.HasIndex("ContattoId");
 

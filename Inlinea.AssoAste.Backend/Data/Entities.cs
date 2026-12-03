@@ -6,7 +6,7 @@ public enum StatoContratto { Generato = 806350000, Inviato = 806350001, Firmato 
 public enum StatoNotifica { InvioInCorso = 806350000, Inviata = 806350001, Errore = 806350002 }
 public enum TipoFirmaNamirial { TriennaleVideoCall = 806350000, TriennaleSpidCie = 806350001, DisposableSpidCie = 806350002 }
 // Pagamento: modello del nuovo sistema (spec 2026-11-18-contratto-pagamenti, par. 5); i valori CRM si convertono in PagamentoCrm.
-public enum MetodoPagamento { Carta = 0, Bonifico = 1 }
+public enum MetodoPagamento { Carta = 0, Bonifico = 1, CartaLink = 2 }
 public enum StatoPagamento { DaPagare = 0, ContabileDaVerificare = 1, Pagato = 2, ContabileRespinta = 3 }
 public enum TipoOffertente { PersonaFisica = 806350000, PersonaGiuridica = 806350001, AltriEntiCollettivi = 806350002 }
 public enum TitoloOfferente { Personale = 806350000, RappresentanteLegale = 806350001, PersonaDaNominare = 806350002, Procuratore = 806350003, TutoreLegale = 806350004, Altro = 806350005 }
@@ -136,6 +136,9 @@ public class Incident
     public StatoPagamento StatoPagamento { get; set; } = StatoPagamento.DaPagare;
     public DatiFatturazione? Fatturazione { get; set; }
     public string? DocuSignEnvelopeId { get; set; }
+    /// <summary>Codice opaco del link di pagamento Stripe (CartaLink), usato nell'URL pubblico.</summary>
+    public string? CodicePagamento { get; set; }
+    public string? StripeSessionId { get; set; }
     public StatoNotifica? NotificaPostFirma { get; set; }
     public StatoNotifica? NotificaConsulente { get; set; }
     /// <summary>Canale con cui è partita la mail di firma della busta corrente (null = busta precedente all'impostazione: DocuSign).</summary>

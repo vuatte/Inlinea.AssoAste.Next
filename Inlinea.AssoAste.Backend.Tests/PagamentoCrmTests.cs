@@ -24,6 +24,11 @@ public class PagamentoCrmTests
         Assert.Equal(StatoContratto.Firmato, Esegui(806350002, 806350002).Contratto);
 
     [Fact]
+    public void PagamentoCrm_CartaLink_MappatoComeStripe() =>
+        Assert.Equal(PagamentoCrm.VersoCrm(new Incident { MetodoPagamento = MetodoPagamento.Carta }),
+            PagamentoCrm.VersoCrm(new Incident { MetodoPagamento = MetodoPagamento.CartaLink }));
+
+    [Fact]
     public void VersoCrm_PagatoPrevaleSulMetodo() =>
         Assert.Equal(806350002, PagamentoCrm.VersoCrm(new Incident { MetodoPagamento = MetodoPagamento.Bonifico, StatoPagamento = StatoPagamento.Pagato }));
 

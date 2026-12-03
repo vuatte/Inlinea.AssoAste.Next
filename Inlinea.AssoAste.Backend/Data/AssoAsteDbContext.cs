@@ -114,6 +114,9 @@ public class AssoAsteDbContext(DbContextOptions<AssoAsteDbContext> options) : Db
             e.HasIndex(x => x.DocuSignEnvelopeId);
             e.Property(x => x.Titolo).HasMaxLength(500);
             e.Property(x => x.DocuSignEnvelopeId).HasMaxLength(100);
+            e.Property(x => x.CodicePagamento).HasMaxLength(64);
+            e.HasIndex(x => x.CodicePagamento).IsUnique().HasFilter("[CodicePagamento] IS NOT NULL");
+            e.Property(x => x.StripeSessionId).HasMaxLength(255);
             e.HasOne(x => x.Contatto).WithMany().HasForeignKey(x => x.ContattoId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(x => x.Stato).WithMany().HasForeignKey(x => x.StatoId).OnDelete(DeleteBehavior.Restrict);
             e.HasMany(x => x.Righe).WithOne().HasForeignKey(x => x.IncidentId);

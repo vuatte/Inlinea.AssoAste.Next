@@ -24,7 +24,7 @@ public static class PagamentoCrm
         if (i.Contratto == StatoContratto.Rifiutato) return Rifiutato;
         return (i.MetodoPagamento ?? i.PreferenzaPagamento) switch
         {
-            MetodoPagamento.Carta => Stripe,
+            MetodoPagamento.Carta or MetodoPagamento.CartaLink => Stripe,
             MetodoPagamento.Bonifico => Manuale,
             _ => null,
         };
