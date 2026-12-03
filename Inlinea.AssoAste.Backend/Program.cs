@@ -67,6 +67,8 @@ builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.Contratto.Contratto
 builder.Services.Configure<Inlinea.AssoAste.Backend.Features.Contratto.DocuSignOptions>(builder.Configuration.GetSection("DocuSign"));
 builder.Services.AddSingleton<Inlinea.AssoAste.Backend.Features.Contratto.DocuSignTokenCache>();
 builder.Services.AddHttpClient<Inlinea.AssoAste.Backend.Features.Contratto.IDocuSign, Inlinea.AssoAste.Backend.Features.Contratto.DocuSignClient>(c => c.Timeout = TimeSpan.FromSeconds(30));
+builder.Services.Configure<Inlinea.AssoAste.Backend.Features.Pagamento.StripeOptions>(builder.Configuration.GetSection("Stripe"));
+builder.Services.AddHttpClient<Inlinea.AssoAste.Backend.Features.Pagamento.IStripe, Inlinea.AssoAste.Backend.Features.Pagamento.StripeClient>(c => c.Timeout = TimeSpan.FromSeconds(30));
 builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.AccountSito.PasswordSito>();
 builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.AccountSito.TokenAccessoService>();
 builder.Services.AddOptions<Inlinea.AssoAste.Backend.Features.AccountSito.AccountSitoOptions>().Bind(builder.Configuration.GetSection("Sito"))
@@ -93,6 +95,12 @@ if (string.IsNullOrWhiteSpace(app.Configuration["DocuSign:HmacKey"]))
     app.Logger.LogWarning("DocuSign:HmacKey mancante: webhook DocuSign: tutte le notifiche saranno rifiutate (401).");
 if (string.IsNullOrWhiteSpace(app.Configuration["DocuSign:UrlWebhook"]))
     app.Logger.LogWarning("DocuSign:UrlWebhook mancante: le buste partiranno senza notifiche (webhook) verso questo Backend.");
+if (string.IsNullOrWhiteSpace(app.Configuration["Stripe:SecretKey"]))
+    app.Logger.LogWarning("Stripe:SecretKey mancante: i link di pagamento Stripe non potranno essere creati.");
+if (string.IsNullOrWhiteSpace(app.Configuration["Stripe:WebhookSecret"]))
+    app.Logger.LogWarning("Stripe:WebhookSecret mancante: webhook Stripe: tutte le notifiche saranno rifiutate.");
+if (string.IsNullOrWhiteSpace(app.Configuration["Stripe:UrlPagamento"]))
+    app.Logger.LogWarning("Stripe:UrlPagamento mancante: i link di pagamento Stripe non potranno essere composti.");
 app.UseSerilogRequestLogging();
 if (app.Environment.IsDevelopment()) app.MapOpenApi();
 app.UseHttpsRedirection();
