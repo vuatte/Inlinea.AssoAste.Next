@@ -52,6 +52,9 @@ Chiavi necessarie:
 | `Auth:BootstrapAdmins:0` | il tuo account diventa Admin al primo accesso | `dotnet user-secrets set "Auth:BootstrapAdmins:0" "DOMINIO\utente" --project Inlinea.AssoAste.Backend` |
 | `OpenCluster:BaseUrl`, `OpenCluster:User`, `OpenCluster:Password` | simulazione delle ricerche salvate | `.\Inlinea.AssoAste.Backend\scripts\imposta-segreti-opencluster.ps1` (li copia dal `Web.config` del repo legacy accanto, senza stamparli) |
 | `DocuSign:AuthServer`, `DocuSign:IntegrationKey`, `DocuSign:UserId`, `DocuSign:AccountId`, `DocuSign:Scope`, `DocuSign:PrivateKey`, `DocuSign:StripeGatewayId` | firma del contratto con DocuSign (account demo, login JWT; per `DocuSign:HmacKey` e `DocuSign:UrlWebhook` vedi 7.1) | `.\Inlinea.AssoAste.Backend\scripts\imposta-segreti-docusign.ps1` (li legge dalle variabili `var_docusign_api_*` del CRM sandbox, senza stamparli; richiede prima i segreti `Crm:*`) |
+| `Stripe:SecretKey` | pagamento con carta (link Stripe), chiave in modalità test (`sk_test_…` o `rk_test_…`) | vedi 7.2 |
+| `Stripe:WebhookSecret` | firma dei webhook Stripe (`whsec_…`) | vedi 7.2 |
+| `Stripe:UrlPagamento` | indirizzo pubblico di `/paga` sul Backend (es. `https://<backend>/paga`), usato per comporre il link | vedi 7.2 |
 
 Facoltative: `Allegati:Root` (cartella allegati, predefinita `App_Data/allegati` dentro il Backend) e `Auth:ServiceTokenAdmins:0` (chi può emettere i token di servizio del sito).
 
@@ -201,10 +204,10 @@ Senza `CartellaPickup` né `Host` il Backend non parte. In sviluppo imposta l'in
 
 Il contratto si firma con una busta DocuSign (email al cliente, oppure pulsante "Firma contratto" in `/ListaTicket`). Le chiavi `DocuSign:*` si impostano come in 2.1. Servono in più due chiavi, che lo script non imposta:
 
-1. **Chiave HMAC** (`DocuSign:HmacKey`): in DocuSign demo, Admin › Connect › Connect Keys › "Add Secret Key"; copia la chiave appena creata e salvala leggendola da stdin (niente riga di comando, come fa lo script, PowerShell 7):
+1. **Chiave HMAC** (`DocuSign:HmacKey`): in DocuSign demo, Admin › Connect › Connect Keys › "Add Secret Key"; copia la chiave appena creata e salvala con questa riga unica (PowerShell 7; la chiave non compare né nella cronologia né a schermo, e stampa solo la lunghezza). Incollala da sola, prima del tasto Invio non incollare altro:
 
    ```powershell
-   @{ 'DocuSign:HmacKey' = (Read-Host 'Chiave HMAC' -AsSecureString | ConvertFrom-SecureString -AsPlainText) } | ConvertTo-Json -Compress | dotnet user-secrets set --project Inlinea.AssoAste.Backend
+   $k = (Read-Host 'Chiave HMAC' -MaskInput).Trim(); if ($k.Length -ge 32) { dotnet user-secrets set 'DocuSign:HmacKey' $k --project Inlinea.AssoAste.Backend | Out-Null; "Salvata ($($k.Length) caratteri)" } else { "Errore: chiave di $($k.Length) caratteri, ne servono almeno 32" }
    ```
 
    Nelle impostazioni Connect dell'account l'HMAC deve essere abilitato, altrimenti le notifiche arrivano senza firma e il Backend le rifiuta (401).
@@ -227,6 +230,34 @@ Dal back-office, "Annulla busta" (con motivo, che DocuSign può mostrare al clie
 - **AssoAste**: l'email la spedisce AssoAste con il modello «Invito alla firma del contratto (da AssoAste)», interamente modificabile; il cliente firma da «Servizi acquistati» dopo l'accesso al sito, dove può anche scaricare la copia firmata. DocuSign non invia nessuna email. Per lo stesso motivo, se si annulla la busta ("Annulla busta") DocuSign non avvisa il cliente: lo staff lo informi se serve.
 
 Con il contratto inviato e non ancora pagato, il pulsante "Rimanda email di firma" (scheda richiesta) rispedisce l'email secondo il canale in uso. Prima dell'uso va applicata la migration `ImpostazioniCanaleFirma` (`Inlinea.AssoAste.Backend\scripts\aggiorna-db.ps1`).
+
+### 7.2 Pagamento con carta (link Stripe)
+
+**Tre strade di pagamento.** La scelta fatta dal cliente sul sito è solo un'indicazione: la conferma è dello staff, in "Invia per la firma".
+- **Carta nella busta** (consigliata): il pagamento è nella busta DocuSign, il cliente firma e paga nello stesso passaggio.
+- **Carta con link dopo la firma**: nessun pagamento nella busta; a firma completata il cliente riceve un link `/paga/<codice>` che apre una pagina Stripe Checkout (solo carta).
+- **Bonifico**: il cliente paga fuori da Stripe e carica la contabile.
+
+**Configurazione** (valori solo nei user-secrets o nella configurazione del server, mai nel repo; senza di loro il Backend avvisa all'avvio):
+1. `Stripe:SecretKey`: Dashboard Stripe in modalità **test**, Developers › API keys; meglio una chiave "restricted" (`rk_test_…`) con scrittura solo su Checkout Sessions. In produzione la chiave live (`sk_live_…`/`rk_live_…`) va solo sul server.
+
+   ```powershell
+   $k = (Read-Host 'Chiave Stripe' -MaskInput).Trim(); if ($k -match '^(sk|rk)_test_' -and $k.Length -ge 32) { dotnet user-secrets set 'Stripe:SecretKey' $k --project Inlinea.AssoAste.Backend | Out-Null; "Salvata ($($k.Length) caratteri)" } else { "Errore: chiave non valida ($($k.Length) caratteri; deve iniziare con sk_test_ o rk_test_)" }
+   ```
+2. Webhook: in Dashboard, Developers › Webhooks › "Add endpoint" con URL `https://<backend>/webhooks/stripe` ed evento `checkout.session.completed`. Poi "Reveal" della Signing secret:
+
+   ```powershell
+   $k = (Read-Host 'Signing secret' -MaskInput).Trim(); if ($k.StartsWith('whsec_') -and $k.Length -ge 32) { dotnet user-secrets set 'Stripe:WebhookSecret' $k --project Inlinea.AssoAste.Backend | Out-Null; "Salvata ($($k.Length) caratteri)" } else { "Errore: segreto non valido ($($k.Length) caratteri; deve iniziare con whsec_)" }
+   ```
+3. `Stripe:UrlPagamento`: indirizzo pubblico di `/paga` del Backend, ad esempio `dotnet user-secrets set "Stripe:UrlPagamento" "https://<backend>/paga" --project Inlinea.AssoAste.Backend`.
+4. Migration `PagamentoLinkStripe` (`Inlinea.AssoAste.Backend\scripts\aggiorna-db.ps1`).
+
+**Prova in locale**: Stripe deve raggiungere il Backend, quindi serve un tunnel come in 7.1 (endpoint `https://<tunnel>/webhooks/stripe` in Dashboard in modalità test, `Stripe:UrlPagamento` = `https://<tunnel>/paga`). Carte di prova: `4242 4242 4242 4242` (pagamento riuscito), `4000 0027 6000 3184` (richiede 3D Secure); scadenza futura, CVC e CAP qualsiasi.
+
+**Cose da sapere**
+- Il pagamento si registra solo quando il webhook arriva con pagamento effettivamente incassato; un `checkout.session.completed` senza incasso viene solo scritto nel log (avviso) e non registra nulla.
+- `/paga/<codice>` è una GET e a ogni visita fa scadere la sessione Checkout precedente: uno scanner di email che apre il link può far scadere una pagina che il cliente ha già aperta. Basta riaprire il link.
+- Gli endpoint anonimi `/paga` e `/webhooks/*` hanno un limite per IP (10 al minuto per `/paga`, 60 per i webhook; oltre risponde 429) e i webhook rifiutano corpi oltre 256 KB (413). Il limite usa l'IP della connessione: se un domani si mette un reverse proxy davanti al Backend, va configurato `UseForwardedHeaders` con `KnownProxies`, altrimenti tutti i clienti appaiono con l'IP del proxy.
 
 ---
 
