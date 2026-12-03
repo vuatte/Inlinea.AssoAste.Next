@@ -51,10 +51,12 @@ public class DocuSignClient(HttpClient http, IOptions<DocuSignOptions> opzioni, 
             tabs["formulaTabs"] = new JsonArray(new JsonObject
             {
                 ["tabLabel"] = "PaymentFormula", ["formula"] = "[PaymentAmount] * 100", ["roundDecimalPlaces"] = "0",
-                ["required"] = "true", ["locked"] = "true", ["anchorString"] = "/p/", ["anchorUnits"] = "pixels",
+                // Posizione fissa e nascosto: con anchorString DocuSign scarta paymentDetails senza errore (verificato in demo).
+                ["required"] = "true", ["locked"] = "true", ["hidden"] = "true",
+                ["documentId"] = "1", ["pageNumber"] = "1", ["xPosition"] = "0", ["yPosition"] = "0",
                 ["paymentDetails"] = new JsonObject
                 {
-                    ["currencyCode"] = "EUR", ["gatewayAccountId"] = _o.StripeGatewayId, ["gatewayName"] = "stripe",
+                    ["currencyCode"] = "EUR", ["gatewayAccountId"] = _o.StripeGatewayId, ["gatewayName"] = "stripe", ["gatewayDisplayName"] = "Stripe",
                     ["lineItems"] = new JsonArray(new JsonObject { ["name"] = b.NomeDocumento, ["description"] = b.NomeDocumento, ["itemCode"] = b.Ticket, ["amountReference"] = "PaymentAmount" }),
                 },
             });

@@ -104,8 +104,9 @@ export function RichiestaView() {
   const { id } = route.useParams()
   const queryClient = useQueryClient()
   const can = usePermessi()
-  const dettaglio = useQuery({ queryKey: ['richiesta', id], queryFn: () => api<Dettaglio>(`/incidenti/${id}`) })
-  const timeline = useQuery({ queryKey: ['richiesta', id, 'timeline'], queryFn: () => api<Attivita[]>(`/incidenti/${id}/timeline`) })
+  // Ricarica ogni 30 s (solo con la scheda visibile): firma e pagamento arrivano dal webhook DocuSign.
+  const dettaglio = useQuery({ queryKey: ['richiesta', id], queryFn: () => api<Dettaglio>(`/incidenti/${id}`), refetchInterval: 30_000 })
+  const timeline = useQuery({ queryKey: ['richiesta', id, 'timeline'], queryFn: () => api<Attivita[]>(`/incidenti/${id}/timeline`), refetchInterval: 30_000 })
 
   const me = useQuery(meQuery)
 

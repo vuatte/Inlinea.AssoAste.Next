@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { getRouteApi, Link } from '@tanstack/react-router'
 import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table'
+import { RefreshCw } from 'lucide-react'
 import { api, etichetta, type Assegnatario, type Elenco, type RichiestaRiga, type Stato } from '@/api'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { DataTable } from '@/components/DataTable'
@@ -115,6 +117,7 @@ export function RichiesteView() {
       return api<Elenco>(`/incidenti?${p}`)
     },
     placeholderData: keepPreviousData, // la tabella resta visibile mentre arriva la pagina successiva
+    refetchInterval: 30_000, // stati cambiati da webhook (firma, pagamento); fermo con la scheda del browser nascosta
   })
 
   const table = useTable({ features, columns: colonne, data: elenco.data?.items ?? NESSUNA })
@@ -170,6 +173,9 @@ export function RichiesteView() {
             {opzioniAssegnato.map(o => <SelectItem key={o.value ?? 'tutti'} value={o.value}>{o.label}</SelectItem>)}
           </SelectContent>
         </Select>
+        <Button variant="outline" size="icon" title="Aggiorna" aria-label="Aggiorna" disabled={elenco.isFetching} onClick={() => void elenco.refetch()}>
+          <RefreshCw className={cn(elenco.isFetching && 'animate-spin')} />
+        </Button>
       </div>
 
       {elenco.isError && <Alert variant="destructive"><AlertDescription>{elenco.error.message}</AlertDescription></Alert>}

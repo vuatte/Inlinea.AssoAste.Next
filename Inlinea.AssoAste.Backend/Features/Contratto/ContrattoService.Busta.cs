@@ -34,7 +34,7 @@ public partial class ContrattoService
         var pagatoOra = false;
         if (i.MetodoPagamento == MetodoPagamento.Carta)
         {
-            // Il valore reale di paymentDetails.status a pagamento riuscito è da confermare nel test in demo.
+            // In demo (2026-12-03) DocuSign manda "payment_complete"; "paid" resta accettato per sicurezza.
             if (string.Equals(statoPagamento, "payment_complete", StringComparison.OrdinalIgnoreCase) || string.Equals(statoPagamento, "paid", StringComparison.OrdinalIgnoreCase))
             {
                 pagatoOra = true;

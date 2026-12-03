@@ -74,7 +74,13 @@ public class DocuSignClientTests
         Assert.Equal("/f/", (string?)s["tabs"]!["signHereTabs"]![0]!["anchorString"]);
         Assert.Equal("/p/", (string?)s["tabs"]!["numberTabs"]![0]!["anchorString"]);
         Assert.Equal("381.60", (string?)s["tabs"]!["numberTabs"]![0]!["value"]);
-        var pd = s["tabs"]!["formulaTabs"]![0]!["paymentDetails"]!;
+        var formula = s["tabs"]!["formulaTabs"]![0]!;
+        // Verificato in demo: con anchorString DocuSign scarta paymentDetails in silenzio; serve la posizione fissa.
+        Assert.Null(formula["anchorString"]);
+        Assert.Equal("1", (string?)formula["documentId"]);
+        Assert.Equal("1", (string?)formula["pageNumber"]);
+        Assert.Equal("true", (string?)formula["hidden"]);
+        var pd = formula["paymentDetails"]!;
         Assert.Equal("gw-1", (string?)pd["gatewayAccountId"]);
         Assert.Equal("EUR", (string?)pd["currencyCode"]);
         var en = j["eventNotification"]!;

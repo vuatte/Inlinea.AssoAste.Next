@@ -23,7 +23,10 @@ public static class DocuSignWebhook
         var firme = req.Headers.Where(h => h.Key.StartsWith("X-DocuSign-Signature-", StringComparison.OrdinalIgnoreCase)).SelectMany(h => h.Value.OfType<string>());
         if (!DocuSignHmac.Valida(corpo, firme, opt.Value.HmacKey))
         {
-            log.LogWarning("Webhook DocuSign: firma HMAC non valida (da {Ip})", req.HttpContext.Connection.RemoteIpAddress);
+            // Solo i nomi delle intestazioni DocuSign (mai i valori): distingue "firma assente" da "chiave diversa".
+            var intestazioni = string.Join(", ", req.Headers.Keys.Where(k => k.StartsWith("X-DocuSign", StringComparison.OrdinalIgnoreCase)));
+            log.LogWarning("Webhook DocuSign: firma HMAC non valida (da {Ip}; intestazioni DocuSign: {Intestazioni}; corpo {Byte} byte)",
+                req.HttpContext.Connection.RemoteIpAddress, intestazioni.Length > 0 ? intestazioni : "nessuna", corpo.Length);
             return Results.Unauthorized();
         }
 
