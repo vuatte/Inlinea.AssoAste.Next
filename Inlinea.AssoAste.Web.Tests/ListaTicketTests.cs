@@ -236,4 +236,58 @@ public class ListaTicketTests : IDisposable
         Assert.Contains("Firma contratto", html);
         Assert.Contains($"value=\"{Inviata}\"", html);
     }
+
+    const string LinkStripe = "https://backend.test/paga/abc123?x=1&y=2";
+
+    PraticaSito Pagabile(string contratto) => new(Guid.NewGuid(), "CAS-00700-PPP", DateTime.UtcNow, ["Consulenza"], null,
+        "In attesa di attivazione", false, contratto, "CartaLink", "DaPagare", null, false, false, false, LinkStripe);
+
+    [Fact]
+    public async Task Index_ContrattoFirmatoConUrlPagamento_MostraPagaOra()
+    {
+        _account.ElencoPratiche.Add(Pagabile("Firmato"));
+        await Entra();
+        var html = await _client.GetStringAsync("/ListaTicket");
+        Assert.Contains("Paga ora", html);
+        Assert.Contains("href=\"https://backend.test/paga/abc123?x=1&amp;y=2\"", html);
+    }
+
+    [Fact]
+    public async Task Index_ContrattoInviato_NessunPagaOra()
+    {
+        _account.ElencoPratiche.Add(Pagabile("Inviato"));
+        await Entra();
+        Assert.DoesNotContain("Paga ora", await _client.GetStringAsync("/ListaTicket"));
+    }
+
+    [Fact]
+    public async Task ContrattoFirmato_PraticaDelloUtente_MostraPagaOra()
+    {
+        var p = Pagabile("Inviato");
+        _account.ElencoPratiche.Add(p);
+        await Entra();
+        var html = await _client.GetStringAsync($"/contrattofirmato?pratica={p.Id}");
+        Assert.Contains("Paga ora", html);
+        Assert.Contains("href=\"https://backend.test/paga/abc123?x=1&amp;y=2\"", html);
+    }
+
+    [Fact]
+    public async Task ContrattoFirmato_PraticaDiUnAltro_NessunLink()
+    {
+        _account.ElencoPratiche.Add(Pagabile("Firmato"));
+        await Entra();
+        var html = await _client.GetStringAsync($"/contrattofirmato?pratica={Guid.NewGuid()}");
+        Assert.DoesNotContain("Paga ora", html);
+        Assert.DoesNotContain("backend.test", html);
+    }
+
+    [Fact]
+    public async Task ContrattoFirmato_Anonimo_NessunLink()
+    {
+        var p = Pagabile("Firmato");
+        _account.ElencoPratiche.Add(p);
+        var r = await _client.GetAsync($"/contrattofirmato?pratica={p.Id}");
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        Assert.DoesNotContain("Paga ora", await r.Content.ReadAsStringAsync());
+    }
 }

@@ -1,14 +1,45 @@
+using System.Globalization;
+using System.Security.Claims;
+using Inlinea.AssoAste.Code;
+using Inlinea.AssoAste.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Inlinea.AssoAste.Controllers;
 
 /// <summary>Pagine statiche del sito (testi e SEO identici al PageController legacy). Preferenze e ricerca: fasi successive.</summary>
-public class PageController : Controller
+public class PageController(IAccountSito account, ILogger<PageController> log) : Controller
 {
+    static readonly Dictionary<string, string> EsitiPagamento = new()
+    {
+        ["completato"] = "Pagamento ricevuto: riceverà a breve la conferma.",
+        ["annullato"] = "Pagamento non completato. Può riprovare dalla sua area riservata.",
+        ["gia-pagato"] = "Questa pratica risulta già pagata.",
+    };
+
     [Route("contrattofirmato")]
-    public IActionResult ContratoFirmato()
+    public async Task<IActionResult> ContratoFirmato(Guid? pratica, CancellationToken ct)
     {
         ViewBag.Page = "ContratoFirmato";
+        // Il link compare solo se la pratica è tra quelle dell'utente autenticato: l'id da solo non basta.
+        if (pratica is { } id && User.Identity?.IsAuthenticated == true)
+        {
+            try
+            {
+                var utente = int.Parse(User.FindFirstValue(SessioneSito.ClaimId)!, CultureInfo.InvariantCulture);
+                ViewBag.UrlPagamento = (await account.Pratiche(utente, ct)).FirstOrDefault(p => p.Id == id)?.UrlPagamento;
+            }
+            catch (BackendSitoException e) { log.LogError("contrattofirmato: lettura pratiche non riuscita: {Motivo}", e.Message); }
+        }
+        return View();
+    }
+
+    [Route("pagamento")]
+    public IActionResult Pagamento(string? esito)
+    {
+        ViewBag.Page = "Pagamento";
+        // Solo i quattro esiti noti: il valore ricevuto non finisce mai nella pagina.
+        ViewBag.Messaggio = esito is not null && EsitiPagamento.TryGetValue(esito, out var m)
+            ? m : "Il pagamento non è disponibile per questa pratica. Per assistenza contatti AssoAste.";
         return View();
     }
 

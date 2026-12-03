@@ -94,4 +94,21 @@ public class PagineTests(SitoFactory sito) : IClassFixture<SitoFactory>
             app.Use((HttpContext ctx, RequestDelegate n) => ctx.Request.Path == "/test-eccezione" ? throw new InvalidOperationException("segreto-interno") : n(ctx));
         };
     }
+
+    [Theory]
+    [InlineData("completato", "Pagamento ricevuto: riceverà a breve la conferma.")]
+    [InlineData("annullato", "Pagamento non completato. Può riprovare dalla sua area riservata.")]
+    [InlineData("gia-pagato", "Questa pratica risulta già pagata.")]
+    [InlineData("non-disponibile", "Il pagamento non è disponibile per questa pratica. Per assistenza contatti AssoAste.")]
+    [InlineData("xyz", "Il pagamento non è disponibile per questa pratica. Per assistenza contatti AssoAste.")]
+    [InlineData(null, "Il pagamento non è disponibile per questa pratica. Per assistenza contatti AssoAste.")]
+    public async Task Pagamento_MostraMessaggioDellEsito(string? esito, string atteso)
+    {
+        var r = await sito.Client().GetAsync("/pagamento" + (esito is null ? "" : "?esito=" + esito));
+        var html = WebUtility.HtmlDecode(await r.Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        Assert.Contains(atteso, html);
+        Assert.Contains("/ListaTicket", html);
+        if (esito == "xyz") Assert.DoesNotContain("xyz", html);
+    }
 }

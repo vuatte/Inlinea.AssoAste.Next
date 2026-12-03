@@ -9,7 +9,7 @@ namespace Inlinea.AssoAste.Backend.Features.AccountSito;
 
 public record PraticaSito(Guid Id, string Numero, DateTime CreataIl, IReadOnlyList<string> Prodotti, string? Ruolo,
     string Stato, bool StatoFinale, StatoContratto? Contratto, MetodoPagamento? MetodoPagamento, StatoPagamento StatoPagamento,
-    string? MotivoRespinta, bool ContrattoScaricabile, bool ContabileCaricabile, bool Firmabile);
+    string? MotivoRespinta, bool ContrattoScaricabile, bool ContabileCaricabile, bool Firmabile, string? UrlPagamento = null);
 
 public record FileSito(string NomeFile, string Mime, Stream Contenuto);
 
@@ -55,7 +55,8 @@ public class PraticheSitoService(AssoAsteDbContext db, IAllegatoStorage storage,
             conContratto.Contains((i.Id, ContrattoService.NomeFile(i))),
             !(i.Stato?.Finale ?? false) && i.Contratto == StatoContratto.Firmato && i.MetodoPagamento == MetodoPagamento.Bonifico
                 && i.StatoPagamento is StatoPagamento.DaPagare or StatoPagamento.ContabileRespinta,
-            Firmabile(i))).ToList();
+            Firmabile(i),
+            ContrattoService.Pagabile(i) && i.CodicePagamento != null ? contratto.UrlPagamento(i) : null)).ToList();
     }
 
     const int InAttesaAttivazione = 2;
@@ -72,7 +73,7 @@ public class PraticheSitoService(AssoAsteDbContext db, IAllegatoStorage storage,
         if (!Firmabile(i)) throw new ContrattoNonValidoException("Il contratto non è più in attesa di firma.");
         if (i.Contatto is not { Email: { Length: > 0 } mail } k) throw new ContrattoNonValidoException("Il cliente non ha un indirizzo email.");
         var nome = string.Join(' ', new[] { k.Nome ?? k.RagioneSociale, k.Cognome }.Where(x => !string.IsNullOrWhiteSpace(x)));
-        try { return await docusign.UrlFirma(i.DocuSignEnvelopeId!, new FirmatarioBusta(k.Id, nome, mail), $"{sito.Value.UrlBase.TrimEnd('/')}/contrattofirmato", ct); }
+        try { return await docusign.UrlFirma(i.DocuSignEnvelopeId!, new FirmatarioBusta(k.Id, nome, mail), $"{sito.Value.UrlBase.TrimEnd('/')}/contrattofirmato?pratica={praticaId}", ct); }
         catch (DocuSignException e)
         {
             log.LogError(e, "Firma DocuSign non disponibile per la pratica {Pratica}", praticaId);

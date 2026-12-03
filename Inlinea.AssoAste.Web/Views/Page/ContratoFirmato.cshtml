@@ -35,6 +35,10 @@
                 Il nostro team è a tua disposizione per qualsiasi necessità.
             </p>
 
+            @if (ViewBag.UrlPagamento is string urlPagamento)
+            {
+                <a href="@urlPagamento" class="btn btn-success btn-lg mb-3">Paga ora</a><br />
+            }
             <a href="/" class="btn btn-primary btn-lg">
                 <span class="material-symbols-outlined align-middle me-1">home</span>
                 Torna alla home

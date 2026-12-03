@@ -68,7 +68,7 @@ public sealed class PraticheSitoTests : IDisposable
         var email = new EmailService(_db, new TrasportoFinto(), _storage, Options.Create(new EmailOptions { Test = new TestOptions { Attivo = false } }), new Ambiente());
         var assegnazione = new AssegnazioneService(_db);
         var contratto = new ContrattoService(_db, email, new IncidentStateService(_db, assegnazione), assegnazione,
-            new Ambiente(), _storage, _docusign, new StripeNonUsato(), Options.Create(new StripeOptions()), new ImpostazioniService(_db), Options.Create(new AccountSitoOptions { UrlBase = "https://sito.test/" }), new ConfigurationBuilder().Build(), NullLogger<ContrattoService>.Instance);
+            new Ambiente(), _storage, _docusign, new StripeNonUsato(), Options.Create(new StripeOptions { UrlPagamento = "https://backend.test/paga/" }), new ImpostazioniService(_db), Options.Create(new AccountSitoOptions { UrlBase = "https://sito.test/" }), new ConfigurationBuilder().Build(), NullLogger<ContrattoService>.Instance);
         _svc = new PraticheSitoService(_db, _storage, contratto, _docusign, Options.Create(new AccountSitoOptions { UrlBase = "https://sito.test/" }), NullLogger<PraticheSitoService>.Instance);
 
         var ca = new Contatto { Nome = "Ada", Cognome = "Rossi", Email = "ada@example.com" };
@@ -131,7 +131,7 @@ public sealed class PraticheSitoTests : IDisposable
         var (busta, f, ritorno) = Assert.Single(_docusign.Url);
         Assert.Equal("env-1", busta);
         Assert.Equal(new FirmatarioBusta(_contattoAda, "Ada Rossi", "ada@example.com"), f);
-        Assert.Equal("https://sito.test/contrattofirmato", ritorno);
+        Assert.Equal($"https://sito.test/contrattofirmato?pratica={i.Id}", ritorno);
     }
 
     [Fact]

@@ -14,7 +14,7 @@ public record DatiProfilo(string Nome, string Cognome, string? Telefono, string?
 // Enum del Backend come stringhe (es. "Firmato", "Bonifico", "ContabileRespinta").
 public record PraticaSito(Guid Id, string Numero, DateTime CreataIl, IReadOnlyList<string> Prodotti, string? Ruolo,
     string Stato, bool StatoFinale, string? Contratto, string? MetodoPagamento, string StatoPagamento,
-    string? MotivoRespinta, bool ContrattoScaricabile, bool ContabileCaricabile, bool Firmabile);
+    string? MotivoRespinta, bool ContrattoScaricabile, bool ContabileCaricabile, bool Firmabile, string? UrlPagamento = null);
 public record FileScaricato(byte[] Contenuto, string Mime, string NomeFile);
 
 /// <summary>Dati rifiutati dal Backend (400): il messaggio è destinato al cliente.</summary>
