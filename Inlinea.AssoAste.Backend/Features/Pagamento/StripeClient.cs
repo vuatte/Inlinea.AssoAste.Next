@@ -17,6 +17,8 @@ public class StripeClient(HttpClient http, IOptions<StripeOptions> opzioni, ILog
         var form = new List<KeyValuePair<string, string>>
         {
             new("mode", "payment"),
+            // Solo carta: i metodi a conferma differita (SEPA, bonifico) arriverebbero come "unpaid" e il webhook non li gestisce.
+            new("payment_method_types[0]", "card"),
             new("line_items[0][quantity]", "1"),
             new("line_items[0][price_data][currency]", "eur"),
             new("line_items[0][price_data][unit_amount]", s.ImportoCentesimi.ToString(CultureInfo.InvariantCulture)),

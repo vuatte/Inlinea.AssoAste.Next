@@ -41,8 +41,14 @@ public static class PagamentoEndpoints
             var r = doc.RootElement;
             if (Testo(Figlio(r, "type")) != "checkout.session.completed") return Results.Ok();
             var o = Figlio(Figlio(r, "data"), "object");
-            if (Testo(Figlio(o, "payment_status")) != "paid") return Results.Ok();
             var sessione = Testo(Figlio(o, "id"));
+            if (Testo(Figlio(o, "payment_status")) is var statoPagamento and not "paid")
+            {
+                // Non dovrebbe accadere (Checkout solo carta): se succede lo staff deve vederlo, i soldi potrebbero arrivare dopo.
+                log.LogWarning("Webhook Stripe: sessione {Sessione} completata con payment_status {StatoPagamento}: nessun pagamento registrato, verificare sulla Dashboard Stripe",
+                    sessione, statoPagamento);
+                return Results.Ok();
+            }
             var importo = Figlio(o, "amount_total");
             if (sessione is not { Length: > 0 } || importo.ValueKind != JsonValueKind.Number || !importo.TryGetInt64(out var centesimi)
                 || !Guid.TryParse(Testo(Figlio(Figlio(o, "metadata"), "incidentId")), out var incidentId))

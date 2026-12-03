@@ -55,6 +55,7 @@ public class StripeClientTests
         Assert.True(Guid.TryParse(Assert.Single(req.Headers.GetValues("Idempotency-Key")), out _));
         var f = Form(body!);
         Assert.Equal("payment", f["mode"]);
+        Assert.Equal("card", f["payment_method_types[0]"]); // solo carta: nessun metodo a conferma differita
         Assert.Equal("eur", f["line_items[0][price_data][currency]"]);
         Assert.Equal("30500", f["line_items[0][price_data][unit_amount]"]);
         Assert.Equal("1", f["line_items[0][quantity]"]);

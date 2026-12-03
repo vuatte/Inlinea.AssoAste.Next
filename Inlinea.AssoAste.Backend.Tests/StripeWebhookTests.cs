@@ -6,6 +6,7 @@ using Inlinea.AssoAste.Backend.Features.Contratto;
 using Inlinea.AssoAste.Backend.Features.Pagamento;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 
@@ -25,13 +26,13 @@ public class StripeWebhookTests
         return $"t={t},v1={Convert.ToHexStringLower(hmac)}";
     }
 
-    static async Task<int> Esegui(AmbientePagamento a, string corpo, string? firma)
+    static async Task<int> Esegui(AmbientePagamento a, string corpo, string? firma, ILogger<ContrattoService>? log = null)
     {
         var c = new DefaultHttpContext();
         c.Request.Body = new MemoryStream(Encoding.UTF8.GetBytes(corpo));
         if (firma is not null) c.Request.Headers["Stripe-Signature"] = firma;
         var r = await PagamentoEndpoints.WebhookAsync(c.Request, a.Svc, Options.Create(new StripeOptions { WebhookSecret = Segreto }),
-            TimeProvider.System, NullLogger<ContrattoService>.Instance, default);
+            TimeProvider.System, log ?? NullLogger<ContrattoService>.Instance, default);
         return ((IStatusCodeHttpResult)r).StatusCode!.Value;
     }
 
@@ -65,12 +66,26 @@ public class StripeWebhookTests
     }
 
     [Fact]
-    public async Task PagamentoNonCompletato_200_SenzaEffetti()
+    public async Task PagamentoNonCompletato_200_SenzaEffetti_ConAvvisoNelLog()
     {
         var a = await AmbientePagamento.Crea();
         var corpo = Evento(a.Id, stato: "unpaid");
-        Assert.Equal(200, await Esegui(a, corpo, Firma(corpo)));
+        var log = new LogRegistrato();
+        Assert.Equal(200, await Esegui(a, corpo, Firma(corpo), log));
         Assert.Equal(StatoPagamento.DaPagare, (await a.Ricarica()).StatoPagamento);
+        var (livello, testo) = Assert.Single(log.Righe);
+        Assert.Equal(LogLevel.Warning, livello);
+        Assert.Contains("cs_1", testo);
+        Assert.Contains("unpaid", testo);
+    }
+
+    sealed class LogRegistrato : ILogger<ContrattoService>
+    {
+        public List<(LogLevel, string)> Righe { get; } = [];
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(LogLevel logLevel) => true;
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
+            Righe.Add((logLevel, formatter(state, exception)));
     }
 
     [Fact]
