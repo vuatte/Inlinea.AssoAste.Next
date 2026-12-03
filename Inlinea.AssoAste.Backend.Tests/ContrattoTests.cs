@@ -81,10 +81,12 @@ public sealed class ContrattoTests : IDisposable
     }
 
     DocuSignFinto _docusign = new();
+    AmbientePagamento.StripeFinto _stripe = new();
 
     async Task Setup(MetodoPagamento preferenza = MetodoPagamento.Bonifico, string? destinatariStaff = "staff@test")
     {
         _docusign = new();
+        _stripe = new();
         var cfg = new ConfigurationBuilder().AddInMemoryCollection(destinatariStaff is null ? [] : [new("Acquisto:DestinatariStaff", destinatariStaff)]).Build();
         _db = new DbFallibile(new DbContextOptionsBuilder<AssoAsteDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
         _db.Database.EnsureCreated();
@@ -100,7 +102,7 @@ public sealed class ContrattoTests : IDisposable
             Options.Create(new EmailOptions { Test = new TestOptions { Attivo = false } }), new Ambiente());
         var assegnazione = new AssegnazioneService(_db);
         _svc = new ContrattoService(_db, email, new IncidentStateService(_db, assegnazione), assegnazione,
-            new Ambiente(), new FileSystemAllegatoStorage(_radice), _docusign, new StripeNonUsato(), Options.Create(new StripeOptions()), new ImpostazioniService(_db), Options.Create(new AccountSitoOptions { UrlBase = "https://sito.test/" }), cfg, NullLogger<ContrattoService>.Instance);
+            new Ambiente(), new FileSystemAllegatoStorage(_radice), _docusign, _stripe, Options.Create(new StripeOptions { UrlPagamento = "https://backend.test/paga/" }), new ImpostazioniService(_db), Options.Create(new AccountSitoOptions { UrlBase = "https://sito.test/" }), cfg, NullLogger<ContrattoService>.Instance);
     }
 
     /// <summary>Invia e segna il contratto firmato direttamente sul DB (l'esito vero arriva dal webhook).</summary>
@@ -730,5 +732,158 @@ public sealed class ContrattoTests : IDisposable
         Assert.Equal(prima.StatoPagamento, r.StatoPagamento);
         Assert.Equal("Importo errato", (await Timeline()).Single(a => a.Oggetto == "Contratto rifiutato dal cliente").Corpo);
         Assert.Contains("Importo errato", Assert.Single(_trasporto.Inviati).Email.Html);
+    }
+
+    // --- Carta con link Stripe (spec 2026-12-03-pagamento-stripe) ---
+
+    async Task Modifica(Action<Incident> m)
+    {
+        m(await _db.Incidenti.SingleAsync(x => x.Id == _id));
+        await _db.SaveChangesAsync();
+    }
+
+    List<MessaggioEmail> AlCliente => _trasporto.Inviati.Where(m => m.Email.A.Contains("tadej@example.com")).ToList();
+    List<MessaggioEmail> AlloStaff => _trasporto.Inviati.Where(m => m.Email.A.Contains("staff@test")).ToList();
+
+    [Fact]
+    public async Task Invia_CartaLink_BustaSenzaImporto_MetodoSalvato_CodiceGenerato()
+    {
+        await Setup(MetodoPagamento.Carta);
+        await _svc.Invia(_id, MetodoPagamento.CartaLink, null, "DOM\\staff", null, default);
+        Assert.Null(Assert.Single(_docusign.Create).Importo);
+        var i = await Ricarica();
+        Assert.Equal(MetodoPagamento.CartaLink, i.MetodoPagamento);
+        Assert.Equal(43, i.CodicePagamento?.Length);
+    }
+
+    [Fact]
+    public async Task Invia_Carta_NessunCodice()
+    {
+        await Setup(MetodoPagamento.Carta);
+        await _svc.Invia(_id, MetodoPagamento.Carta, null, "DOM\\staff", null, default);
+        Assert.Null((await Ricarica()).CodicePagamento);
+    }
+
+    [Fact]
+    public async Task Invia_Reinvio_ScadeSessioneStripeAperta()
+    {
+        await Inviata(MetodoPagamento.CartaLink);
+        var codice = (await Ricarica()).CodicePagamento;
+        await Modifica(i => i.StripeSessionId = "cs_aperta");
+        await _svc.Invia(_id, MetodoPagamento.CartaLink, null, "DOM\\staff", null, default);
+        Assert.Equal(["scadi:cs_aperta"], _stripe.Chiamate);
+        var r = await Ricarica();
+        Assert.Null(r.StripeSessionId);
+        Assert.Equal(codice, r.CodicePagamento); // il link resta lo stesso
+    }
+
+    [Fact]
+    public async Task AnnullaBusta_ScadeSessioneStripeAperta()
+    {
+        await Inviata(MetodoPagamento.CartaLink);
+        await Modifica(i => i.StripeSessionId = "cs_aperta");
+        await _svc.AnnullaBusta(_id, "Dati errati", "DOM\\staff", null, default);
+        Assert.Equal(["scadi:cs_aperta"], _stripe.Chiamate);
+        Assert.Null((await Ricarica()).StripeSessionId);
+    }
+
+    [Fact]
+    public async Task BustaCompletata_CartaLink_EmailLinkInviataConCodice_NessunAvvisoNonConfermato()
+    {
+        await Inviata(MetodoPagamento.CartaLink);
+        await _svc.BustaCompletata("env-1", null, default);
+        var r = await Ricarica();
+        Assert.Equal(StatoContratto.Firmato, r.Contratto);
+        Assert.Equal(2, r.StatoId);
+        var m = Assert.Single(_trasporto.Inviati); // nessun avviso "pagamento non confermato" allo staff
+        Assert.Equal(["tadej@example.com"], m.Email.A);
+        Assert.Contains($"https://backend.test/paga/{r.CodicePagamento}", m.Email.Html);
+        Assert.Contains("Paga ora", m.Email.Html);
+        Assert.Equal("sistema", (await Timeline()).Single(a => a.Oggetto == "Link di pagamento inviato").Autore);
+    }
+
+    [Fact]
+    public async Task BustaCompletata_CartaLink_EmailFallita_AvvisoStaff_FirmaRegistrata()
+    {
+        await Inviata(MetodoPagamento.CartaLink);
+        (await _db.ModelliEmail.SingleAsync(x => x.Codice == ContrattoService.ModelloLinkPagamento)).Attivo = false;
+        await _db.SaveChangesAsync();
+        await _svc.BustaCompletata("env-1", null, default);
+        Assert.Equal(StatoContratto.Firmato, (await Ricarica()).Contratto);
+        Assert.Empty(AlCliente);
+        Assert.Contains("link di pagamento", Assert.Single(AlloStaff).Email.Html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(await Timeline(), a => a.Oggetto == "Link di pagamento inviato");
+    }
+
+    [Fact]
+    public async Task BustaCompletata_CartaLink_GiaPagata_AttivaSenzaEmail()
+    {   // pagamento Stripe arrivato prima del webhook DocuSign
+        await Inviata(MetodoPagamento.CartaLink);
+        await Modifica(i => i.StatoPagamento = StatoPagamento.Pagato);
+        await _svc.BustaCompletata("env-1", null, default);
+        Assert.Equal(3, (await Ricarica()).StatoId);
+        Assert.Empty(_trasporto.Inviati);
+    }
+
+    [Fact]
+    public async Task InviaLink_Firmato_GeneraCodiceInviaEmailEAttivita_RestituisceUrl()
+    {
+        await Setup(MetodoPagamento.Carta);
+        await Firmato(MetodoPagamento.Carta);
+        Assert.Null((await Ricarica()).CodicePagamento);
+        var url = await _svc.InviaLinkPagamento(_id, "DOM\\staff", "DOM\\staff", default);
+        var r = await Ricarica();
+        Assert.Equal(43, r.CodicePagamento?.Length);
+        Assert.Equal($"https://backend.test/paga/{r.CodicePagamento}", url);
+        Assert.Equal(MetodoPagamento.CartaLink, r.MetodoPagamento);
+        Assert.Contains(url, Assert.Single(AlCliente).Email.Html);
+        Assert.Equal("DOM\\staff", (await Timeline()).Single(a => a.Oggetto == "Link di pagamento inviato").Autore);
+    }
+
+    [Fact]
+    public async Task InviaLink_DaBonifico_CambiaMetodoInCartaLink()
+    {
+        await Setup();
+        await Firmato(MetodoPagamento.Bonifico);
+        await _svc.InviaLinkPagamento(_id, "DOM\\staff", null, default);
+        Assert.Equal(MetodoPagamento.CartaLink, (await Ricarica()).MetodoPagamento);
+    }
+
+    [Fact]
+    public async Task InviaLink_CodiceEsistente_Riusato()
+    {
+        await Setup();
+        await Firmato(MetodoPagamento.CartaLink);
+        var codice = (await Ricarica()).CodicePagamento!;
+        Assert.EndsWith("/" + codice, await _svc.InviaLinkPagamento(_id, "DOM\\staff", null, default));
+        Assert.Equal(codice, (await Ricarica()).CodicePagamento);
+    }
+
+    [Fact]
+    public async Task InviaLink_NonFirmato_Errore()
+    {
+        await Inviata(MetodoPagamento.CartaLink);
+        await Assert.ThrowsAsync<ContrattoNonValidoException>(() => _svc.InviaLinkPagamento(_id, "DOM\\staff", null, default));
+        Assert.Empty(_trasporto.Inviati);
+    }
+
+    [Fact]
+    public async Task InviaLink_GiaPagata_Errore()
+    {
+        await Setup();
+        await Firmato(MetodoPagamento.CartaLink);
+        await Modifica(i => i.StatoPagamento = StatoPagamento.Pagato);
+        await Assert.ThrowsAsync<ContrattoNonValidoException>(() => _svc.InviaLinkPagamento(_id, "DOM\\staff", null, default));
+        Assert.Empty(_trasporto.Inviati);
+    }
+
+    [Fact]
+    public async Task InviaLink_NonInAttesa_Errore()
+    {
+        await Setup();
+        await Firmato(MetodoPagamento.CartaLink);
+        await Modifica(i => i.StatoId = 7);
+        await Assert.ThrowsAsync<ContrattoNonValidoException>(() => _svc.InviaLinkPagamento(_id, "DOM\\staff", null, default));
+        Assert.Empty(_trasporto.Inviati);
     }
 }

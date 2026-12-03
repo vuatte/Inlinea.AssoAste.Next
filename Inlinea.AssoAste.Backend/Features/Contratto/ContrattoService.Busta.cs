@@ -46,9 +46,18 @@ public partial class ContrattoService
         if (i.StatoId != InAttesaAttivazione)
             avvisi.Add($"Contratto firmato{(pagatoOra ? " e pagato" : "")} su una richiesta non più in attesa di attivazione: valutare il rimborso.");
 
+        // Carta con link: il pagamento non è atteso nella busta (nessun avviso "non confermato"); il link parte dopo il salvataggio.
+        var inviaLink = i.MetodoPagamento == MetodoPagamento.CartaLink && i.StatoPagamento != StatoPagamento.Pagato && i.StatoId == InAttesaAttivazione;
+        if (inviaLink) AssicuraCodice(i);
+
         // Prima il salvataggio: se fallisce DocuSign ritenta e non parte nessun avviso doppio.
         await SalvaEAttiva(i, ct);
         foreach (var testo in avvisi) await AvvisaStaff(i, testo, ct);
+        if (inviaLink)
+        {
+            try { await InviaEmailLink(i, null, ct); }
+            catch (ContrattoNonValidoException e) { await AvvisaStaff(i, $"{e.Message}. Il contratto è firmato: usare \"Invia link di pagamento\".", ct); }
+        }
     }
 
     /// <summary>Busta non più collegata a una richiesta (reinvio o annullo mentre il cliente firmava): se tracciata in timeline avvisa lo staff, senza cambiare stato.</summary>

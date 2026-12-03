@@ -167,6 +167,9 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
         catch (DocuSignException e) { throw new ContrattoNonValidoException(e.Message); }
 
         invio.Corpo += $"\nBusta: {busta}";
+        await ScadiSessioneAperta(i, ct); // contratto nuovo: nessuna sessione Stripe del precedente resta pagabile
+        // Codice già pronto al ritorno dalla firma sul sito, che può precedere il webhook DocuSign.
+        if (metodo == MetodoPagamento.CartaLink) AssicuraCodice(i);
         i.DocuSignEnvelopeId = busta;
         i.MetodoPagamento = metodo;
         i.CanaleEmailFirma = canale;
@@ -242,6 +245,7 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
         if (i.Contratto != StatoContratto.Inviato || i.DocuSignEnvelopeId is not { } busta)
             throw new ContrattoNonValidoException("Non c'è un contratto inviato da annullare.");
         await Annulla(busta, motivo.Trim(), ct);
+        await ScadiSessioneAperta(i, ct);
 
         i.Contratto = StatoContratto.Generato;
         i.DocuSignEnvelopeId = null;

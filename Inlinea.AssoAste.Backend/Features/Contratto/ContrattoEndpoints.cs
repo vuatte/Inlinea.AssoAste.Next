@@ -43,6 +43,9 @@ public static class ContrattoEndpoints
 
         g.MapPost("/pagamento/segna-pagato", (Guid id, SegnaPagatoRequest r, ClaimsPrincipal u, ContrattoService s, CancellationToken ct) =>
             Esegui(() => s.SegnaPagato(id, r.Motivo ?? "", u.Identity?.Name ?? "staff", AssegnazioneService.AccountStaff(u), ct)));
+        // Link Stripe al cliente (anche per passare da bonifico a carta); l'URL torna allo staff da copiare.
+        g.MapPost("/pagamento/link", (Guid id, ClaimsPrincipal u, ContrattoService s, CancellationToken ct) =>
+            Esegui(async () => Results.Ok(new { url = await s.InviaLinkPagamento(id, u.Identity?.Name ?? "staff", AssegnazioneService.AccountStaff(u), ct) })));
 
         // Contabile del bonifico: caricata dallo staff (es. arrivata per email), poi confermata o respinta.
         g.MapPost("/pagamento/contabile", (Guid id, IFormFile file, ClaimsPrincipal u, ContrattoService s, CancellationToken ct) =>
@@ -81,9 +84,11 @@ public static class ContrattoEndpoints
         catch (ContrattoNonValidoException e) { return Results.Problem(e.Message, statusCode: StatusCodes.Status409Conflict); }
     }
 
-    static async Task<IResult> Esegui(Func<Task> azione)
+    static Task<IResult> Esegui(Func<Task> azione) => Esegui(async () => { await azione(); return Results.NoContent(); });
+
+    static async Task<IResult> Esegui(Func<Task<IResult>> azione)
     {
-        try { await azione(); return Results.NoContent(); }
+        try { return await azione(); }
         catch (KeyNotFoundException) { return Results.NotFound(); }
         catch (ContrattoNonValidoException e) { return Results.Problem(e.Message, statusCode: StatusCodes.Status409Conflict); }
     }

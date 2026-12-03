@@ -51,10 +51,10 @@ public sealed class EmailServiceTests : IDisposable
         new() { ["Cliente.Email"] = email, ["Link.Preistruttoria"] = "https://e.it/p" };
 
     [Fact]
-    public async Task Seed_CreaI19_EUnSecondoGiroNonTocca()
+    public async Task Seed_CreaI20_EUnSecondoGiroNonTocca()
     {
         await Setup();
-        Assert.Equal(19, await _db.ModelliEmail.CountAsync());
+        Assert.Equal(20, await _db.ModelliEmail.CountAsync());
         var m = await _db.ModelliEmail.FindAsync("password-reset");
         m!.Oggetto = "Cambiato";
         await _db.SaveChangesAsync();

@@ -199,6 +199,18 @@ public static partial class CatalogoEmail
                 "<p>Se ha scelto il pagamento con carta, lo completerà durante la firma.</p>" + Chiusura,
                 sito: false));
 
+        yield return new("pagamento-link", "Link per il pagamento",
+            "Quando parte: il cliente firma il contratto con pagamento \"Carta con link\" (in automatico) o lo staff usa \"Invia link di pagamento\". Porta il cliente alla pagina di pagamento con carta (Stripe).",
+            AreaEmail.Firma, Impaginazione.Cliente,
+            [clienteEmail, ClienteNome, ClienteCognome, T("Richiesta.Ticket", "Numero pratica", "CAS-02066-A1B2C3", o: true),
+             L("Link.Pagamento", "Link di pagamento")],
+            Testo("AssoAste", "{{Cliente.Email}}", "Modulo Ordine {{Richiesta.Ticket}} – pagamento",
+                "<p>Gentile {{Cliente.Nome}} {{Cliente.Cognome}},</p>" +
+                "<p>il Modulo Ordine {{Richiesta.Ticket}} è firmato: per attivare il servizio completi il pagamento con carta.</p>" +
+                "<p><a href=\"{{Link.Pagamento}}\" target=\"_blank\" style=\"display:inline-block; background-color:#0a7b9d; color:#ffffff; padding:12px 24px; text-decoration:none; border-radius:4px; font-weight:bold;\">Paga ora</a></p>" +
+                "<p>Il link resta valido finché il pagamento non è completato.</p>" + Chiusura,
+                sito: false));
+
         yield return new("contratto-avviso-staff", "Avviso allo staff sul contratto (notifica interna)",
             "Quando parte: il cliente firma o rifiuta il contratto. Va ai referenti (Acquisto:DestinatariStaff).",
             AreaEmail.Firma, Impaginazione.Interna,

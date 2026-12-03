@@ -2,6 +2,7 @@ using System.Buffers.Text;
 using System.Globalization;
 using System.Security.Cryptography;
 using Inlinea.AssoAste.Backend.Data;
+using Inlinea.AssoAste.Backend.Features.Email;
 using Inlinea.AssoAste.Backend.Features.Pagamento;
 using Inlinea.AssoAste.Backend.Features.Richieste;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +13,46 @@ namespace Inlinea.AssoAste.Backend.Features.Contratto;
 public partial class ContrattoService
 {
     const int LunghezzaCodice = 43;
+    public const string ModelloLinkPagamento = "pagamento-link";
+
+    /// <summary>
+    /// "Invia link di pagamento" (staff): contratto firmato, non pagato, richiesta in attesa. Il metodo diventa CartaLink
+    /// (anche da Bonifico), il codice si genera solo se manca. Prima il salvataggio, poi l'email: se non parte, lo staff riprova.
+    /// </summary>
+    public async Task<string> InviaLinkPagamento(Guid id, string autore, string? account, CancellationToken ct)
+    {
+        var i = await db.Incidenti.FirstOrDefaultAsync(x => x.Id == id, ct) ?? throw new KeyNotFoundException($"Richiesta {id} non trovata.");
+        if (i.Contratto != StatoContratto.Firmato) throw new ContrattoNonValidoException("Il link di pagamento si invia dopo la firma del contratto.");
+        if (i.StatoPagamento == StatoPagamento.Pagato) throw new ContrattoNonValidoException("La richiesta risulta già pagata.");
+        if (i.StatoId != InAttesaAttivazione) throw new ContrattoNonValidoException("Il link di pagamento si invia solo con la richiesta in attesa di attivazione.");
+
+        AssicuraCodice(i);
+        i.MetodoPagamento = MetodoPagamento.CartaLink;
+        i.AggiornatoIl = DateTime.UtcNow;
+        if (account is not null) await assegnazione.Assegna(i, account, ct);
+        await db.SaveChangesAsync(ct);
+        await InviaEmailLink(i, autore, ct);
+        return UrlPagamento(i);
+    }
+
+    /// <summary>Email "pagamento-link" al cliente e attività in timeline; lancia se l'email non parte.</summary>
+    /// <param name="autore">Null = invio automatico dopo la firma.</param>
+    async Task InviaEmailLink(Incident i, string? autore, CancellationToken ct)
+    {
+        var c = await ValoriDaRichiesta.Carica(db, i.Id, CatalogoEmail.Esempio(CatalogoEmail.Trova(ModelloLinkPagamento)!), ct)
+            ?? throw new KeyNotFoundException($"Richiesta {i.Id} non trovata.");
+        var valori = new Dictionary<string, string?>(c.Valori) { ["Link.Pagamento"] = UrlPagamento(i) };
+        EsitoInvio esito;
+        try { esito = await email.Invia(ModelloLinkPagamento, c with { Valori = valori, Autore = autore }, ct); }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            log.LogError(e, "Email con il link di pagamento per la pratica {Ticket} non inviata", RichiesteContract.TicketNumber(i));
+            throw new ContrattoNonValidoException($"Email con il link di pagamento non inviata: {e.Message}");
+        }
+        if (!esito.Inviata) throw new ContrattoNonValidoException($"Email con il link di pagamento non inviata: {esito.Avviso ?? "invio non riuscito"}");
+        Registra(i, "Link di pagamento inviato", null, autore);
+        await db.SaveChangesAsync(ct);
+    }
 
     public static bool Pagabile(Incident i) =>
         i.StatoId == InAttesaAttivazione && i.StatoPagamento != StatoPagamento.Pagato && i.MetodoPagamento == MetodoPagamento.CartaLink
