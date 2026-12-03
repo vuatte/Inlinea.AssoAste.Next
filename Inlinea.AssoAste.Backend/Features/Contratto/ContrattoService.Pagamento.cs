@@ -58,8 +58,12 @@ public partial class ContrattoService
         i.StatoId == InAttesaAttivazione && i.StatoPagamento != StatoPagamento.Pagato && i.MetodoPagamento == MetodoPagamento.CartaLink
         && i.Contratto is StatoContratto.Inviato or StatoContratto.Firmato;
 
-    public string UrlPagamento(Incident i) =>
-        $"{stripeOpt.Value.UrlPagamento.TrimEnd('/')}/{i.CodicePagamento ?? throw new InvalidOperationException("Codice di pagamento non generato.")}";
+    public bool LinkPagamentoConfigurato => !string.IsNullOrWhiteSpace(stripeOpt.Value.UrlPagamento);
+
+    // Senza base il link sarebbe relativo e rotto: meglio un errore chiaro allo staff (o un avviso, dal webhook DocuSign).
+    public string UrlPagamento(Incident i) => LinkPagamentoConfigurato
+        ? $"{stripeOpt.Value.UrlPagamento.TrimEnd('/')}/{i.CodicePagamento ?? throw new InvalidOperationException("Codice di pagamento non generato.")}"
+        : throw new ContrattoNonValidoException("Link di pagamento non configurato: manca Stripe:UrlPagamento nella configurazione del Backend.");
 
     /// <summary>256 bit casuali in base64url (43 caratteri): non indovinabile, sicuro nell'URL.</summary>
     public static string NuovoCodice() => Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));

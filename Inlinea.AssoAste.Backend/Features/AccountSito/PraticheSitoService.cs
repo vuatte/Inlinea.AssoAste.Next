@@ -56,7 +56,7 @@ public class PraticheSitoService(AssoAsteDbContext db, IAllegatoStorage storage,
             !(i.Stato?.Finale ?? false) && i.Contratto == StatoContratto.Firmato && i.MetodoPagamento == MetodoPagamento.Bonifico
                 && i.StatoPagamento is StatoPagamento.DaPagare or StatoPagamento.ContabileRespinta,
             Firmabile(i),
-            ContrattoService.Pagabile(i) && i.CodicePagamento != null ? contratto.UrlPagamento(i) : null)).ToList();
+            ContrattoService.Pagabile(i) && i.CodicePagamento != null && contratto.LinkPagamentoConfigurato ? contratto.UrlPagamento(i) : null)).ToList();
     }
 
     const int InAttesaAttivazione = 2;

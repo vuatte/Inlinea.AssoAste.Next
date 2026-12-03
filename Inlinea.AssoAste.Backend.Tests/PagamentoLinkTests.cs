@@ -68,7 +68,7 @@ internal sealed class AmbientePagamento
     /// <summary>Testi HTML delle email allo staff.</summary>
     public List<string> Avvisi => _trasporto.Inviati.Select(m => System.Net.WebUtility.HtmlDecode(m.Email.Html)).ToList();
 
-    public static async Task<AmbientePagamento> Crea(Action<Incident>? modifica = null)
+    public static async Task<AmbientePagamento> Crea(Action<Incident>? modifica = null, string urlPagamento = "https://backend.test/paga/")
     {
         var a = new AmbientePagamento();
         var db = a.Db = new AssoAsteDbContext(new DbContextOptionsBuilder<AssoAsteDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
@@ -95,7 +95,7 @@ internal sealed class AmbientePagamento
         var assegnazione = new AssegnazioneService(db);
         a.Svc = new ContrattoService(db, email, new IncidentStateService(db, assegnazione), assegnazione,
             new Ambiente(), new FileSystemAllegatoStorage(radice), new DocuSignMuto(), a.Stripe,
-            Options.Create(new StripeOptions { UrlPagamento = "https://backend.test/paga/" }), new ImpostazioniService(db),
+            Options.Create(new StripeOptions { UrlPagamento = urlPagamento }), new ImpostazioniService(db),
             Options.Create(new AccountSitoOptions { UrlBase = "https://sito.test/" }), cfg, NullLogger<ContrattoService>.Instance);
         return a;
     }
@@ -311,6 +311,15 @@ public class PagamentoLinkTests
     [InlineData("/api/richieste/1", "/api/richieste/1")]
     public void PathPerLog_CodiceDiPagaMascherato(string path, string atteso) =>
         Assert.Equal(atteso, PagamentoEndpoints.PathPerLog(path));
+
+    [Fact]
+    public async Task InviaLink_UrlPagamentoNonConfigurato_ErroreChiaro()
+    {
+        var a = await AmbientePagamento.Crea(urlPagamento: "");
+        var e = await Assert.ThrowsAsync<ContrattoNonValidoException>(() => a.Svc.InviaLinkPagamento(a.Id, "staff", null, default));
+        Assert.Contains("Stripe:UrlPagamento", e.Message);
+        Assert.Empty(a.Avvisi); // nessuna email partita con un link rotto
+    }
 
     [Fact]
     public async Task UrlPagamento_BaseSenzaBarraFinale()
