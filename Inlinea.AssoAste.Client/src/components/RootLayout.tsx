@@ -5,6 +5,7 @@ import { FileText, LoaderCircle, LogOut, Mail, Moon, Package, Search, Settings, 
 import { ApiError, logout, staImpersonando, terminaImpersonificazione } from '@/api'
 import { dopoCambioUtente, meQuery, puo } from '@/lib/auth'
 import { impostaTema, useTema } from '@/lib/tema'
+import logo from '@/assets/logo-assoaste-white.png'
 import { Messaggio } from '@/components/Messaggio'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -70,9 +71,11 @@ export function RootLayout() {
   return (
     <SidebarProvider>
       <Sidebar collapsible="icon">
-        <SidebarHeader className="h-14 justify-center border-b px-4 font-semibold group-data-[collapsible=icon]:px-2">
-          <span className="truncate group-data-[collapsible=icon]:hidden">AssoAste</span>
-          <span className="hidden text-center group-data-[collapsible=icon]:block">A</span>
+        <SidebarHeader className="h-14 justify-center border-b bg-[#282a3c] px-4 group-data-[collapsible=icon]:px-2">
+          <Link to="/" aria-label="AssoAste - Richieste" className="flex items-center group-data-[collapsible=icon]:justify-center">
+            {/* Menu ridotto: dello stesso logo si vedono solo gli anelli (parte sinistra). */}
+            <img src={logo} alt="AssoAste" className="h-7 w-auto group-data-[collapsible=icon]:h-5 group-data-[collapsible=icon]:w-[30px] group-data-[collapsible=icon]:object-cover group-data-[collapsible=icon]:object-left" />
+          </Link>
         </SidebarHeader>
         <SidebarContent>
           <SidebarGroup>
@@ -122,7 +125,7 @@ export function RootLayout() {
 
       {/* min-w-0: senza, le tabelle larghe allargano la pagina invece di scorrere nel loro contenitore */}
       <SidebarInset className="min-w-0">
-        <header className="flex h-14 items-center gap-3 border-b px-4">
+        <header className="flex h-14 items-center gap-3 border-b bg-card px-4">
           <SidebarTrigger aria-label="Riduci o espandi il menu" />
           <span className="text-muted-foreground">Back-office</span>
           <InterruttoreTema />
