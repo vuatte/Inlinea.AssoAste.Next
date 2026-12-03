@@ -42,6 +42,13 @@ public class DocuSignWebhookTests
         Assert.Equal(401, await Esegui(Completed, Firma("altro")));
     }
 
+    [Fact]
+    public async Task Corpo_OltreLimite_413()
+    {
+        var corpo = new string('x', 256 * 1024 + 1);
+        Assert.Equal(413, await Esegui(corpo, Firma(corpo)));
+    }
+
     [Fact] public async Task BustaSconosciuta_Rifiutata_200_NessunEffetto() => Assert.Equal(200, await Esegui(Declined, Firma(Declined)));
 
     [Fact]

@@ -5,6 +5,7 @@ using Inlinea.AssoAste.Backend.Features.Email;
 using Inlinea.AssoAste.Backend.Features.AccountSito;
 using Inlinea.AssoAste.Backend.Features.Impostazioni;
 using Inlinea.AssoAste.Backend.Features.Incidenti;
+using Inlinea.AssoAste.Backend.Features.Pagamento;
 using Inlinea.AssoAste.Backend.Features.Richieste;
 using Inlinea.AssoAste.Backend.Storage;
 using Microsoft.EntityFrameworkCore;
@@ -26,7 +27,8 @@ public record TestoContratto(string Corpo, IReadOnlyList<CampoEmailDto> Campi, b
 /// La firma passa da una busta DocuSign (invio e annullamento qui, esito dal webhook).
 /// </summary>
 public partial class ContrattoService(AssoAsteDbContext db, EmailService email, IncidentStateService stati, AssegnazioneService assegnazione,
-    IHostEnvironment env, IAllegatoStorage storage, IDocuSign docusign, ImpostazioniService impostazioni, IOptions<AccountSitoOptions> sito,
+    IHostEnvironment env, IAllegatoStorage storage, IDocuSign docusign, IStripe stripe, IOptions<StripeOptions> stripeOpt,
+    ImpostazioniService impostazioni, IOptions<AccountSitoOptions> sito,
     IConfiguration cfg, ILogger<ContrattoService> log)
 {
     const int InAttesaAttivazione = 2;

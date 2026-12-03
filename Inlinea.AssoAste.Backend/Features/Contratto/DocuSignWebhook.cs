@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Inlinea.AssoAste.Backend.Data;
+using Inlinea.AssoAste.Backend.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -12,14 +13,12 @@ public record EventoBusta(string Evento, string EnvelopeId, string? MotivoRifiut
 public static class DocuSignWebhook
 {
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapPost("/webhooks/docusign", RiceviAsync).AllowAnonymous();
+        app.MapPost("/webhooks/docusign", RiceviAsync).AllowAnonymous().RequireRateLimiting(EndpointAnonimi.PolicyWebhook);
 
     public static async Task<IResult> RiceviAsync(HttpRequest req, AssoAsteDbContext db, ContrattoService svc,
         IOptions<DocuSignOptions> opt, ILogger<ContrattoService> log, CancellationToken ct)
     {
-        using var ms = new MemoryStream();
-        await req.Body.CopyToAsync(ms, ct);
-        var corpo = ms.ToArray();
+        if (await EndpointAnonimi.LeggiCorpo(req, ct) is not { } corpo) return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
         var firme = req.Headers.Where(h => h.Key.StartsWith("X-DocuSign-Signature-", StringComparison.OrdinalIgnoreCase)).SelectMany(h => h.Value.OfType<string>());
         if (!DocuSignHmac.Valida(corpo, firme, opt.Value.HmacKey))
         {

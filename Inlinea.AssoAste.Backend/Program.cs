@@ -69,6 +69,7 @@ builder.Services.AddSingleton<Inlinea.AssoAste.Backend.Features.Contratto.DocuSi
 builder.Services.AddHttpClient<Inlinea.AssoAste.Backend.Features.Contratto.IDocuSign, Inlinea.AssoAste.Backend.Features.Contratto.DocuSignClient>(c => c.Timeout = TimeSpan.FromSeconds(30));
 builder.Services.Configure<Inlinea.AssoAste.Backend.Features.Pagamento.StripeOptions>(builder.Configuration.GetSection("Stripe"));
 builder.Services.AddHttpClient<Inlinea.AssoAste.Backend.Features.Pagamento.IStripe, Inlinea.AssoAste.Backend.Features.Pagamento.StripeClient>(c => c.Timeout = TimeSpan.FromSeconds(30));
+Inlinea.AssoAste.Backend.Security.EndpointAnonimi.AggiungiLimiti(builder.Services);
 builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.AccountSito.PasswordSito>();
 builder.Services.AddScoped<Inlinea.AssoAste.Backend.Features.AccountSito.TokenAccessoService>();
 builder.Services.AddOptions<Inlinea.AssoAste.Backend.Features.AccountSito.AccountSitoOptions>().Bind(builder.Configuration.GetSection("Sito"))
@@ -105,6 +106,8 @@ app.UseSerilogRequestLogging();
 if (app.Environment.IsDevelopment()) app.MapOpenApi();
 app.UseHttpsRedirection();
 if (app.Environment.IsDevelopment()) app.UseCors();
+// Limiti di frequenza per IP sugli endpoint anonimi (/paga e webhook), prima dell'autenticazione.
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuditImpersonazione();
 app.UseAuthorization();
@@ -125,6 +128,7 @@ Inlinea.AssoAste.Backend.Features.Impostazioni.ImpostazioniEndpoints.Map(app);
 Inlinea.AssoAste.Backend.Features.Acquisto.AcquistoEndpoints.Map(app);
 Inlinea.AssoAste.Backend.Features.Contratto.ContrattoEndpoints.Map(app);
 Inlinea.AssoAste.Backend.Features.Contratto.DocuSignWebhook.Map(app);
+Inlinea.AssoAste.Backend.Features.Pagamento.PagamentoEndpoints.Map(app);
 Inlinea.AssoAste.Backend.Features.AccountSito.AccountSitoEndpoints.Map(app);
 app.MapGet("/health",() => Results.Ok(new { status = "ok" })).AllowAnonymous();
 

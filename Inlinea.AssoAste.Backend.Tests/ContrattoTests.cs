@@ -1,6 +1,7 @@
 using Aspose.Words;
 using Inlinea.AssoAste.Backend.Data;
 using Inlinea.AssoAste.Backend.Features.Contratto;
+using Inlinea.AssoAste.Backend.Features.Pagamento;
 using Inlinea.AssoAste.Backend.Features.AccountSito;
 using Inlinea.AssoAste.Backend.Features.Impostazioni;
 using Inlinea.AssoAste.Backend.Features.Email;
@@ -99,7 +100,7 @@ public sealed class ContrattoTests : IDisposable
             Options.Create(new EmailOptions { Test = new TestOptions { Attivo = false } }), new Ambiente());
         var assegnazione = new AssegnazioneService(_db);
         _svc = new ContrattoService(_db, email, new IncidentStateService(_db, assegnazione), assegnazione,
-            new Ambiente(), new FileSystemAllegatoStorage(_radice), _docusign, new ImpostazioniService(_db), Options.Create(new AccountSitoOptions { UrlBase = "https://sito.test/" }), cfg, NullLogger<ContrattoService>.Instance);
+            new Ambiente(), new FileSystemAllegatoStorage(_radice), _docusign, new StripeNonUsato(), Options.Create(new StripeOptions()), new ImpostazioniService(_db), Options.Create(new AccountSitoOptions { UrlBase = "https://sito.test/" }), cfg, NullLogger<ContrattoService>.Instance);
     }
 
     /// <summary>Invia e segna il contratto firmato direttamente sul DB (l'esito vero arriva dal webhook).</summary>
