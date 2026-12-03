@@ -1,1 +1,0 @@
-import{B as e,G as t,U as n}from"./useLabelableId-D-20UvLA.js";function r(r){return r==null?n:r.type.startsWith(`key`)?e:r.type.startsWith(`mouse`)||r.type.startsWith(`pointer`)?t:n}export{r as t};

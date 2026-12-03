@@ -128,6 +128,8 @@ export function RichiestaView() {
   const [selezionata, setSelezionata] = useState<AttivitaVista | null>(null)
   const [forzaAperta, setForzaAperta] = useState(false)
   const [invioAperto, setInvioAperto] = useState(false)
+  // Link restituito dall'invio: in stato locale, così il refetch ogni 30 s non lo cancella.
+  const [linkPagamento, setLinkPagamento] = useState<string | null>(null)
   const [motivoAperto, setMotivoAperto] = useState<'pagato' | 'respingi' | 'annulla' | null>(null)
   const [scaricando, setScaricando] = useState(false)
 
@@ -202,6 +204,13 @@ export function RichiestaView() {
                       <AlertDescription className="text-inherit">Il cliente ha caricato la contabile del bonifico: aprila dalla timeline (graffetta), poi conferma il pagamento o respingi la contabile.</AlertDescription>
                     </Alert>
                   )}
+                  {linkPagamento && (
+                    <div className="flex flex-wrap items-center gap-2 rounded-lg border p-3 text-sm">
+                      <span className="shrink-0">Link di pagamento:</span>
+                      <a href={linkPagamento} target="_blank" rel="noreferrer" className="min-w-0 flex-1 truncate hover:underline">{linkPagamento}</a>
+                      <Button size="sm" variant="outline" onClick={() => navigator.clipboard.writeText(linkPagamento).then(() => toast.success('Link copiato'), () => toast.error('Copia non riuscita.'))}>Copia</Button>
+                    </div>
+                  )}
                   <div className="grid gap-x-4 gap-y-3 sm:grid-cols-3">
                     <Info label="Preferenza cliente">{etichetta(d.preferenzaPagamento)}</Info>
                     <Info label="Metodo">{etichetta(d.metodoPagamento)}</Info>
@@ -252,6 +261,14 @@ export function RichiestaView() {
                           scrivi.mutate({ path: `/incidenti/${id}/pagamento/contabile`, body: form }, { onSuccess: () => toast.success('Contabile caricata: ora è da verificare.') })
                         }} />
                       </Button>}
+                      {d.statoId === IN_ATTESA_ATTIVAZIONE && (
+                        <Button size="sm" disabled={scrivi.isPending} onClick={async () => {
+                          if (await conferma({ titolo: 'Invia link di pagamento', testo: 'Il cliente riceverà un\'email con il link per pagare con carta.', conferma: 'Invia' }))
+                            scrivi.mutate({ path: `/incidenti/${id}/pagamento/link`, body: {} }, {
+                              onSuccess: r => { setLinkPagamento((r as { url: string }).url); toast.success('Link di pagamento inviato') },
+                            })
+                        }}>Invia link di pagamento</Button>
+                      )}
                       {d.pagamento !== 'ContabileDaVerificare' && (
                         <Button size="sm" variant="outline" disabled={scrivi.isPending} onClick={() => setMotivoAperto('pagato')}>Segna come pagato</Button>
                       )}
@@ -461,8 +478,12 @@ function InviaContratto({ id, ticket, preferenza, aperto, onChiudi, scrivi }: {
   const [corpo, setCorpo] = useState<string | null>(null)
   const [campi, setCampi] = useState<CampoEmail[]>([])
   const [attesa, setAttesa] = useState(false)
-  const scelto = metodo ?? preferenza
-  const opzioni = [{ value: 'Carta', label: 'Carta (pagamento insieme alla firma)' }, { value: 'Bonifico', label: 'Bonifico' }]
+  const scelto = metodo ?? (preferenza === 'Carta' ? 'Carta' : 'Bonifico')
+  const opzioni = [
+    { value: 'Carta', label: 'Carta nella busta (pagamento insieme alla firma)' },
+    { value: 'CartaLink', label: 'Carta con link di pagamento dopo la firma' },
+    { value: 'Bonifico', label: 'Bonifico' },
+  ]
   // Come nel modello: avviso subito, il Backend ricontrolla comunque.
   const mancanti = corpo === null ? [] : campi.filter(c => c.obbligatorio && !corpo.includes(`{{${c.chiave}}}`)).map(c => c.etichetta)
 

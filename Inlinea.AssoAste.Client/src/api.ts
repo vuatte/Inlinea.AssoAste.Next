@@ -172,6 +172,6 @@ export interface SchedaCliente {
 /** Etichette leggibili per stati di contratto/pagamento e metodi (valori = nomi enum del Backend). */
 export const etichettePagamento: Record<string, string> = {
   DaPagare: 'Da pagare', ContabileDaVerificare: 'Contabile da verificare', Pagato: 'Pagato', ContabileRespinta: 'Contabile respinta',
-  Carta: 'Carta', Bonifico: 'Bonifico', Generato: 'Generato', Inviato: 'Inviato', Firmato: 'Firmato', Rifiutato: 'Rifiutato',
+  Carta: 'Carta', CartaLink: 'Carta con link Stripe', Bonifico: 'Bonifico', Generato: 'Generato', Inviato: 'Inviato', Firmato: 'Firmato', Rifiutato: 'Rifiutato',
 }
 export const etichetta = (v: string | null | undefined) => (v && etichettePagamento[v]) || v || '—'
