@@ -154,9 +154,12 @@ public partial class ContrattoService
             avvisi.Add("Importo pagato con Stripe diverso dal totale della richiesta: verificare.");
         if (i.StatoId != InAttesaAttivazione)
             avvisi.Add("Pagamento Stripe su una richiesta non più in attesa di attivazione: valutare il rimborso.");
+        if (i.Contratto is not (StatoContratto.Firmato or StatoContratto.Inviato))
+            avvisi.Add("Pagamento Stripe con contratto non firmato: verificare ed eventualmente rimborsare.");
 
         // Prima il salvataggio: se fallisce Stripe ritenta e non parte nessun avviso doppio.
         await SalvaEAttiva(i, ct);
+        await RileggiEAttiva(i, ct);
         foreach (var testo in avvisi) await AvvisaStaff(i, testo, ct);
     }
 }

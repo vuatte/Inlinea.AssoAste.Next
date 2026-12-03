@@ -44,8 +44,24 @@ public sealed class ContrattoTests : IDisposable
     sealed class DbFallibile(DbContextOptions<AssoAsteDbContext> o) : AssoAsteDbContext(o)
     {
         public bool FallisciSalvataggio { get; set; }
-        public override Task<int> SaveChangesAsync(CancellationToken ct = default) =>
-            FallisciSalvataggio ? throw new InvalidOperationException("Salvataggio simulato fallito.") : base.SaveChangesAsync(ct);
+        /// <summary>Eseguita una volta prima del prossimo salvataggio: simula l'altro webhook che scrive nel frattempo.</summary>
+        public Func<Task>? PrimaDelSalvataggio { get; set; }
+        public override async Task<int> SaveChangesAsync(CancellationToken ct = default)
+        {
+            if (FallisciSalvataggio) throw new InvalidOperationException("Salvataggio simulato fallito.");
+            if (PrimaDelSalvataggio is { } h) { PrimaDelSalvataggio = null; await h(); }
+            return await base.SaveChangesAsync(ct);
+        }
+    }
+
+    string _nomeDb = "";
+
+    /// <summary>Modifica la richiesta da un altro DbContext (come farebbe l'altro webhook), senza toccare quello del servizio.</summary>
+    async Task ModificaAltrove(Action<Incident> m)
+    {
+        await using var altro = new AssoAsteDbContext(new DbContextOptionsBuilder<AssoAsteDbContext>().UseInMemoryDatabase(_nomeDb).Options);
+        m(await altro.Incidenti.SingleAsync(x => x.Id == _id));
+        await altro.SaveChangesAsync();
     }
 
     sealed class DocuSignFinto : IDocuSign
@@ -88,7 +104,8 @@ public sealed class ContrattoTests : IDisposable
         _docusign = new();
         _stripe = new();
         var cfg = new ConfigurationBuilder().AddInMemoryCollection(destinatariStaff is null ? [] : [new("Acquisto:DestinatariStaff", destinatariStaff)]).Build();
-        _db = new DbFallibile(new DbContextOptionsBuilder<AssoAsteDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+        _nomeDb = Guid.NewGuid().ToString();
+        _db = new DbFallibile(new DbContextOptionsBuilder<AssoAsteDbContext>().UseInMemoryDatabase(_nomeDb).Options);
         _db.Database.EnsureCreated();
         await SeedModelliEmail.Esegui(_db);
         var contatto = new Contatto { Nome = "Tadej", Cognome = "Pogacar", Email = "tadej@example.com" };
@@ -885,5 +902,94 @@ public sealed class ContrattoTests : IDisposable
         await Modifica(i => i.StatoId = 7);
         await Assert.ThrowsAsync<ContrattoNonValidoException>(() => _svc.InviaLinkPagamento(_id, "DOM\\staff", null, default));
         Assert.Empty(_trasporto.Inviati);
+    }
+
+    // --- Revisione finale: pagamento prima della firma, webhook concorrenti ---
+
+    [Fact]
+    public async Task Invia_Carta_GiaPagata_BustaSenzaImporto()
+    {   // pagata con il link prima della firma, poi reinviata con "Carta": niente secondo addebito in DocuSign
+        await Setup();
+        await Modifica(i => i.StatoPagamento = StatoPagamento.Pagato);
+        await _svc.Invia(_id, MetodoPagamento.Carta, null, "DOM\\staff", null, default);
+        Assert.Null(Assert.Single(_docusign.Create).Importo);
+    }
+
+    [Fact]
+    public async Task Rifiutata_ScadeSessioneStripeAperta()
+    {
+        await Inviata(MetodoPagamento.CartaLink);
+        await Modifica(i => i.StripeSessionId = "cs_aperta");
+        await _svc.BustaRifiutata("env-1", "No", default);
+        Assert.Equal(["scadi:cs_aperta"], _stripe.Chiamate);
+        Assert.Null((await Ricarica()).StripeSessionId);
+    }
+
+    [Fact]
+    public async Task SegnaPagato_ScadeSessioneStripeAperta()
+    {
+        await Setup();
+        await Firmato(MetodoPagamento.CartaLink);
+        await Modifica(i => i.StripeSessionId = "cs_aperta");
+        await _svc.SegnaPagato(_id, "Bonifico ricevuto", "DOM\\staff", null, default);
+        Assert.Equal(["scadi:cs_aperta"], _stripe.Chiamate);
+        Assert.Null((await Ricarica()).StripeSessionId);
+    }
+
+    [Fact]
+    public async Task ConfermaContabile_ScadeSessioneStripeAperta()
+    {
+        await Setup();
+        await Firmato(MetodoPagamento.Bonifico);
+        await _svc.CaricaContabile(_id, "c.pdf", Pdf(), 4, null, null, default);
+        await Modifica(i => i.StripeSessionId = "cs_aperta");
+        await _svc.ConfermaContabile(_id, "DOM\\staff", null, default);
+        Assert.Equal(["scadi:cs_aperta"], _stripe.Chiamate);
+        Assert.Null((await Ricarica()).StripeSessionId);
+    }
+
+    [Fact]
+    public async Task Completata_Carta_GiaPagata_PagatoInBusta_PagamentoInEccessoEAvviso()
+    {
+        await Inviata(MetodoPagamento.Carta);
+        await Modifica(i => i.StatoPagamento = StatoPagamento.Pagato);
+        await _svc.BustaCompletata("env-1", "payment_complete", default);
+        var r = await Ricarica();
+        Assert.Equal(3, r.StatoId); // firmata e già pagata: attivata
+        Assert.Contains(await Timeline(), a => a.Oggetto == "Pagamento in eccesso" && a.Corpo!.Contains("env-1"));
+        Assert.DoesNotContain(await Timeline(), a => a.Oggetto == "Pagamento con carta ricevuto in DocuSign");
+        Assert.Contains("Pagamento doppio", Assert.Single(AlloStaff).Email.Html);
+    }
+
+    [Fact]
+    public async Task Completata_Carta_GiaPagata_SenzaPagamentoInBusta_AttivaSenzaAvvisi()
+    {   // busta Carta senza importo perché già pagata: nessun avviso "non confermato"
+        await Setup();
+        await Modifica(i => i.StatoPagamento = StatoPagamento.Pagato);
+        await _svc.Invia(_id, MetodoPagamento.Carta, null, "DOM\\staff", null, default);
+        await _svc.BustaCompletata("env-1", null, default);
+        Assert.Equal(3, (await Ricarica()).StatoId);
+        Assert.Empty(AlloStaff);
+    }
+
+    [Fact]
+    public async Task Completata_CartaLink_PagamentoStripeConcorrente_AttivataSenzaEmailLink()
+    {   // il webhook Stripe salva il pagamento dopo che quello DocuSign ha letto la richiesta
+        await Inviata(MetodoPagamento.CartaLink);
+        _db.PrimaDelSalvataggio = () => ModificaAltrove(i => i.StatoPagamento = StatoPagamento.Pagato);
+        await _svc.BustaCompletata("env-1", null, default);
+        var r = await Ricarica();
+        Assert.Equal((StatoContratto.Firmato, StatoPagamento.Pagato, 3), (r.Contratto, r.StatoPagamento, r.StatoId));
+        Assert.Empty(AlCliente);
+    }
+
+    [Fact]
+    public async Task PagamentoStripe_FirmaConcorrente_Attivata()
+    {   // il webhook DocuSign salva la firma dopo che quello Stripe ha letto la richiesta
+        await Inviata(MetodoPagamento.CartaLink);
+        _db.PrimaDelSalvataggio = () => ModificaAltrove(i => i.Contratto = StatoContratto.Firmato);
+        await _svc.PagamentoStripe("cs_1", "pi_1", _id, AmbientePagamento.TotaleCentesimi, default);
+        var r = await Ricarica();
+        Assert.Equal((StatoContratto.Firmato, StatoPagamento.Pagato, 3), (r.Contratto, r.StatoPagamento, r.StatoId));
     }
 }

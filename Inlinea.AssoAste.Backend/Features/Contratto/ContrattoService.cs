@@ -158,16 +158,19 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
 
         var canale = await impostazioni.CanaleEmailFirma(ct); // letto prima di qualsiasi chiamata remota
         if (i.Contratto == StatoContratto.Inviato && i.DocuSignEnvelopeId is { } vecchia) await Annulla(vecchia, "Documento annullato.", ct);
+        // Prima di creare la busta, non nella finestra busta creata / non salvata. Contratto nuovo: nessuna sessione Stripe del precedente resta pagabile.
+        await ScadiSessioneAperta(i, ct);
+        // Già pagata (es. con il link prima della firma): la busta non chiede di nuovo l'importo.
+        var importo = metodo == MetodoPagamento.Carta && i.StatoPagamento != StatoPagamento.Pagato ? totale : (decimal?)null;
         string busta;
         try
         {
             busta = await docusign.CreaBusta(new BustaDaInviare(NomeFile(i), pdf, new FirmatarioBusta(c.Id, nome, mail),
-                metodo == MetodoPagamento.Carta ? totale : null, RichiesteContract.TicketNumber(i), testo.Oggetto, testo.Testo, canale == CanaleEmailFirma.DocuSign), ct);
+                importo, RichiesteContract.TicketNumber(i), testo.Oggetto, testo.Testo, canale == CanaleEmailFirma.DocuSign), ct);
         }
         catch (DocuSignException e) { throw new ContrattoNonValidoException(e.Message); }
 
         invio.Corpo += $"\nBusta: {busta}";
-        await ScadiSessioneAperta(i, ct); // contratto nuovo: nessuna sessione Stripe del precedente resta pagabile
         // Codice già pronto al ritorno dalla firma sul sito, che può precedere il webhook DocuSign.
         if (metodo == MetodoPagamento.CartaLink) AssicuraCodice(i);
         i.DocuSignEnvelopeId = busta;
@@ -285,6 +288,7 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
         i.StatoPagamento = StatoPagamento.Pagato;
         i.AggiornatoIl = DateTime.UtcNow;
         Registra(i, "Pagamento registrato dallo staff", motivo.Trim(), autore);
+        await ScadiSessioneAperta(i, ct); // pagata: il link Stripe aperto non serve più
         if (account is not null) await assegnazione.Assegna(i, account, ct);
         await SalvaEAttiva(i, ct);
     }
@@ -341,6 +345,7 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
         i.StatoPagamento = StatoPagamento.Pagato;
         i.AggiornatoIl = DateTime.UtcNow;
         Registra(i, "Contabile del bonifico confermata: pagamento registrato", null, autore);
+        await ScadiSessioneAperta(i, ct);
         if (account is not null) await assegnazione.Assegna(i, account, ct);
         await SalvaEAttiva(i, ct);
     }
@@ -372,9 +377,22 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
     /// <summary>Spec par. 5: firmato + pagato → AttivazioneCompletata nello stesso salvataggio (lo stato salva anche le modifiche in sospeso).</summary>
     async Task SalvaEAttiva(Incident i, CancellationToken ct)
     {
-        if (i.Contratto == StatoContratto.Firmato && i.StatoPagamento == StatoPagamento.Pagato && i.StatoId == InAttesaAttivazione)
+        if (DaAttivare(i))
             await stati.Applica(i.Id, "AttivazioneCompletata", "sistema", ct: ct);
         else
             await db.SaveChangesAsync(ct);
+    }
+
+    static bool DaAttivare(Incident i) =>
+        i.Contratto == StatoContratto.Firmato && i.StatoPagamento == StatoPagamento.Pagato && i.StatoId == InAttesaAttivazione;
+
+    /// <summary>
+    /// Webhook DocuSign e Stripe concorrenti: ognuno ha letto lo stato vecchio e salvato solo le proprie colonne.
+    /// Riletta la richiesta dal DB, si attiva se ora risulta firmata e pagata.
+    /// </summary>
+    async Task RileggiEAttiva(Incident i, CancellationToken ct)
+    {
+        await db.Entry(i).ReloadAsync(ct);
+        if (DaAttivare(i)) await stati.Applica(i.Id, "AttivazioneCompletata", "sistema", ct: ct);
     }
 }

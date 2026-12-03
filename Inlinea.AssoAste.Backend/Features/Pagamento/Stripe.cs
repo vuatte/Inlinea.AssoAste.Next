@@ -24,7 +24,7 @@ public interface IStripe
     Task ScadiSessione(string sessionId, CancellationToken ct);
 }
 
-public class StripeException(string messaggio) : Exception(messaggio);
+public class StripeException(string messaggio, Exception? interna = null) : Exception(messaggio, interna);
 
 /// <summary>Verifica dell'intestazione Stripe-Signature (t=...,v1=...).</summary>
 public static class StripeFirma

@@ -102,7 +102,14 @@ if (string.IsNullOrWhiteSpace(app.Configuration["Stripe:WebhookSecret"]))
     app.Logger.LogWarning("Stripe:WebhookSecret mancante: webhook Stripe: tutte le notifiche saranno rifiutate.");
 if (string.IsNullOrWhiteSpace(app.Configuration["Stripe:UrlPagamento"]))
     app.Logger.LogWarning("Stripe:UrlPagamento mancante: i link di pagamento Stripe non potranno essere composti.");
-app.UseSerilogRequestLogging();
+// Come il default di Serilog, ma con il codice di /paga mascherato (i log restano 90 giorni).
+app.UseSerilogRequestLogging(o => o.GetMessageTemplateProperties = (http, path, ms, stato) =>
+[
+    new("RequestMethod", new Serilog.Events.ScalarValue(http.Request.Method)),
+    new("RequestPath", new Serilog.Events.ScalarValue(Inlinea.AssoAste.Backend.Features.Pagamento.PagamentoEndpoints.PathPerLog(path))),
+    new("StatusCode", new Serilog.Events.ScalarValue(stato)),
+    new("Elapsed", new Serilog.Events.ScalarValue(ms)),
+]);
 if (app.Environment.IsDevelopment()) app.MapOpenApi();
 app.UseHttpsRedirection();
 if (app.Environment.IsDevelopment()) app.UseCors();

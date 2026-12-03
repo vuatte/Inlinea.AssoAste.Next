@@ -267,6 +267,25 @@ public class PagamentoLinkTests
         Assert.Contains(a.Avvisi, h => h.Contains("Pagamento Stripe su una richiesta non più in attesa di attivazione: valutare il rimborso."));
     }
 
+    [Theory]
+    [InlineData(StatoContratto.Rifiutato)]
+    [InlineData(StatoContratto.Generato)]
+    public async Task Pagamento_ContrattoNonFirmatoNeInviato_RegistratoEAvvisoStaff(StatoContratto contratto)
+    {
+        var a = await AmbientePagamento.Crea(i => i.Contratto = contratto);
+        await a.Svc.PagamentoStripe("cs_1", "pi_1", a.Id, AmbientePagamento.TotaleCentesimi, default);
+        Assert.Equal(StatoPagamento.Pagato, (await a.Ricarica()).StatoPagamento);
+        Assert.Contains(a.Avvisi, h => h.Contains("Pagamento Stripe con contratto non firmato: verificare ed eventualmente rimborsare."));
+    }
+
+    [Fact]
+    public async Task Pagamento_ContrattoInviato_NessunAvvisoNonFirmato()
+    {
+        var a = await AmbientePagamento.Crea(i => i.Contratto = StatoContratto.Inviato);
+        await a.Svc.PagamentoStripe("cs_1", "pi_1", a.Id, AmbientePagamento.TotaleCentesimi, default);
+        Assert.Empty(a.Avvisi);
+    }
+
     [Fact]
     public async Task Pagamento_RichiestaSconosciuta_NessunEffetto()
     {
@@ -284,6 +303,14 @@ public class PagamentoLinkTests
         Assert.Matches(new Regex("^[A-Za-z0-9_-]{43}$"), c2);
         Assert.NotEqual(c1, c2);
     }
+
+    [Theory]
+    [InlineData("/paga/AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_abcd", "/paga/AbCdEf…")]
+    [InlineData("/backend/PAGA/AbCdEfGhIjKl?x=1", "/backend/PAGA/AbCdEf…")]
+    [InlineData("/paga/abc", "/paga/abc")]
+    [InlineData("/api/richieste/1", "/api/richieste/1")]
+    public void PathPerLog_CodiceDiPagaMascherato(string path, string atteso) =>
+        Assert.Equal(atteso, PagamentoEndpoints.PathPerLog(path));
 
     [Fact]
     public async Task UrlPagamento_BaseSenzaBarraFinale()

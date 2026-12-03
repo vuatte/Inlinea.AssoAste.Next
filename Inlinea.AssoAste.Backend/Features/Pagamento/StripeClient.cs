@@ -28,7 +28,8 @@ public class StripeClient(HttpClient http, IOptions<StripeOptions> opzioni, ILog
             new("metadata[ticket]", s.Ticket),
             new("success_url", s.SuccessUrl),
             new("cancel_url", s.CancelUrl),
-            new("expires_at", (_t.GetUtcNow().ToUnixTimeSeconds() + 86400).ToString(CultureInfo.InvariantCulture)),
+            // Stripe accetta al massimo 24 h: 23 h lasciano margine allo scarto d'orologio tra noi e Stripe.
+            new("expires_at", (_t.GetUtcNow().ToUnixTimeSeconds() + 82800).ToString(CultureInfo.InvariantCulture)),
         };
         if (!string.IsNullOrWhiteSpace(s.Email)) form.Add(new("customer_email", s.Email));
 
@@ -67,7 +68,7 @@ public class StripeClient(HttpClient http, IOptions<StripeOptions> opzioni, ILog
         }
         catch (Exception e) when (e is HttpRequestException || (e is TaskCanceledException && !ct.IsCancellationRequested))
         {
-            throw new StripeException("Stripe non raggiungibile.");
+            throw new StripeException("Stripe non raggiungibile.", e);
         }
     }
 

@@ -66,7 +66,7 @@ public class StripeClientTests
         Assert.Equal("T1", f["metadata[ticket]"]);
         Assert.Equal("https://s/ok", f["success_url"]);
         Assert.Equal("https://s/ko", f["cancel_url"]);
-        Assert.Equal((Adesso.ToUnixTimeSeconds() + 86400).ToString(), f["expires_at"]);
+        Assert.Equal((Adesso.ToUnixTimeSeconds() + 82800).ToString(), f["expires_at"]); // 23 h
     }
 
     [Fact]
@@ -104,10 +104,11 @@ public class StripeClientTests
     }
 
     [Fact]
-    public async Task CreaSessione_RetePersa_StripeException()
+    public async Task CreaSessione_RetePersa_StripeExceptionConCausa()
     {
         var h = new Fake(_ => throw new HttpRequestException("down"));
-        await Assert.ThrowsAsync<StripeException>(() => Client(h).CreaSessione(Sessione(), CancellationToken.None));
+        var e = await Assert.ThrowsAsync<StripeException>(() => Client(h).CreaSessione(Sessione(), CancellationToken.None));
+        Assert.IsType<HttpRequestException>(e.InnerException);
     }
 
     [Fact]

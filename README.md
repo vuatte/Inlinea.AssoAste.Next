@@ -238,8 +238,12 @@ Con il contratto inviato e non ancora pagato, il pulsante "Rimanda email di firm
 - **Carta con link dopo la firma**: nessun pagamento nella busta; a firma completata il cliente riceve un link `/paga/<codice>` che apre una pagina Stripe Checkout (solo carta).
 - **Bonifico**: il cliente paga fuori da Stripe e carica la contabile.
 
+Quando usarle: la carta nella busta è la strada normale per chi paga con carta; il link serve quando il pagamento nella busta non va bene (es. il cliente vuole firmare subito e pagare dopo) o per recuperare un pagamento non arrivato; il bonifico per chi non vuole o non può usare la carta.
+
+**Dove compare il link.** Con "Carta con link" l'email con il link parte da sola appena DocuSign notifica la firma. Dalla scheda richiesta, a contratto firmato e non pagato, il pulsante "Invia link di pagamento" lo (ri)spedisce, anche partendo da Bonifico o Carta (il metodo diventa "Carta con link"). Sul sito il cliente trova "Paga ora" in «Servizi acquistati» (area riservata, a contratto firmato) e nella pagina di ritorno dalla firma, solo se DocuSign segnala la firma completata.
+
 **Configurazione** (valori solo nei user-secrets o nella configurazione del server, mai nel repo; senza di loro il Backend avvisa all'avvio):
-1. `Stripe:SecretKey`: Dashboard Stripe in modalità **test**, Developers › API keys; meglio una chiave "restricted" (`rk_test_…`) con scrittura solo su Checkout Sessions. In produzione la chiave live (`sk_live_…`/`rk_live_…`) va solo sul server.
+1. `Stripe:SecretKey`: Dashboard Stripe in modalità **test**, Developers › API keys. Una chiave "restricted" (`rk_test_…`) limitata alle Checkout Sessions dovrebbe bastare, ma i permessi minimi sono da verificare in modalità test (creazione e scadenza della sessione) prima di usarla. In produzione la chiave live (`sk_live_…`/`rk_live_…`) va solo sul server.
 
    ```powershell
    $k = (Read-Host 'Chiave Stripe' -MaskInput).Trim(); if ($k -match '^(sk|rk)_test_' -and $k.Length -ge 32) { dotnet user-secrets set 'Stripe:SecretKey' $k --project Inlinea.AssoAste.Backend | Out-Null; "Salvata ($($k.Length) caratteri)" } else { "Errore: chiave non valida ($($k.Length) caratteri; deve iniziare con sk_test_ o rk_test_)" }
@@ -252,12 +256,15 @@ Con il contratto inviato e non ancora pagato, il pulsante "Rimanda email di firm
 3. `Stripe:UrlPagamento`: indirizzo pubblico di `/paga` del Backend, ad esempio `dotnet user-secrets set "Stripe:UrlPagamento" "https://<backend>/paga" --project Inlinea.AssoAste.Backend`.
 4. Migration `PagamentoLinkStripe` (`Inlinea.AssoAste.Backend\scripts\aggiorna-db.ps1`).
 
+Gli snippet qui e in 7.1 passano il segreto come argomento di `dotnet user-secrets set`: per un attimo è visibile nell'elenco dei processi locali. Va bene sulla propria macchina di sviluppo, non su un server condiviso.
+
 **Prova in locale**: Stripe deve raggiungere il Backend, quindi serve un tunnel come in 7.1 (endpoint `https://<tunnel>/webhooks/stripe` in Dashboard in modalità test, `Stripe:UrlPagamento` = `https://<tunnel>/paga`). Carte di prova: `4242 4242 4242 4242` (pagamento riuscito), `4000 0027 6000 3184` (richiede 3D Secure); scadenza futura, CVC e CAP qualsiasi.
 
 **Cose da sapere**
 - Il pagamento si registra solo quando il webhook arriva con pagamento effettivamente incassato; un `checkout.session.completed` senza incasso viene solo scritto nel log (avviso) e non registra nulla.
 - `/paga/<codice>` è una GET e a ogni visita fa scadere la sessione Checkout precedente: uno scanner di email che apre il link può far scadere una pagina che il cliente ha già aperta. Basta riaprire il link.
 - Gli endpoint anonimi `/paga` e `/webhooks/*` hanno un limite per IP (10 al minuto per `/paga`, 60 per i webhook; oltre risponde 429) e i webhook rifiutano corpi oltre 256 KB (413). Il limite usa l'IP della connessione: se un domani si mette un reverse proxy davanti al Backend, va configurato `UseForwardedHeaders` con `KnownProxies`, altrimenti tutti i clienti appaiono con l'IP del proxy.
+- Il log del Backend scrive solo i primi 6 caratteri del codice di `/paga`, ma i log di IIS (W3C) registrano l'URL completo: in produzione valutarne conservazione e accesso (con il codice si apre la pagina di pagamento, che mostra importo, servizi ed email del cliente).
 
 ---
 

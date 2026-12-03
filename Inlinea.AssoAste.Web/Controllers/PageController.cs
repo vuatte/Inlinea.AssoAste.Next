@@ -17,11 +17,12 @@ public class PageController(IAccountSito account, ILogger<PageController> log) :
     };
 
     [Route("contrattofirmato")]
-    public async Task<IActionResult> ContratoFirmato(Guid? pratica, CancellationToken ct)
+    public async Task<IActionResult> ContratoFirmato(Guid? pratica, [FromQuery(Name = "event")] string? evento, CancellationToken ct)
     {
         ViewBag.Page = "ContratoFirmato";
         // Il link compare solo se la pratica è tra quelle dell'utente autenticato: l'id da solo non basta.
-        if (pratica is { } id && User.Identity?.IsAuthenticated == true)
+        // DocuSign torna qui per ogni esito (cancel, decline, ...): "Paga ora" solo a firma completata.
+        if (pratica is { } id && User.Identity?.IsAuthenticated == true && string.Equals(evento, "signing_complete", StringComparison.OrdinalIgnoreCase))
         {
             try
             {

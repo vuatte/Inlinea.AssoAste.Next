@@ -14,6 +14,14 @@ public static class PagamentoEndpoints
         app.MapPost("/webhooks/stripe", WebhookAsync).AllowAnonymous().RequireRateLimiting(EndpointAnonimi.PolicyWebhook);
     }
 
+    /// <summary>Path per i log delle richieste: il codice di /paga vale come credenziale, se ne tengono i primi 6 caratteri.</summary>
+    public static string PathPerLog(string path)
+    {
+        const string prefisso = "/paga/";
+        var k = path.IndexOf(prefisso, StringComparison.OrdinalIgnoreCase); // anche sotto un'applicazione IIS (/backend/paga/...)
+        return k < 0 || path.Length <= k + prefisso.Length + 6 ? path : path[..(k + prefisso.Length + 6)] + "…";
+    }
+
     /// <summary>303 verso un URL costruito dal Backend (Stripe o pagina esito del sito), mai preso dalla richiesta.</summary>
     public static async Task<IResult> PagaAsync(string codice, HttpResponse res, ContrattoService svc, CancellationToken ct)
     {

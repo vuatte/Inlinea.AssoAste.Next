@@ -35,25 +35,34 @@ public partial class ContrattoService
         if (i.MetodoPagamento == MetodoPagamento.Carta)
         {
             // In demo (2026-12-03) DocuSign manda "payment_complete"; "paid" resta accettato per sicurezza.
-            if (string.Equals(statoPagamento, "payment_complete", StringComparison.OrdinalIgnoreCase) || string.Equals(statoPagamento, "paid", StringComparison.OrdinalIgnoreCase))
+            var pagatoInBusta = string.Equals(statoPagamento, "payment_complete", StringComparison.OrdinalIgnoreCase) || string.Equals(statoPagamento, "paid", StringComparison.OrdinalIgnoreCase);
+            if (pagatoInBusta && i.StatoPagamento == StatoPagamento.Pagato)
+            {   // già pagata (es. con il link Stripe): i soldi sono arrivati due volte
+                Registra(i, "Pagamento in eccesso", $"Pagamento con carta ricevuto in DocuSign su una richiesta già pagata.\nBusta: {envelopeId}");
+                avvisi.Add("Pagamento doppio: pagamento con carta in DocuSign su una richiesta già pagata. Rimborsare.");
+            }
+            else if (pagatoInBusta)
             {
                 pagatoOra = true;
                 i.StatoPagamento = StatoPagamento.Pagato;
                 Registra(i, "Pagamento con carta ricevuto in DocuSign", null);
             }
-            else avvisi.Add("Contratto firmato ma pagamento con carta non confermato da DocuSign: verificare.");
+            else if (i.StatoPagamento != StatoPagamento.Pagato) avvisi.Add("Contratto firmato ma pagamento con carta non confermato da DocuSign: verificare.");
         }
         if (i.StatoId != InAttesaAttivazione)
             avvisi.Add($"Contratto firmato{(pagatoOra ? " e pagato" : "")} su una richiesta non più in attesa di attivazione: valutare il rimborso.");
 
-        // Carta con link: il pagamento non è atteso nella busta (nessun avviso "non confermato"); il link parte dopo il salvataggio.
-        var inviaLink = i.MetodoPagamento == MetodoPagamento.CartaLink && i.StatoPagamento != StatoPagamento.Pagato && i.StatoId == InAttesaAttivazione;
+        // Carta con link: il pagamento non è atteso nella busta (nessun avviso "non confermato"); il codice si salva con la firma.
+        static bool LinkDaInviare(Incident x) => x.MetodoPagamento == MetodoPagamento.CartaLink && x.StatoPagamento != StatoPagamento.Pagato && x.StatoId == InAttesaAttivazione;
+        var inviaLink = LinkDaInviare(i);
         if (inviaLink) AssicuraCodice(i);
 
         // Prima il salvataggio: se fallisce DocuSign ritenta e non parte nessun avviso doppio.
         await SalvaEAttiva(i, ct);
+        await RileggiEAttiva(i, ct);
         foreach (var testo in avvisi) await AvvisaStaff(i, testo, ct);
-        if (inviaLink)
+        // Deciso dopo la rilettura: se il webhook Stripe ha intanto registrato il pagamento, nessuna email "paga ora".
+        if (inviaLink && LinkDaInviare(i))
         {
             try { await InviaEmailLink(i, null, ct); }
             catch (ContrattoNonValidoException e) { await AvvisaStaff(i, $"{e.Message}. Il contratto è firmato: usare \"Invia link di pagamento\".", ct); }
@@ -84,6 +93,7 @@ public partial class ContrattoService
         i.Contratto = StatoContratto.Rifiutato;
         i.AggiornatoIl = DateTime.UtcNow;
         Registra(i, "Contratto rifiutato dal cliente", motivo);
+        await ScadiSessioneAperta(i, ct); // rifiutato: il link Stripe aperto non deve più incassare
         await db.SaveChangesAsync(ct);
         await AvvisaStaff(i, $"Il cliente ha rifiutato il contratto in DocuSign. Motivo: {motivo ?? "non indicato"}", ct);
     }

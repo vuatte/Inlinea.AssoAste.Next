@@ -266,9 +266,22 @@ public class ListaTicketTests : IDisposable
         var p = Pagabile("Inviato");
         _account.ElencoPratiche.Add(p);
         await Entra();
-        var html = await _client.GetStringAsync($"/contrattofirmato?pratica={p.Id}");
+        var html = await _client.GetStringAsync($"/contrattofirmato?pratica={p.Id}&event=Signing_Complete");
         Assert.Contains("Paga ora", html);
         Assert.Contains("href=\"https://backend.test/paga/abc123?x=1&amp;y=2\"", html);
+    }
+
+    [Theory]
+    [InlineData("&event=cancel")]
+    [InlineData("&event=decline")]
+    [InlineData("&event=ttl_expired")]
+    [InlineData("")]
+    public async Task ContrattoFirmato_FirmaNonCompletata_NessunPagaOra(string evento)
+    {   // DocuSign torna qui per ogni esito: senza firma completata il pagamento non si propone.
+        var p = Pagabile("Inviato");
+        _account.ElencoPratiche.Add(p);
+        await Entra();
+        Assert.DoesNotContain("Paga ora", await _client.GetStringAsync($"/contrattofirmato?pratica={p.Id}{evento}"));
     }
 
     [Fact]
@@ -276,7 +289,7 @@ public class ListaTicketTests : IDisposable
     {
         _account.ElencoPratiche.Add(Pagabile("Firmato"));
         await Entra();
-        var html = await _client.GetStringAsync($"/contrattofirmato?pratica={Guid.NewGuid()}");
+        var html = await _client.GetStringAsync($"/contrattofirmato?pratica={Guid.NewGuid()}&event=signing_complete");
         Assert.DoesNotContain("Paga ora", html);
         Assert.DoesNotContain("backend.test", html);
     }
@@ -286,7 +299,7 @@ public class ListaTicketTests : IDisposable
     {
         var p = Pagabile("Firmato");
         _account.ElencoPratiche.Add(p);
-        var r = await _client.GetAsync($"/contrattofirmato?pratica={p.Id}");
+        var r = await _client.GetAsync($"/contrattofirmato?pratica={p.Id}&event=signing_complete");
         Assert.Equal(HttpStatusCode.OK, r.StatusCode);
         Assert.DoesNotContain("Paga ora", await r.Content.ReadAsStringAsync());
     }
