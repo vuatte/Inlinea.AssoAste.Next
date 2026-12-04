@@ -2,6 +2,8 @@
 
 Back-office AssoAste fuori dal CRM: **Backend** ASP.NET Core .NET 10 (`Inlinea.AssoAste.Backend`) e **Client** React + TanStack + shadcn/ui (`Inlinea.AssoAste.Client`).
 
+Configurazione e pubblicazione sui server: vedi [DEPLOY.md](DEPLOY.md).
+
 | Cosa | Indirizzo locale |
 |---|---|
 | Backend HTTPS | https://localhost:7064 |
