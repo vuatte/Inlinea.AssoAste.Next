@@ -57,6 +57,7 @@ Chiavi necessarie:
 | `Stripe:SecretKey` | pagamento con carta (link Stripe), chiave in modalità test (`sk_test_…` o `rk_test_…`) | vedi 7.2 |
 | `Stripe:WebhookSecret` | firma dei webhook Stripe (`whsec_…`) | vedi 7.2 |
 | `Stripe:UrlPagamento` | indirizzo pubblico di `/paga` sul Backend (es. `https://<backend>/paga`), usato per comporre il link | vedi 7.2 |
+| `DocuSign:UrlFirma` | indirizzo pubblico di `/firma` sul Backend (es. `https://<backend>/firma`), per il pulsante dell'email di firma AssoAste; senza, il pulsante porta all'area riservata | vedi 7.1 |
 
 Facoltative: `Allegati:Root` (cartella allegati, predefinita `App_Data/allegati` dentro il Backend) e `Auth:ServiceTokenAdmins:0` (chi può emettere i token di servizio del sito).
 
@@ -229,7 +230,11 @@ Dal back-office, "Annulla busta" (con motivo, che DocuSign può mostrare al clie
 
 **Email di firma (Configurazione › Impostazioni, solo Admin)**: sceglie chi spedisce al cliente l'email con cui firmare.
 - **DocuSign**: l'email la spedisce DocuSign, con oggetto e testo (solo testo semplice) dal modello «Email della busta DocuSign», grafica e mittente DocuSign; il cliente firma con un clic.
-- **AssoAste**: l'email la spedisce AssoAste con il modello «Invito alla firma del contratto (da AssoAste)», interamente modificabile; il cliente firma da «Servizi acquistati» dopo l'accesso al sito, dove può anche scaricare la copia firmata. DocuSign non invia nessuna email. Per lo stesso motivo, se si annulla la busta ("Annulla busta") DocuSign non avvisa il cliente: lo staff lo informi se serve.
+- **AssoAste**: l'email la spedisce AssoAste con il modello «Invito alla firma del contratto (da AssoAste)», interamente modificabile; il cliente firma dal pulsante dell'email, senza accedere al sito, oppure da «Servizi acquistati» dopo l'accesso (dove può anche scaricare la copia firmata). DocuSign non invia nessuna email.
+  - Il pulsante punta a `/firma/<codice>` del Backend (`DocuSign:UrlFirma`), lo stesso codice del link di pagamento: al clic il Backend chiede a DocuSign l'indirizzo di firma (dura pochi minuti, per questo non è nell'email) e reindirizza. Il link vale finché il contratto è in attesa di firma; dopo (firmato, pagato, busta annullata) il cliente vede "non più disponibile per la firma". Chi ha l'email può firmare, come con l'email di DocuSign.
+  - Senza `DocuSign:UrlFirma` il pulsante porta all'area riservata (all'avvio il Backend avvisa).
+  - All'avvio si creano solo i modelli email mancanti: dove il modello esiste già, in Modelli email usare «Ripristina» su «Invito alla firma del contratto (da AssoAste)», oppure, se è stato personalizzato, aggiungere a mano il pulsante con `{{Link.Firma}}`.
+  - Poiché DocuSign non manda email, se si annulla la busta ("Annulla busta") DocuSign non avvisa il cliente: lo staff lo informi se serve.
 
 Con il contratto inviato e non ancora pagato, il pulsante "Rimanda email di firma" (scheda richiesta) rispedisce l'email secondo il canale in uso. Prima dell'uso va applicata la migration `ImpostazioniCanaleFirma` (`Inlinea.AssoAste.Backend\scripts\aggiorna-db.ps1`).
 

@@ -14,6 +14,7 @@ public class PageController(IAccountSito account, ILogger<PageController> log) :
         ["completato"] = "Pagamento ricevuto: riceverà a breve la conferma.",
         ["annullato"] = "Pagamento non completato. Può riprovare dalla sua area riservata.",
         ["gia-pagato"] = "Questa pratica risulta già pagata.",
+        ["firma-non-disponibile"] = "Il contratto non è più disponibile per la firma: potrebbe essere già firmato o annullato. Per assistenza contatti AssoAste.",
     };
 
     [Route("contrattofirmato")]
@@ -38,7 +39,7 @@ public class PageController(IAccountSito account, ILogger<PageController> log) :
     public IActionResult Pagamento(string? esito)
     {
         ViewBag.Page = "Pagamento";
-        // Solo i quattro esiti noti: il valore ricevuto non finisce mai nella pagina.
+        // Solo gli esiti noti: il valore ricevuto non finisce mai nella pagina.
         ViewBag.Messaggio = esito is not null && EsitiPagamento.TryGetValue(esito, out var m)
             ? m : "Il pagamento non è disponibile per questa pratica. Per assistenza contatti AssoAste.";
         return View();

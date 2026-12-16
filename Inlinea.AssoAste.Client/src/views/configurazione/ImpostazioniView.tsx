@@ -14,7 +14,7 @@ interface Impostazioni { canaleEmailFirma: Canale; modificatoIl: string | null; 
 
 const CANALI: { valore: Canale; descrizione: string }[] = [
   { valore: 'DocuSign', descrizione: 'L\'email la spedisce DocuSign: oggetto e testo dal modello «Email della busta DocuSign», grafica e mittente DocuSign; il cliente firma con un clic.' },
-  { valore: 'AssoAste', descrizione: 'L\'email la spedisce AssoAste con il modello «Invito alla firma del contratto (da AssoAste)», personalizzabile; il cliente firma da «Servizi acquistati» dopo l\'accesso al sito.' },
+  { valore: 'AssoAste', descrizione: 'L\'email la spedisce AssoAste con il modello «Invito alla firma del contratto (da AssoAste)», personalizzabile; il cliente firma dal pulsante nell\'email (o da «Servizi acquistati» dopo l\'accesso al sito).' },
 ]
 
 export function ImpostazioniView() {
