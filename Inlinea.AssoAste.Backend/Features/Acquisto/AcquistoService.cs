@@ -20,7 +20,9 @@ public class AcquistoService(AssoAsteDbContext db)
 {
     const int Creata = 1, InAttesaAttivazione = 2;
 
-    public async Task<AcquistoCreato> Crea(AcquistoRequest r, CancellationToken ct = default)
+    /// <param name="staff">Account di chi la inserisce dal back-office (cliente al telefono): firma la timeline e diventa assegnatario. Null = dal sito.</param>
+    /// <param name="contattoId">Cliente scelto dallo staff (dalla sua scheda): la richiesta va a lui anche se altri contatti hanno la stessa email.</param>
+    public async Task<AcquistoCreato> Crea(AcquistoRequest r, CancellationToken ct = default, string? staff = null, Guid? contattoId = null)
     {
         var email = r.Email?.Trim() ?? "";
         if (!MailAddress.TryCreate(email, out var indirizzo) || indirizzo.Address != email)
@@ -46,11 +48,9 @@ public class AcquistoService(AssoAsteDbContext db)
                 ?? throw new InvalidOperationException("Prodotto Bollo Digitale non configurato.")).ToList()
             : prodotti;
 
-        var emailMinuscola = email.ToLowerInvariant();
-        // Il CRM ha contatti doppi per email: scelta stabile, prima quello collegato all'account del sito, poi l'attivo.
-        var contatto = await db.Contatti.Where(c => c.Email != null && c.Email.Trim().ToLower() == emailMinuscola)
-            .OrderByDescending(c => c.AnagraficaGlobalId != null).ThenByDescending(c => c.Attivo).ThenBy(c => c.Id)
-            .FirstOrDefaultAsync(ct);
+        var contatto = contattoId is { } cid
+            ? await db.Contatti.FirstOrDefaultAsync(c => c.Id == cid, ct) ?? throw new AcquistoNonValidoException("Cliente non trovato.")
+            : await ContattoPerEmail(email, ct);
         if (contatto is null)
         {
             var f = fatturazione;
@@ -78,13 +78,24 @@ public class AcquistoService(AssoAsteDbContext db)
         var nomi = await db.Stati.Where(s => s.Id == Creata || s.Id == InAttesaAttivazione).ToDictionaryAsync(s => s.Id, s => s.Nome, ct);
         i.Attivita.Add(new Attivita
         {
-            IncidentId = i.Id, Tipo = TipoAttivita.CambioStato, Origine = OrigineAttivita.Sistema, Autore = "sistema",
+            IncidentId = i.Id, Tipo = TipoAttivita.CambioStato, Origine = OrigineAttivita.Sistema, Autore = staff ?? "sistema",
             Oggetto = $"{nomi.GetValueOrDefault(Creata, "Creata")} -> {nomi.GetValueOrDefault(InAttesaAttivazione, "In attesa di attivazione")}",
-            Corpo = "Acquisto dal sito",
+            Corpo = staff is null ? "Acquisto dal sito" : "Inserita dallo staff",
         });
+        if (staff is not null) db.IncidentAssegnatari.Add(new IncidentAssegnatario { IncidentId = i.Id, Account = staff });
         db.Incidenti.Add(i);
         await db.SaveChangesAsync(ct);
         return new AcquistoCreato(i.Id, RichiesteContract.TicketNumber(i), contatto.Id);
+    }
+
+    /// <summary>Il contatto a cui l'acquisto con questa email si collega (anche per precompilare il form dello staff).</summary>
+    public Task<Contatto?> ContattoPerEmail(string email, CancellationToken ct = default)
+    {
+        var emailMinuscola = email.Trim().ToLowerInvariant();
+        // Il CRM ha contatti doppi per email: scelta stabile, prima quello collegato all'account del sito, poi l'attivo.
+        return db.Contatti.Where(c => c.Email != null && c.Email.Trim().ToLower() == emailMinuscola)
+            .OrderByDescending(c => c.AnagraficaGlobalId != null).ThenByDescending(c => c.Attivo).ThenBy(c => c.Id)
+            .FirstOrDefaultAsync(ct);
     }
 
     /// <summary>La colonna Titolo è lunga al massimo 500 caratteri (AssoAsteDbContext).</summary>

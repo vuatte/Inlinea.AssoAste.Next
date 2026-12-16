@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useState, type ComponentProps } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getRouteApi, Link, useCanGoBack, useRouter } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
-import { ArrowLeft, LoaderCircle } from 'lucide-react'
+import { ArrowLeft, List, LoaderCircle, Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import { api, etichetta, type ClienteInput, type SchedaCliente } from '@/api'
 import { Campo, Scheda } from '@/components/Scheda'
@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { usePermessi } from '@/lib/auth'
+import { SchedaUtenteSheet } from '@/views/clienti/UtentiRicercheView'
 import { data } from '@/lib/formato'
 
 const route = getRouteApi('/clienti/$id')
@@ -34,6 +35,7 @@ export function ClienteView() {
   const canGoBack = useCanGoBack()
   const can = usePermessi()
   const [modifica, setModifica] = useState(false)
+  const [ricerche, setRicerche] = useState<ComponentProps<typeof SchedaUtenteSheet>['selezionato']>(null)
   const scheda = useQuery({ queryKey: ['cliente', id], queryFn: () => api<SchedaCliente>(`/api/clienti/${id}`) })
 
   const indietro = () => (canGoBack ? router.history.back() : router.navigate({ to: '/' }))
@@ -57,7 +59,20 @@ export function ClienteView() {
               {!c.attivo && <Badge variant="secondary">Disattivato</Badge>}
               {c.daCrm && <Badge variant="outline">Importato dal CRM</Badge>}
             </h1>
-            {can('clienti.modifica') && !modifica && <Button onClick={() => setModifica(true)}>Modifica</Button>}
+            <div className="flex flex-wrap gap-2">
+              {can('ricerche.visualizza') && s.areaPersonale.idAnagrafica != null && (
+                <Button variant="outline" onClick={() => setRicerche({ utente: { idAnagrafica: s.areaPersonale.idAnagrafica!, nome: c.nome, cognome: c.cognome, email: c.email }, tab: 'ricerche' })}>
+                  <List />Ricerche salvate
+                </Button>
+              )}
+              {/* senza email la richiesta non si può creare (serve per la conferma al cliente): prima si aggiunge con "Modifica" */}
+              {can('richieste.gestisci') && (
+                c.email
+                  ? <Button variant="outline" nativeButton={false} render={<Link to="/richieste/nuova" search={{ cliente: id }} />}><Plus />Nuova richiesta</Button>
+                  : <Button variant="outline" disabled title="Aggiungi prima l'e-mail del cliente"><Plus />Nuova richiesta</Button>
+              )}
+              {can('clienti.modifica') && !modifica && <Button onClick={() => setModifica(true)}>Modifica</Button>}
+            </div>
           </div>
 
           <div className="grid items-start gap-4 min-[1100px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -128,6 +143,7 @@ export function ClienteView() {
           </Card>
         </>
       )}
+      <SchedaUtenteSheet selezionato={ricerche} onChiudi={() => setRicerche(null)} onTab={tab => setRicerche(r => r && { ...r, tab })} />
     </div>
   )
 }

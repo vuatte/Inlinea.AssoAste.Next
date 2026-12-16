@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { getRouteApi, Link } from '@tanstack/react-router'
 import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table'
-import { RefreshCw } from 'lucide-react'
+import { Plus, RefreshCw } from 'lucide-react'
 import { api, etichetta, type Assegnatario, type Elenco, type RichiestaRiga, type Stato } from '@/api'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { DataTable } from '@/components/DataTable'
 import { IntestazioneOrdinabile } from '@/components/IntestazioneOrdinabile'
 import { Paginazione } from '@/components/Paginazione'
+import { usePermessi } from '@/lib/auth'
 import { data, dataRelativa } from '@/lib/formato'
 import { classiEsito, classiStato } from '@/lib/stati'
 import { cn } from '@/lib/utils'
@@ -81,6 +82,7 @@ const NESSUNA: RichiestaRiga[] = []
 export function RichiesteView() {
   const ricerca = route.useSearch()
   const navigate = route.useNavigate()
+  const can = usePermessi()
   const pagina = ricerca.page ?? 1
   const perPagina = DIMENSIONI.includes(ricerca.pageSize ?? 0) ? ricerca.pageSize! : 25
 
@@ -146,7 +148,10 @@ export function RichiesteView() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">Richieste</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-2xl font-semibold">Richieste</h1>
+        {can('richieste.gestisci') && <Button nativeButton={false} render={<Link to="/richieste/nuova" />}><Plus />Nuova richiesta</Button>}
+      </div>
 
       <div role="tablist" aria-label="Filtra per stato" className="flex flex-wrap gap-1.5">
         {schede.map(s => (

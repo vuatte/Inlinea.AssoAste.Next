@@ -295,8 +295,9 @@ function RigaIcona({ icona, label, children }: { icona: ReactNode; label: string
   )
 }
 
-function SchedaUtenteSheet({ selezionato, onChiudi, onTab }: {
-  selezionato: { utente: UtenteRicerche; tab: string } | null; onChiudi: () => void; onTab: (tab: string) => void
+/** Drawer con anagrafica e ricerche salvate di un utente del sito; usato anche dalla scheda cliente. */
+export function SchedaUtenteSheet({ selezionato, onChiudi, onTab }: {
+  selezionato: { utente: Pick<UtenteRicerche, 'idAnagrafica' | 'nome' | 'cognome' | 'email'>; tab: string } | null; onChiudi: () => void; onTab: (tab: string) => void
 }) {
   const can = usePermessi()
   const id = selezionato?.utente.idAnagrafica

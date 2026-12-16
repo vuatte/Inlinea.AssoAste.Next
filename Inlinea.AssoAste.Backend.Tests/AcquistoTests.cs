@@ -60,6 +60,33 @@ public class AcquistoTests
     }
 
     [Fact]
+    public async Task Crea_DalloStaff_AssegnataAChiLaInserisceNelloStessoSalvataggio()
+    {
+        using var db = Db();
+        var r = await new AcquistoService(db).Crea(R([B.Id]), staff: @"DOM\anna");
+
+        Assert.Equal(@"DOM\anna", Assert.Single(db.IncidentAssegnatari.Where(x => x.IncidentId == r.IncidentId)).Account);
+        var a = Assert.Single(db.Attivita);
+        Assert.Equal(@"DOM\anna", a.Autore);
+        Assert.Equal("Inserita dallo staff", a.Corpo);
+    }
+
+    [Fact]
+    public async Task Crea_ConContattoScelto_UsaQuelloAncheSeUnAltroHaLaStessaEmail()
+    {
+        using var db = Db();
+        var preferito = new Contatto { Email = "mario@x.it", AnagraficaGlobalId = Guid.NewGuid() };
+        var scelto = new Contatto { Email = "mario@x.it" };
+        db.Contatti.AddRange(preferito, scelto);
+        db.SaveChanges();
+
+        var r = await new AcquistoService(db).Crea(R([B.Id]), staff: @"DOM\anna", contattoId: scelto.Id);
+
+        Assert.Equal(scelto.Id, r.ContattoId);
+        await Assert.ThrowsAsync<AcquistoNonValidoException>(() => new AcquistoService(db).Crea(R([B.Id]), contattoId: Guid.NewGuid()));
+    }
+
+    [Fact]
     public async Task Crea_ContattoEsistente_EmailDiversaPerMaiuscole_RiusaSenzaSovrascrivere()
     {
         using var db = Db();

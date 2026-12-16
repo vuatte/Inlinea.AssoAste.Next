@@ -33,7 +33,7 @@ public static class AcquistoEndpoints
     }
 
     /// <summary>La richiesta è già salvata: un errore d'invio si registra (EmailService lo scrive in timeline) ma non annulla l'acquisto.</summary>
-    static async Task InviaSicuro(AssoAsteDbContext db, EmailService email, string codice, Guid incidentId, Dictionary<string, string?> extra, CancellationToken ct)
+    internal static async Task InviaSicuro(AssoAsteDbContext db, EmailService email, string codice, Guid incidentId, Dictionary<string, string?> extra, CancellationToken ct)
     {
         try
         {

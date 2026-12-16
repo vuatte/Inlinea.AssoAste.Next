@@ -167,7 +167,8 @@ export interface ClienteInput {
 export interface SchedaCliente {
   contatto: ClienteInput & { id: string; daCrm: boolean }
   richieste: { id: string; ticket: string; titolo: string | null; stato: string; creatoIl: string; pagamento: string | null; contratto: string | null }[]
-  areaPersonale: { disponibile: boolean; presente: boolean; username: string | null; attivo: boolean | null; dataCreazione: string | null }
+  /** idAnagrafica: account del sito, apre le sue ricerche salvate. */
+  areaPersonale: { disponibile: boolean; presente: boolean; username: string | null; attivo: boolean | null; dataCreazione: string | null; idAnagrafica: number | null }
 }
 
 /** Etichette leggibili per stati di contratto/pagamento e metodi (valori = nomi enum del Backend). */

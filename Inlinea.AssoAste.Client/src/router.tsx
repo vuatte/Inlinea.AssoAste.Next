@@ -8,6 +8,7 @@ import { RichiestaView } from '@/views/RichiestaView'
 import type { RicercaUtenti } from '@/views/clienti/UtentiRicercheView'
 
 // Pagine secondarie caricate su richiesta (Tiptap & co. fuori dal bundle iniziale); Richieste resta nel bundle perché è la home.
+const NuovaRichiestaView = lazyRouteComponent(() => import('@/views/NuovaRichiestaView'), 'NuovaRichiestaView')
 const ClienteView = lazyRouteComponent(() => import('@/views/clienti/ClienteView'), 'ClienteView')
 const UtentiRicercheView = lazyRouteComponent(() => import('@/views/clienti/UtentiRicercheView'), 'UtentiRicercheView')
 const UtentiAccessiView = lazyRouteComponent(() => import('@/views/accessi/UtentiAccessiView'), 'UtentiAccessiView')
@@ -45,6 +46,14 @@ const pagina = <P extends string>(path: P, permesso: string, component: RouteCom
   createRoute({ getParentRoute: () => root, path, beforeLoad: richiede(permesso), component })
 
 const richiesta = pagina('/richieste/$id', 'richieste.visualizza', RichiestaView)
+const nuovaRichiesta = createRoute({
+  getParentRoute: () => root,
+  path: '/richieste/nuova',
+  beforeLoad: richiede('richieste.gestisci'),
+  // ?cliente=<id contatto>: arrivo dalla scheda cliente, form precompilato e richiesta collegata a lui
+  validateSearch: (s: Record<string, unknown>): { cliente?: string } => ({ cliente: typeof s.cliente === 'string' && s.cliente ? s.cliente : undefined }),
+  component: NuovaRichiestaView,
+})
 const utentiRicerche = createRoute({
   getParentRoute: () => root,
   path: '/clienti/utenti-ricerche',
@@ -74,7 +83,7 @@ const accessoNegato = createRoute({ getParentRoute: () => root, path: '/accesso-
 export function creaRouter(queryClient: QueryClient) {
   return createRouter({
     routeTree: root.addChildren([
-      richieste, richiesta, utentiRicerche, cliente, accessiUtenti, accessiRuoli, modelliEmail, modelloEmail, modelloContratto, prodotti, impostazioni, accessoNegato,
+      richieste, richiesta, nuovaRichiesta, utentiRicerche, cliente, accessiUtenti, accessiRuoli, modelliEmail, modelloEmail, modelloContratto, prodotti, impostazioni, accessoNegato,
     ]),
     // Hash history: su IIS non serve nessuna regola di rewrite per le route della SPA.
     history: createHashHistory(),

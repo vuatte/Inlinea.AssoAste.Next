@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table'
 import { useForm } from '@tanstack/react-form'
@@ -18,6 +18,7 @@ import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, 
 import { CampoNumero } from '@/components/CampoNumero'
 import { Switch } from '@/components/ui/switch'
 import { DataTable } from '@/components/DataTable'
+import { IntestazioneOrdinabile } from '@/components/IntestazioneOrdinabile'
 import { euro } from '@/lib/formato'
 
 // Valori dell'option set CRM var_tipopacchetto; null = nessuna famiglia (es. bollo).
@@ -29,9 +30,13 @@ const vuoto = (): ProdottoInput => ({ nome: '', tipoPacchetto: null, prezzo: 0, 
 type Riga = Prodotto & { descrizione: string; valore: number }
 const features = tableFeatures({})
 const col = createColumnHelper<typeof features, Riga>()
-const colonne = col.columns([
+// Valore di confronto per colonna ordinabile (il Tipo si ordina per nome, non per codice).
+const chiavi: Record<string, (r: Riga) => string | number> = {
+  nome: r => r.nome, tipo: r => nomeTipo(r.tipoPacchetto), prezzo: r => r.prezzo, iva: r => r.aliquotaIva, stato: r => Number(r.attivo),
+}
+const creaColonne = (ordina: (campo: string, etichetta: string) => ReactNode) => col.columns([
   col.accessor('nome', {
-    header: 'Nome',
+    header: () => ordina('nome', 'Nome'),
     cell: c => (
       <>
         {c.getValue()} {c.row.original.componenti.length > 0 && <Badge variant="outline" className="border-amber-500/50 text-amber-700 dark:text-amber-300">Bundle</Badge>}
@@ -39,9 +44,9 @@ const colonne = col.columns([
       </>
     ),
   }),
-  col.accessor('tipoPacchetto', { header: 'Tipo', cell: c => nomeTipo(c.getValue()) }),
+  col.accessor('tipoPacchetto', { header: () => ordina('tipo', 'Tipo'), cell: c => nomeTipo(c.getValue()) }),
   col.accessor('prezzo', {
-    header: () => <div className="text-right">Prezzo</div>,
+    header: () => <div className="text-right">{ordina('prezzo', 'Prezzo')}</div>,
     cell: c => (
       <div className="text-right">
         {euro(c.getValue())}
@@ -51,9 +56,9 @@ const colonne = col.columns([
       </div>
     ),
   }),
-  col.accessor('aliquotaIva', { header: () => <div className="text-right">IVA</div>, cell: c => <div className="text-right">{c.getValue()}%</div> }),
+  col.accessor('aliquotaIva', { header: () => <div className="text-right">{ordina('iva', 'IVA')}</div>, cell: c => <div className="text-right">{c.getValue()}%</div> }),
   col.accessor('attivo', {
-    header: 'Stato',
+    header: () => ordina('stato', 'Stato'),
     cell: c => <Badge variant={c.getValue() ? 'default' : 'secondary'}>{c.getValue() ? 'Attivo' : 'Disattivo'}</Badge>,
   }),
 ])
@@ -65,16 +70,29 @@ export function ProdottiView() {
   const [cerca, setCerca] = useState('')
   const [soloAttivi, setSoloAttivi] = useState(true)
   const [sel, setSel] = useState<Selezione | null>(null)
+  // "campo" o "-campo"; undefined = ordine del Backend (attivi prima, poi per nome)
+  const [sort, setSort] = useState<string>()
 
   const prodotti = elenco.data
   const perId = useMemo(() => new Map((prodotti ?? []).map(p => [p.id, p])), [prodotti])
   const righe = useMemo<Riga[]>(() => {
     const q = cerca.trim().toLowerCase()
-    return (prodotti ?? [])
+    const r = (prodotti ?? [])
       .filter(p => (!soloAttivi || p.attivo) && (!q || p.nome.toLowerCase().includes(q)))
       .map(p => ({ ...p, descrizione: descriviComponenti(p, perId), valore: valoreComponenti(p.componenti, perId) }))
-  }, [prodotti, perId, cerca, soloAttivi])
+    if (!sort) return r
+    const chiave = chiavi[sort.replace(/^-/, '')]
+    const verso = sort.startsWith('-') ? -1 : 1
+    return r.sort((a, b) => {
+      const x = chiave(a), y = chiave(b)
+      return verso * (typeof x === 'string' ? x.localeCompare(String(y), 'it', { sensitivity: 'base' }) : x - (y as number))
+    })
+  }, [prodotti, perId, cerca, soloAttivi, sort])
 
+  const colonne = useMemo(
+    () => creaColonne((campo, etichetta) => <IntestazioneOrdinabile campo={campo} etichetta={etichetta} sort={sort} predefinito="" onSort={setSort} />),
+    [sort],
+  )
   const table = useTable({ features, columns: colonne, data: righe })
 
   return (

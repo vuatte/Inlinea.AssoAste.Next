@@ -118,6 +118,31 @@ public static class IncidentEndpoints
             return Results.NoContent();
         });
 
+        // Richiesta inserita dallo staff (cliente al telefono): stesso flusso dell'acquisto dal sito, email di conferma al cliente compresa;
+        // niente notifica interna, la pratica è già di chi la inserisce.
+        g.MapPost("/", async (Acquisto.AcquistoRequest r, Guid? contattoId, ClaimsPrincipal u, Acquisto.AcquistoService s, AssoAsteDbContext db, Email.EmailService email, CancellationToken ct) =>
+        {
+            if (AssegnazioneService.AccountStaff(u) is not { } account) return Results.StatusCode(StatusCodes.Status403Forbidden);
+            Acquisto.AcquistoCreato creato;
+            try { creato = await s.Crea(r, ct, staff: account, contattoId: contattoId); }
+            catch (Acquisto.AcquistoNonValidoException e) { return Results.BadRequest(new { message = e.Message }); }
+            await Acquisto.AcquistoEndpoints.InviaSicuro(db, email, "acquisto-conferma", creato.IncidentId, [], ct);
+            return Results.Created($"/incidenti/{creato.IncidentId}", creato);
+        }).RequireAuthorization(Permessi.RichiesteGestisci);
+
+        // Prodotti tra cui scegliere nel form: solo attivi, senza il Bollo (lo aggiunge il Backend).
+        g.MapGet("/prodotti", async (AssoAsteDbContext db, CancellationToken ct) =>
+            Results.Ok(await db.Prodotti.AsNoTracking().Where(p => p.Attivo && !p.BolloDigitale).OrderBy(p => p.Nome)
+                .Select(p => new { p.Id, p.Nome, p.Prezzo }).ToListAsync(ct)))
+            .RequireAuthorization(Permessi.RichiesteGestisci);
+
+        // Cliente già presente con questa email (lo stesso a cui si collegherà la richiesta): serve a precompilare il form. 204 = nessuno.
+        g.MapGet("/contatto", async (string email, Acquisto.AcquistoService s, CancellationToken ct) =>
+            await s.ContattoPerEmail(email, ct) is { } c
+                ? Results.Ok(new { c.Id, c.Nome, c.Cognome, c.Cellulare, c.RagioneSociale, c.CodiceFiscale, c.PartitaIva, c.CodiceSdi, c.Pec, c.Indirizzo, c.Comune, c.Cap, c.Provincia })
+                : Results.NoContent())
+            .RequireAuthorization(Permessi.RichiesteGestisci);
+
         // Gestione dei colleghi assegnati: solo con il permesso di gestire le richieste.
         g.MapPost("/{id:guid}/assegnatari", async (Guid id, AssegnatarioRequest r, ClaimsPrincipal u, AssoAsteDbContext db, AssegnazioneService assegnazione, CancellationToken ct) =>
         {

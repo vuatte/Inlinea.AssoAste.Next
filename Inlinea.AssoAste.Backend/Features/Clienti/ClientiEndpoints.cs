@@ -16,7 +16,7 @@ public record ContattoScheda(Guid Id, string? Nome, string? Cognome, string? Rag
     int? TipoCliente, bool Attivo, bool DaCrm);
 public record RichiestaCliente(Guid Id, string Ticket, string? Titolo, string Stato, DateTime CreatoIl, string? Pagamento, string? Contratto);
 /// <summary>Account dell'area personale (dbo.Anagrafica, sola lettura). Disponibile=false se la lettura legacy è fallita.</summary>
-public record AreaPersonale(bool Disponibile, bool Presente, string? Username = null, bool? Attivo = null, DateTime? DataCreazione = null);
+public record AreaPersonale(bool Disponibile, bool Presente, string? Username = null, bool? Attivo = null, DateTime? DataCreazione = null, int? IdAnagrafica = null);
 public record SchedaCliente(ContattoScheda Contatto, List<RichiestaCliente> Richieste, AreaPersonale AreaPersonale);
 
 /// <summary>Scheda cliente per il back-office: si modifica solo il Contatto, mai l'account dell'area personale.</summary>
@@ -64,8 +64,8 @@ public static class ClientiEndpoints
         {
             // Colonne di dbo.Anagrafica non ancora verificate sul DB reale: un errore non deve far fallire la scheda.
             var a = await db.AnagraficheLegacy.AsNoTracking().Where(x => x.GlobalId == g)
-                .Select(x => new { x.Username, x.Attivo, x.DataCreazione }).FirstOrDefaultAsync(ct);
-            return a is null ? new(true, false) : new(true, true, a.Username, a.Attivo, a.DataCreazione);
+                .Select(x => new { x.Id, x.Username, x.Attivo, x.DataCreazione }).FirstOrDefaultAsync(ct);
+            return a is null ? new(true, false) : new(true, true, a.Username, a.Attivo, a.DataCreazione, a.Id);
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {
