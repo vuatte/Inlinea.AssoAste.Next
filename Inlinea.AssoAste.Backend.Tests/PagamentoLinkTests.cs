@@ -329,6 +329,54 @@ public class PagamentoLinkTests
         var a = await AmbientePagamento.Crea();
         Assert.Equal($"https://backend.test/paga/{a.Codice}", a.Svc.UrlPagamento(await a.Ricarica()));
     }
+
+    [Fact]
+    public async Task CambiaMetodo_DaLinkABonifico_ScadeSessioneEResettaContabileRespinta()
+    {
+        var a = await AmbientePagamento.Crea(i => { i.StripeSessionId = "cs_9"; i.StatoPagamento = StatoPagamento.ContabileRespinta; });
+        await a.Svc.CambiaMetodoPagamento(a.Id, MetodoPagamento.Bonifico, "staff", null, default);
+        var i = await a.Ricarica();
+        Assert.Equal(MetodoPagamento.Bonifico, i.MetodoPagamento);
+        Assert.Equal(StatoPagamento.DaPagare, i.StatoPagamento);
+        Assert.Null(i.StripeSessionId);
+        Assert.Equal(["scadi:cs_9"], a.Stripe.Chiamate);
+        Assert.Contains(await a.Attivita(), x => x.Oggetto == "Metodo di pagamento cambiato" && x.Corpo == "Da CartaLink a Bonifico");
+        Assert.Empty(a.Avvisi); // nessuna email al cliente
+    }
+
+    [Fact]
+    public async Task CambiaMetodo_DaBonificoALink_GeneraCodice()
+    {
+        var a = await AmbientePagamento.Crea(i => { i.MetodoPagamento = MetodoPagamento.Bonifico; i.CodicePagamento = null; });
+        await a.Svc.CambiaMetodoPagamento(a.Id, MetodoPagamento.CartaLink, "staff", null, default);
+        var i = await a.Ricarica();
+        Assert.Equal(MetodoPagamento.CartaLink, i.MetodoPagamento);
+        Assert.NotNull(i.CodicePagamento);
+    }
+
+    [Fact]
+    public async Task CambiaMetodo_CartaNellaBusta_Rifiutato()
+    {
+        var a = await AmbientePagamento.Crea();
+        await Assert.ThrowsAsync<ContrattoNonValidoException>(() => a.Svc.CambiaMetodoPagamento(a.Id, MetodoPagamento.Carta, "staff", null, default));
+    }
+
+    public static TheoryData<Action<Incident>> NonCambiabili => new()
+    {
+        i => i.Contratto = StatoContratto.Inviato,
+        i => i.StatoPagamento = StatoPagamento.Pagato,
+        i => i.StatoPagamento = StatoPagamento.ContabileDaVerificare,
+        i => i.StatoId = 1,
+    };
+
+    [Theory]
+    [MemberData(nameof(NonCambiabili))]
+    public async Task CambiaMetodo_StatoNonAmmesso_RifiutatoSenzaModifiche(Action<Incident> stato)
+    {
+        var a = await AmbientePagamento.Crea(stato);
+        await Assert.ThrowsAsync<ContrattoNonValidoException>(() => a.Svc.CambiaMetodoPagamento(a.Id, MetodoPagamento.Bonifico, "staff", null, default));
+        Assert.Equal(MetodoPagamento.CartaLink, (await a.Ricarica()).MetodoPagamento);
+    }
 }
 
 /// <summary>Per i test che non passano da Stripe.</summary>

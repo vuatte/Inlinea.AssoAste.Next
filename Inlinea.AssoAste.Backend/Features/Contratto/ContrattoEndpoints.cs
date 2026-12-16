@@ -56,6 +56,12 @@ public static class ContrattoEndpoints
         // Link Stripe al cliente (anche per passare da bonifico a carta); l'URL torna allo staff da copiare.
         g.MapPost("/pagamento/link", (Guid id, ClaimsPrincipal u, ContrattoService s, CancellationToken ct) =>
             Esegui(async () => Results.Ok(new { url = await s.InviaLinkPagamento(id, u.Identity?.Name ?? "staff", AssegnazioneService.AccountStaff(u), ct) })));
+        g.MapPost("/pagamento/metodo", (Guid id, InvioContrattoRequest r, ClaimsPrincipal u, ContrattoService s, CancellationToken ct) =>
+            Esegui(async () =>
+            {
+                if (r.Metodo is not { } metodo) throw new ContrattoNonValidoException("Scegliere il metodo di pagamento.");
+                await s.CambiaMetodoPagamento(id, metodo, u.Identity?.Name ?? "staff", AssegnazioneService.AccountStaff(u), ct);
+            }));
 
         // Contabile del bonifico: caricata dallo staff (es. arrivata per email), poi confermata o respinta.
         g.MapPost("/pagamento/contabile", (Guid id, IFormFile file, ClaimsPrincipal u, ContrattoService s, CancellationToken ct) =>

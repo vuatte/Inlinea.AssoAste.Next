@@ -35,6 +35,31 @@ public partial class ContrattoService
         return UrlPagamento(i);
     }
 
+    /// <summary>
+    /// Cambio del metodo dopo la firma (staff), senza email al cliente: solo Bonifico o CartaLink (la carta nella busta vale solo alla firma).
+    /// Lasciando il link Stripe la sessione aperta scade; una contabile respinta non vale più per il nuovo metodo.
+    /// </summary>
+    public async Task CambiaMetodoPagamento(Guid id, MetodoPagamento metodo, string autore, string? account, CancellationToken ct)
+    {
+        if (metodo is not (MetodoPagamento.Bonifico or MetodoPagamento.CartaLink))
+            throw new ContrattoNonValidoException("Dopo la firma il metodo può essere solo bonifico o carta con link di pagamento.");
+        var i = await db.Incidenti.FirstOrDefaultAsync(x => x.Id == id, ct) ?? throw new KeyNotFoundException($"Richiesta {id} non trovata.");
+        if (i.Contratto != StatoContratto.Firmato) throw new ContrattoNonValidoException("Prima della firma il metodo si sceglie inviando o reinviando il contratto.");
+        if (i.StatoPagamento == StatoPagamento.Pagato) throw new ContrattoNonValidoException("La richiesta risulta già pagata.");
+        if (i.StatoPagamento == StatoPagamento.ContabileDaVerificare) throw new ContrattoNonValidoException("C'è una contabile da verificare: confermarla o respingerla prima di cambiare metodo.");
+        if (i.StatoId != InAttesaAttivazione) throw new ContrattoNonValidoException("Il metodo si cambia solo con la richiesta in attesa di attivazione.");
+        if (i.MetodoPagamento == metodo) return;
+
+        if (i.MetodoPagamento == MetodoPagamento.CartaLink) await ScadiSessioneAperta(i, ct);
+        if (metodo == MetodoPagamento.CartaLink) AssicuraCodice(i);
+        if (i.StatoPagamento == StatoPagamento.ContabileRespinta) i.StatoPagamento = StatoPagamento.DaPagare;
+        Registra(i, "Metodo di pagamento cambiato", $"Da {i.MetodoPagamento?.ToString() ?? "non impostato"} a {metodo}", autore);
+        i.MetodoPagamento = metodo;
+        i.AggiornatoIl = DateTime.UtcNow;
+        if (account is not null) await assegnazione.AssegnaSeLibera(i, account, ct);
+        await db.SaveChangesAsync(ct);
+    }
+
     /// <summary>Email "pagamento-link" al cliente e attività in timeline; lancia se l'email non parte.</summary>
     /// <param name="autore">Null = invio automatico dopo la firma.</param>
     async Task InviaEmailLink(Incident i, string? autore, CancellationToken ct)

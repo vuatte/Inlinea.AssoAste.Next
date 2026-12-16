@@ -214,7 +214,16 @@ export function RichiestaView() {
                   )}
                   <div className="grid gap-x-4 gap-y-3 sm:grid-cols-3">
                     <Info label="Preferenza cliente">{etichetta(d.preferenzaPagamento)}</Info>
-                    <Info label="Metodo">{etichetta(d.metodoPagamento)}</Info>
+                    <Info label="Metodo">
+                      {can('richieste.gestisci') && d.statoId === IN_ATTESA_ATTIVAZIONE && d.contratto === 'Firmato' && d.pagamento !== 'Pagato' && d.pagamento !== 'ContabileDaVerificare' ? (
+                        // Dopo la firma solo bonifico o link Stripe; "Carta" resta tra gli items solo per mostrarne l'etichetta.
+                        <Select items={METODI_DOPO_FIRMA.concat({ value: 'Carta', label: etichetta('Carta') })} value={d.metodoPagamento} disabled={scrivi.isPending}
+                          onValueChange={v => v && scrivi.mutate({ path: `/incidenti/${id}/pagamento/metodo`, body: { metodo: v } }, { onSuccess: () => toast.success('Metodo di pagamento cambiato') })}>
+                          <SelectTrigger size="sm" className="w-full" aria-label="Metodo di pagamento"><SelectValue placeholder="—" /></SelectTrigger>
+                          <SelectContent>{METODI_DOPO_FIRMA.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
+                        </Select>
+                      ) : etichetta(d.metodoPagamento)}
+                    </Info>
                     <Info label="Notifica post-firma">{val(d.notificaPostFirma)}</Info>
                   </div>
                 </CardContent>
@@ -461,6 +470,7 @@ function ContenutoAttivita({ a, onApri }: { a: AttivitaVista; onApri?: () => voi
 export type Scrittura = ReturnType<typeof useMutation<unknown, Error, { path: string; body: unknown; method?: 'POST' | 'PUT' | 'DELETE' }>>
 
 const IN_ATTESA_ATTIVAZIONE = 2
+const METODI_DOPO_FIRMA = ['Bonifico', 'CartaLink'].map(v => ({ value: v, label: etichetta(v) }))
 
 /** Apre il PDF del contratto compilato con i dati attuali, eventualmente con il testo modificato (non cambia lo stato). */
 async function mostraContratto(id: string, ticket: string, corpo?: string) {
