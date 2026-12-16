@@ -357,6 +357,20 @@ public sealed class ContrattoTests : IDisposable
     }
 
     [Fact]
+    public async Task Rimanda_AssoAste_CodiceNonSalvato_NessunaEmailConLinkOrfano()
+    {
+        await Setup();
+        await Canale(CanaleEmailFirma.AssoAste);
+        await _svc.Invia(_id, MetodoPagamento.Bonifico, null, "DOM\\staff", null, default);
+        (await _db.Incidenti.SingleAsync(x => x.Id == _id)).CodicePagamento = null;
+        await _db.SaveChangesAsync();
+        _db.FallisciSalvataggio = true;
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _svc.RimandaEmailFirma(_id, "DOM\\staff", null, default));
+        _db.FallisciSalvataggio = false;
+        Assert.Single(_trasporto.Inviati); // solo l'email dell'invio: il rimando non parte con un codice mai salvato
+    }
+
+    [Fact]
     public async Task Invia_CanaleDocuSign_Bonifico_NessunCodice()
     {
         await Setup();

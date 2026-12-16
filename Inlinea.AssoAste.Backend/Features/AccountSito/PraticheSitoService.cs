@@ -81,9 +81,18 @@ public class PraticheSitoService(AssoAsteDbContext db, IAllegatoStorage storage,
         var nonDisponibile = $"{sito.Value.UrlBase.TrimEnd('/')}/pagamento?esito=firma-non-disponibile";
         if (!ContrattoService.CodiceBenFormato(codice)) return nonDisponibile;
         var i = await db.Incidenti.AsNoTracking().Include(x => x.Contatto).FirstOrDefaultAsync(x => x.CodicePagamento == codice, ct);
-        if (i is null) return nonDisponibile;
+        if (i is null)
+        {
+            log.LogInformation("Link di firma {Codice}…: nessuna pratica con questo codice", codice[..6]);
+            return nonDisponibile;
+        }
         try { return await UrlFirmaDi(i, ct); }
-        catch (ContrattoNonValidoException) { return nonDisponibile; }
+        catch (ContrattoNonValidoException e)
+        {
+            // Per l'assistenza: perché il cliente vede "non disponibile" (l'errore DocuSign è già nel log come errore).
+            log.LogInformation("Link di firma per la pratica {Ticket}: firma non disponibile ({Motivo})", RichiesteContract.TicketNumber(i), e.Message);
+            return nonDisponibile;
+        }
     }
 
     /// <summary>Pratica con Contatto caricato; lancia ContrattoNonValidoException se non firmabile o se DocuSign non risponde.</summary>

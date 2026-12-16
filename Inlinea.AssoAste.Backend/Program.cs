@@ -115,7 +115,7 @@ app.UseSerilogRequestLogging(o => o.GetMessageTemplateProperties = (http, path, 
 if (app.Environment.IsDevelopment()) app.MapOpenApi();
 app.UseHttpsRedirection();
 if (app.Environment.IsDevelopment()) app.UseCors();
-// Limiti di frequenza per IP sugli endpoint anonimi (/paga e webhook), prima dell'autenticazione.
+// Limiti di frequenza per IP sugli endpoint anonimi (/paga, /firma e webhook), prima dell'autenticazione.
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuditImpersonazione();

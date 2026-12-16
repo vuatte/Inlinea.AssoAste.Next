@@ -12,7 +12,7 @@ public static class PagamentoEndpoints
     public static void Map(IEndpointRouteBuilder app)
     {
         app.MapGet("/paga/{codice}", PagaAsync).AllowAnonymous().RequireRateLimiting(EndpointAnonimi.PolicyPaga);
-        app.MapGet("/firma/{codice}", FirmaAsync).AllowAnonymous().RequireRateLimiting(EndpointAnonimi.PolicyPaga);
+        app.MapGet("/firma/{codice}", FirmaAsync).AllowAnonymous().RequireRateLimiting(EndpointAnonimi.PolicyFirma);
         app.MapPost("/webhooks/stripe", WebhookAsync).AllowAnonymous().RequireRateLimiting(EndpointAnonimi.PolicyWebhook);
     }
 

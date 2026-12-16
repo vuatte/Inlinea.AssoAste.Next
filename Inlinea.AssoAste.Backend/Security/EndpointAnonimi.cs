@@ -3,10 +3,11 @@ using Microsoft.AspNetCore.RateLimiting;
 
 namespace Inlinea.AssoAste.Backend.Security;
 
-/// <summary>Protezioni comuni degli endpoint anonimi (/paga, webhook): limite di frequenza per IP e corpo con dimensione massima.</summary>
+/// <summary>Protezioni comuni degli endpoint anonimi (/paga, /firma, webhook): limite di frequenza per IP e corpo con dimensione massima.</summary>
 public static class EndpointAnonimi
 {
     public const string PolicyPaga = "paga";
+    public const string PolicyFirma = "firma"; // limite proprio: chi paga non consuma i tentativi di chi firma dallo stesso IP (NAT)
     public const string PolicyWebhook = "webhook";
     public const int MaxCorpoWebhook = 256 * 1024;
 
@@ -18,6 +19,7 @@ public static class EndpointAnonimi
     {
         o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
         o.AddPolicy(PolicyPaga, ctx => PerIp(ctx, 10));
+        o.AddPolicy(PolicyFirma, ctx => PerIp(ctx, 10));
         o.AddPolicy(PolicyWebhook, ctx => PerIp(ctx, 60));
     });
 

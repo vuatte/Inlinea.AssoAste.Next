@@ -19,13 +19,14 @@ public class LimitiEndpointAnonimiTests
         app.Use((ctx, next) => { ctx.Connection.RemoteIpAddress = IPAddress.Parse(ctx.Request.Headers["X-Ip-Test"]!); return next(); });
         app.UseRateLimiter();
         app.MapGet("/paga/{codice}", () => Results.StatusCode(303)).RequireRateLimiting(EndpointAnonimi.PolicyPaga);
+        app.MapGet("/firma/{codice}", () => Results.StatusCode(303)).RequireRateLimiting(EndpointAnonimi.PolicyFirma);
         await app.StartAsync();
         return app;
     }
 
-    static Task<HttpResponseMessage> Get(HttpClient c, string ip)
+    static Task<HttpResponseMessage> Get(HttpClient c, string ip, string path = "/paga/x")
     {
-        var r = new HttpRequestMessage(HttpMethod.Get, "/paga/x");
+        var r = new HttpRequestMessage(HttpMethod.Get, path);
         r.Headers.Add("X-Ip-Test", ip);
         return c.SendAsync(r);
     }
@@ -39,5 +40,17 @@ public class LimitiEndpointAnonimiTests
         Assert.Equal(HttpStatusCode.TooManyRequests, (await Get(c, "203.0.113.1")).StatusCode);
         // Il limite è per IP: un altro client passa.
         Assert.Equal(HttpStatusCode.SeeOther, (await Get(c, "203.0.113.2")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Firma_LimiteSeparatoDaPaga()
+    {
+        await using var app = await Avvia();
+        var c = app.GetTestClient();
+        for (var n = 0; n < 10; n++) await Get(c, "203.0.113.1");
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await Get(c, "203.0.113.1")).StatusCode);
+        // Stesso IP (es. ufficio dietro NAT): /paga esaurito non blocca /firma, che ha il suo limite.
+        for (var n = 0; n < 10; n++) Assert.Equal(HttpStatusCode.SeeOther, (await Get(c, "203.0.113.1", "/firma/x")).StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await Get(c, "203.0.113.1", "/firma/x")).StatusCode);
     }
 }

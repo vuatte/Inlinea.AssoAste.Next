@@ -243,7 +243,12 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
         }
         else
         {
-            AssicuraCodice(i); // pratiche inviate prima del link diretto alla firma
+            // Pratiche inviate prima del link diretto alla firma: il codice si salva prima dell'email, mai un link che non porta a niente.
+            if (i.CodicePagamento is null)
+            {
+                AssicuraCodice(i);
+                await db.SaveChangesAsync(ct);
+            }
             await InviaEmailAssoAste(i, null, autore, "Email di firma non inviata: ", ct);
         }
 
