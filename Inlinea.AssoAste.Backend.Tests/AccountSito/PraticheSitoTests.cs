@@ -36,8 +36,10 @@ public sealed class PraticheSitoTests : IDisposable
         public Task RimandaEmail(string envelopeId, CancellationToken ct) => throw new NotSupportedException();
         public Task Annulla(string envelopeId, string motivo, CancellationToken ct) => throw new NotSupportedException();
         public List<(string Busta, FirmatarioBusta Firmatario, string ReturnUrl)> Url { get; } = [];
+        public bool Errore { get; set; }
         public Task<string> UrlFirma(string envelopeId, FirmatarioBusta f, string returnUrl, CancellationToken ct)
         {
+            if (Errore) throw new DocuSignException("giù");
             Url.Add((envelopeId, f, returnUrl));
             return Task.FromResult("https://docusign.test/firma/" + envelopeId);
         }
@@ -153,6 +155,81 @@ public sealed class PraticheSitoTests : IDisposable
         var i = await Pratica(_contattoAda, 1, DateTime.UtcNow, x => { Inviata(x); x.Contratto = contratto; x.StatoPagamento = pagamento; });
         await Assert.ThrowsAsync<ContrattoNonValidoException>(() => _svc.UrlFirma(_ada, i.Id, default));
         Assert.Empty(_docusign.Url);
+    }
+
+    // ---- Firma dal link nell'email (/firma/{codice}) ----
+
+    const string NonDisponibile = "https://sito.test/pagamento?esito=firma-non-disponibile";
+
+    [Fact]
+    public async Task AvviaFirma_CodiceValido_UrlDocuSign_ConRitornoAlSito()
+    {
+        await Setup();
+        var codice = ContrattoService.NuovoCodice();
+        var i = await Pratica(_contattoAda, 1, DateTime.UtcNow, x => { Inviata(x); x.CodicePagamento = codice; });
+        Assert.Equal("https://docusign.test/firma/env-1", await _svc.AvviaFirma(codice, default));
+        var (busta, f, ritorno) = Assert.Single(_docusign.Url);
+        Assert.Equal("env-1", busta);
+        Assert.Equal(new FirmatarioBusta(_contattoAda, "Ada Rossi", "ada@example.com"), f);
+        Assert.Equal($"https://sito.test/contrattofirmato?pratica={i.Id}", ritorno);
+    }
+
+    [Theory]
+    [InlineData("abc")]
+    [InlineData(null)] // ben formato ma di nessuna pratica
+    public async Task AvviaFirma_CodiceMalformatoOInesistente_NonDisponibile(string? codice)
+    {
+        await Setup();
+        await Pratica(_contattoAda, 1, DateTime.UtcNow, x => { Inviata(x); x.CodicePagamento = ContrattoService.NuovoCodice(); });
+        Assert.Equal(NonDisponibile, await _svc.AvviaFirma(codice ?? ContrattoService.NuovoCodice(), default));
+        Assert.Empty(_docusign.Url);
+    }
+
+    [Theory]
+    [InlineData("firmato")]
+    [InlineData("pagato")]
+    [InlineData("non-in-attesa")]
+    [InlineData("busta-annullata")]
+    public async Task AvviaFirma_PraticaNonFirmabile_NonDisponibile(string caso)
+    {
+        await Setup();
+        var codice = ContrattoService.NuovoCodice();
+        await Pratica(_contattoAda, 1, DateTime.UtcNow, x =>
+        {
+            Inviata(x);
+            x.CodicePagamento = codice;
+            switch (caso)
+            {
+                case "firmato": x.Contratto = StatoContratto.Firmato; break;
+                case "pagato": x.StatoPagamento = StatoPagamento.Pagato; break;
+                case "non-in-attesa": x.StatoId = 1; break;
+                case "busta-annullata": x.Contratto = StatoContratto.Generato; x.DocuSignEnvelopeId = null; break;
+            }
+        });
+        Assert.Equal(NonDisponibile, await _svc.AvviaFirma(codice, default));
+        Assert.Empty(_docusign.Url);
+    }
+
+    [Fact]
+    public async Task AvviaFirma_ClienteSenzaEmail_NonDisponibile()
+    {
+        await Setup();
+        var codice = ContrattoService.NuovoCodice();
+        var i = await Pratica(_contattoAda, 1, DateTime.UtcNow, x => { Inviata(x); x.CodicePagamento = codice; });
+        (await _db.Contatti.SingleAsync(c => c.Id == _contattoAda)).Email = null;
+        await _db.SaveChangesAsync();
+        Assert.Equal(NonDisponibile, await _svc.AvviaFirma(codice, default));
+        Assert.Empty(_docusign.Url);
+    }
+
+    [Fact]
+    public async Task AvviaFirma_ErroreDocuSign_NonDisponibile()
+    {
+        await Setup();
+        var codice = ContrattoService.NuovoCodice();
+        await Pratica(_contattoAda, 1, DateTime.UtcNow, x => { Inviata(x); x.CodicePagamento = codice; });
+        _docusign.Errore = true;
+        Assert.Equal(NonDisponibile, await _svc.AvviaFirma(codice, default));
     }
 
     [Fact]

@@ -69,7 +69,27 @@ public class PraticheSitoService(AssoAsteDbContext db, IAllegatoStorage storage,
     {
         if (await ContattoDi(utenteId, ct) is not { } c) return null;
         var i = await db.Incidenti.AsNoTracking().Include(x => x.Contatto).FirstOrDefaultAsync(x => x.Id == praticaId && x.ContattoId == c, ct);
-        if (i is null) return null;
+        return i is null ? null : await UrlFirmaDi(i, ct);
+    }
+
+    /// <summary>
+    /// Link /firma/{codice} dell'email AssoAste: chi ha il codice (lo stesso del link di pagamento) apre la firma senza accesso.
+    /// Codice sbagliato, pratica non firmabile ed errore DocuSign danno la stessa pagina (nessuna informazione sull'esistenza).
+    /// </summary>
+    public async Task<string> AvviaFirma(string codice, CancellationToken ct)
+    {
+        var nonDisponibile = $"{sito.Value.UrlBase.TrimEnd('/')}/pagamento?esito=firma-non-disponibile";
+        if (!ContrattoService.CodiceBenFormato(codice)) return nonDisponibile;
+        var i = await db.Incidenti.AsNoTracking().Include(x => x.Contatto).FirstOrDefaultAsync(x => x.CodicePagamento == codice, ct);
+        if (i is null) return nonDisponibile;
+        try { return await UrlFirmaDi(i, ct); }
+        catch (ContrattoNonValidoException) { return nonDisponibile; }
+    }
+
+    /// <summary>Pratica con Contatto caricato; lancia ContrattoNonValidoException se non firmabile o se DocuSign non risponde.</summary>
+    async Task<string> UrlFirmaDi(Incident i, CancellationToken ct)
+    {
+        var praticaId = i.Id;
         if (!Firmabile(i)) throw new ContrattoNonValidoException("Il contratto non è più in attesa di firma.");
         if (i.Contatto is not { Email: { Length: > 0 } mail } k) throw new ContrattoNonValidoException("Il cliente non ha un indirizzo email.");
         var nome = string.Join(' ', new[] { k.Nome ?? k.RagioneSociale, k.Cognome }.Where(x => !string.IsNullOrWhiteSpace(x)));

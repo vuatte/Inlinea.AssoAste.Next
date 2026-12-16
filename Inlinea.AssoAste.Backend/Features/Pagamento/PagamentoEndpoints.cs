@@ -1,31 +1,42 @@
 using System.Text.Json;
+using Inlinea.AssoAste.Backend.Features.AccountSito;
 using Inlinea.AssoAste.Backend.Features.Contratto;
 using Inlinea.AssoAste.Backend.Security;
 using Microsoft.Extensions.Options;
 
 namespace Inlinea.AssoAste.Backend.Features.Pagamento;
 
-/// <summary>Endpoint anonimi del pagamento Stripe: link /paga del cliente e webhook (autenticato dalla firma).</summary>
+/// <summary>Endpoint anonimi dei link nelle email al cliente (/paga, /firma) e webhook Stripe (autenticato dalla firma).</summary>
 public static class PagamentoEndpoints
 {
     public static void Map(IEndpointRouteBuilder app)
     {
         app.MapGet("/paga/{codice}", PagaAsync).AllowAnonymous().RequireRateLimiting(EndpointAnonimi.PolicyPaga);
+        app.MapGet("/firma/{codice}", FirmaAsync).AllowAnonymous().RequireRateLimiting(EndpointAnonimi.PolicyPaga);
         app.MapPost("/webhooks/stripe", WebhookAsync).AllowAnonymous().RequireRateLimiting(EndpointAnonimi.PolicyWebhook);
     }
 
-    /// <summary>Path per i log delle richieste: il codice di /paga vale come credenziale, se ne tengono i primi 6 caratteri.</summary>
+    /// <summary>Path per i log delle richieste: il codice di /paga e /firma vale come credenziale, se ne tengono i primi 6 caratteri.</summary>
     public static string PathPerLog(string path)
     {
-        const string prefisso = "/paga/";
-        var k = path.IndexOf(prefisso, StringComparison.OrdinalIgnoreCase); // anche sotto un'applicazione IIS (/backend/paga/...)
-        return k < 0 || path.Length <= k + prefisso.Length + 6 ? path : path[..(k + prefisso.Length + 6)] + "…";
+        foreach (var prefisso in new[] { "/paga/", "/firma/" })
+        {
+            var k = path.IndexOf(prefisso, StringComparison.OrdinalIgnoreCase); // anche sotto un'applicazione IIS (/backend/paga/...)
+            if (k >= 0) return path.Length <= k + prefisso.Length + 6 ? path : path[..(k + prefisso.Length + 6)] + "…";
+        }
+        return path;
     }
 
     /// <summary>303 verso un URL costruito dal Backend (Stripe o pagina esito del sito), mai preso dalla richiesta.</summary>
-    public static async Task<IResult> PagaAsync(string codice, HttpResponse res, ContrattoService svc, CancellationToken ct)
+    public static async Task<IResult> PagaAsync(string codice, HttpResponse res, ContrattoService svc, CancellationToken ct) =>
+        Vai(res, await svc.AvviaPagamento(codice, ct));
+
+    /// <summary>303 verso la firma DocuSign (URL creato ora, dura pochi minuti) o la pagina esito del sito.</summary>
+    public static async Task<IResult> FirmaAsync(string codice, HttpResponse res, PraticheSitoService svc, CancellationToken ct) =>
+        Vai(res, await svc.AvviaFirma(codice, ct));
+
+    static IResult Vai(HttpResponse res, string url)
     {
-        var url = await svc.AvviaPagamento(codice, ct);
         res.Headers.CacheControl = "no-store";
         res.Headers.Location = url;
         return Results.StatusCode(StatusCodes.Status303SeeOther);

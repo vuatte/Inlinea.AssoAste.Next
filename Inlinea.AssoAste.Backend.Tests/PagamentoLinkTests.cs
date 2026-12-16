@@ -308,6 +308,8 @@ public class PagamentoLinkTests
     [InlineData("/paga/AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_abcd", "/paga/AbCdEf…")]
     [InlineData("/backend/PAGA/AbCdEfGhIjKl?x=1", "/backend/PAGA/AbCdEf…")]
     [InlineData("/paga/abc", "/paga/abc")]
+    [InlineData("/firma/AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_abcd", "/firma/AbCdEf…")]
+    [InlineData("/backend/firma/AbCdEfGhIjKl", "/backend/firma/AbCdEf…")]
     [InlineData("/api/richieste/1", "/api/richieste/1")]
     public void PathPerLog_CodiceDiPagaMascherato(string path, string atteso) =>
         Assert.Equal(atteso, PagamentoEndpoints.PathPerLog(path));

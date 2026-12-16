@@ -70,7 +70,7 @@ public partial class ContrattoService
 
     internal void AssicuraCodice(Incident i) => i.CodicePagamento ??= NuovoCodice();
 
-    static bool CodiceBenFormato(string? c) =>
+    internal static bool CodiceBenFormato(string? c) =>
         c is { Length: LunghezzaCodice } && c.All(x => char.IsAsciiLetterOrDigit(x) || x is '-' or '_');
 
     static long Centesimi(decimal euro) => (long)Math.Round(euro * 100m, MidpointRounding.AwayFromZero);
