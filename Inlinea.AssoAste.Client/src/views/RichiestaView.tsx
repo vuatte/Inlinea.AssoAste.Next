@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getRouteApi, Link } from '@tanstack/react-router'
 import { ArrowLeft, AtSign, History, Ticket, CalendarDays, CreditCard, FilePen, Gavel, LoaderCircle, Mail, Package, Paperclip, Phone, UserRound } from 'lucide-react'
 import { toast } from 'sonner'
-import { api, apiBlob, apiForm, etichetta, type AllegatoAttivita, type Attivita, type Dettaglio, type Stato } from '@/api'
+import { api, apiBlob, apiForm, etichetta, type AllegatoAttivita, type Assegnatario, type Attivita, type Dettaglio, type Stato } from '@/api'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -44,9 +44,9 @@ function testo(corpo: string) {
 // L'iframe non eredita gli stili dell'app: font di base in testa, così gli stili dell'email prevalgono.
 const conFontBase = (html: string) => `<style>body{margin:12px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px;line-height:1.5;color:#222}</style>${html}`
 
-/** La pratica è già dell'utente corrente? Gli account di dominio non distinguono maiuscole e minuscole. */
-const eMia = (assegnatoA: string | null, account: string | undefined) =>
-  !!assegnatoA && !!account && assegnatoA.toUpperCase() === account.toUpperCase()
+/** L'utente corrente è tra gli assegnatari? Gli account di dominio non distinguono maiuscole e minuscole. */
+const sonoTra = (assegnatari: Assegnatario[], account: string | undefined) =>
+  !!account && assegnatari.some(a => a.account.toUpperCase() === account.toUpperCase())
 
 /** Totali come ContrattoService.Calcola: prezzi IVA esclusa, IVA arrotondata al centesimo per riga, sconto ignorato. */
 function totali(righe: Dettaglio['righe']) {
@@ -114,8 +114,8 @@ export function RichiestaView() {
   // gli errori (es. 409 transizione non ammessa) restano visibili sopra la scheda.
   const scrivi = useMutation({
     // FormData = caricamento di un file (es. contabile del bonifico)
-    mutationFn: ({ path, body }: { path: string; body: unknown }) =>
-      body instanceof FormData ? apiForm(path, body) : api(path, { method: 'POST', body: JSON.stringify(body) }),
+    mutationFn: ({ path, body, method = 'POST' }: { path: string; body: unknown; method?: 'POST' | 'DELETE' }) =>
+      body instanceof FormData ? apiForm(path, body) : api(path, { method, body: method === 'POST' ? JSON.stringify(body) : undefined }),
     // onSettled: anche dopo un errore la scheda va ricaricata (es. 409 di Invia con canale AssoAste: busta creata e stato già cambiato)
     onSettled: () => Promise.all([
       queryClient.invalidateQueries({ queryKey: ['richiesta', id] }),
@@ -127,6 +127,7 @@ export function RichiestaView() {
   const [visibili, setVisibili] = useState(BLOCCO)
   const [selezionata, setSelezionata] = useState<AttivitaVista | null>(null)
   const [forzaAperta, setForzaAperta] = useState(false)
+  const [assegnatariAperto, setAssegnatariAperto] = useState(false)
   const [invioAperto, setInvioAperto] = useState(false)
   // Link restituito dall'invio: in stato locale, così il refetch ogni 30 s non lo cancella.
   const [linkPagamento, setLinkPagamento] = useState<string | null>(null)
@@ -165,13 +166,18 @@ export function RichiestaView() {
                 <span className="inline-flex items-center gap-1.5"><CalendarDays className="size-4" />Creata il {dataOra(d.creatoIl)}</span>
                 <span className="inline-flex items-center gap-1.5">
                   <UserRound className="size-4" />
-                  {d.assegnatoNome ? <>Assegnata a <strong className="font-medium text-foreground">{d.assegnatoNome}</strong></> : 'Non assegnata'}
+                  {d.assegnatari.length
+                    ? <>Assegnata a <strong className="font-medium text-foreground">{d.assegnatari.map(a => a.nome).join(', ')}</strong></>
+                    : 'Non assegnata'}
                 </span>
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
-              {!eMia(d.assegnatoA, me.data?.account) && (
-                <Button variant="secondary" disabled={scrivi.isPending} onClick={() => scrivi.mutate({ path: `/incidenti/${id}/presa-in-carico`, body: {} })}>Prendo in carico</Button>
+              {sonoTra(d.assegnatari, me.data?.account)
+                ? <Button variant="secondary" disabled={scrivi.isPending} onClick={() => scrivi.mutate({ path: `/incidenti/${id}/presa-in-carico`, body: null, method: 'DELETE' })}>Lascio</Button>
+                : <Button variant="secondary" disabled={scrivi.isPending} onClick={() => scrivi.mutate({ path: `/incidenti/${id}/presa-in-carico`, body: {} })}>Prendo in carico</Button>}
+              {can('richieste.gestisci') && (
+                <Button variant="outline" disabled={scrivi.isPending} onClick={() => setAssegnatariAperto(true)}>Assegnatari…</Button>
               )}
               {d.azioni.map(a => (
                 <Button key={a} disabled={scrivi.isPending} onClick={async () => {
@@ -399,6 +405,7 @@ export function RichiestaView() {
           </Sheet>
 
           <ForzaStato id={id} statoAttuale={d.statoId} aperto={forzaAperta} onChiudi={() => setForzaAperta(false)} scrivi={scrivi} />
+          <GestisciAssegnatari id={id} assegnatari={d.assegnatari} aperto={assegnatariAperto} onChiudi={() => setAssegnatariAperto(false)} scrivi={scrivi} />
           <InviaContratto id={id} ticket={d.ticket} preferenza={d.preferenzaPagamento} aperto={invioAperto} onChiudi={() => setInvioAperto(false)} scrivi={scrivi} />
           <DialogMotivo aperto={motivoAperto === 'pagato'} onChiudi={() => setMotivoAperto(null)} scrivi={scrivi}
             path={`/incidenti/${id}/pagamento/segna-pagato`} titolo="Segna come pagato" pulsante="Conferma pagamento"
@@ -461,7 +468,7 @@ function ContenutoAttivita({ a, onApri }: { a: AttivitaVista; onApri?: () => voi
   )
 }
 
-type Scrittura = ReturnType<typeof useMutation<unknown, Error, { path: string; body: unknown }>>
+type Scrittura = ReturnType<typeof useMutation<unknown, Error, { path: string; body: unknown; method?: 'POST' | 'DELETE' }>>
 
 const IN_ATTESA_ATTIVAZIONE = 2
 
@@ -579,6 +586,50 @@ function DialogMotivo({ aperto, onChiudi, scrivi, path, titolo, descrizione, seg
         <DialogFooter>
           <Button variant="outline" onClick={onChiudi}>Annulla</Button>
           <Button variant={pericolosa ? 'destructive' : 'default'} disabled={scrivi.isPending || !motivo.trim()} onClick={conferma}>{pulsante}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+/** Aggiunge o toglie colleghi tra chi segue la pratica (permesso richieste.gestisci). */
+function GestisciAssegnatari({ id, assegnatari, aperto, onChiudi, scrivi }: {
+  id: string; assegnatari: Assegnatario[]; aperto: boolean; onChiudi: () => void; scrivi: Scrittura
+}) {
+  const staff = useQuery({ queryKey: ['staff'], queryFn: () => api<Assegnatario[]>('/incidenti/staff'), enabled: aperto })
+  const [nuovo, setNuovo] = useState<string | null>(null)
+  const presenti = new Set(assegnatari.map(a => a.account.toUpperCase()))
+  const opzioni = (staff.data ?? []).filter(s => !presenti.has(s.account.toUpperCase())).map(s => ({ value: s.account, label: s.nome }))
+
+  return (
+    <Dialog open={aperto} onOpenChange={o => !o && onChiudi()}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Assegnatari</DialogTitle>
+          <DialogDescription>Chi segue la pratica. Ogni aggiunta e rimozione viene registrata in timeline.</DialogDescription>
+        </DialogHeader>
+        {assegnatari.length ? (
+          <ul className="divide-y rounded-md border">
+            {assegnatari.map(a => (
+              <li key={a.account} className="flex items-center justify-between gap-2 px-3 py-2 text-sm">
+                <span className="min-w-0 wrap-anywhere">{a.nome}</span>
+                <Button size="sm" variant="ghost" aria-label={`Rimuovi ${a.nome}`} disabled={scrivi.isPending}
+                  onClick={() => scrivi.mutate({ path: `/incidenti/${id}/assegnatari?account=${encodeURIComponent(a.account)}`, body: null, method: 'DELETE' })}>Rimuovi</Button>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="text-sm text-muted-foreground">Nessuno segue la pratica.</p>}
+        <div className="flex gap-2">
+          <Select items={opzioni} value={nuovo} onValueChange={v => setNuovo(v)}>
+            <SelectTrigger className="min-w-0 flex-1" aria-label="Collega da aggiungere"><SelectValue placeholder="Collega da aggiungere" /></SelectTrigger>
+            <SelectContent>{opzioni.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
+          </Select>
+          <Button disabled={scrivi.isPending || nuovo === null}
+            onClick={() => nuovo && scrivi.mutateAsync({ path: `/incidenti/${id}/assegnatari`, body: { account: nuovo } }).then(() => setNuovo(null), () => {})}>Aggiungi</Button>
+        </div>
+        {scrivi.error && <Alert variant="destructive"><AlertDescription>{scrivi.error.message}</AlertDescription></Alert>}
+        <DialogFooter>
+          <Button variant="outline" onClick={onChiudi}>Chiudi</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

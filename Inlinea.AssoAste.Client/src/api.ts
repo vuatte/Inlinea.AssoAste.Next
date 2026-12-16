@@ -97,7 +97,7 @@ export interface Stato { id: number; codice: string; nome: string; finale: boole
 export interface RichiestaRiga {
   id: string; ticket: string; titolo: string | null; statoId: number; stato: string
   creatoIl: string; pagamento: string | null; contratto: string | null; contatto: string; contattoId: string
-  email: string | null; assegnatoA: string | null; assegnatoNome: string | null
+  email: string | null; assegnatari: Assegnatario[]
 }
 /** Conteggi per le schede: tutte/perStato con il filtro testo e assegnatario correnti (non lo stato); mie = assegnate a me. */
 export interface Elenco { total: number; items: RichiestaRiga[]; conteggi: { tutte: number; mie: number; perStato: { statoId: number; n: number }[] } }
@@ -116,7 +116,8 @@ export interface Dettaglio {
   contatto: { id: string; nome: string | null; cognome: string | null; ragioneSociale: string | null; email: string | null; cellulare: string | null; pec: string | null }
   righe: { nome: string; prezzo: number; aliquotaIva: number; sconto: number; quantita: number }[]
   azioni: string[]
-  assegnatoA: string | null; assegnatoNome: string | null; assegnatoIl: string | null
+  /** Staff che segue la pratica, alla pari, ordinato per nome. */
+  assegnatari: (Assegnatario & { assegnatoIl: string })[]
 }
 
 // Ricerche salvate (Backend: Features/RicercheSalvate). Nomi JSON = camelCase del Backend (Results.Ok, opzioni Web).

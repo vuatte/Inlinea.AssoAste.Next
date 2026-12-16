@@ -69,9 +69,9 @@ const colonne = col.columns([
       </div>
     ),
   }),
-  col.accessor('assegnatoNome', {
+  col.accessor('assegnatari', {
     header: () => <Ordina campo="assegnato" etichetta="Assegnata a" />,
-    cell: c => c.getValue() ?? <span className="text-muted-foreground">—</span>,
+    cell: c => c.getValue().length ? c.getValue().map(a => a.nome).join(', ') : <span className="text-muted-foreground">—</span>,
   }),
   col.accessor('creatoIl', {
     header: () => <Ordina campo="creatoIl" etichetta="Creata" />,
