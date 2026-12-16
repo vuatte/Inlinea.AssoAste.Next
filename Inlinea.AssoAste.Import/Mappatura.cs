@@ -21,6 +21,8 @@ public static class Mappatura
     static readonly Guid FamigliaAcquirenti = Guid.Parse("f7f875a0-f841-f011-877a-7c1e5277c7eb");
     static readonly Guid FamigliaVenditori = Guid.Parse("0ace22ea-ef41-f011-877a-7c1e5277c7eb");
     static readonly Guid BolloDigitale = Guid.Parse("018507a9-476a-f111-a826-000d3ab84aaa");
+    // Stessi GUID della migration BolloFatturazione: l'import sovrascrive tutto, quindi i flag vanno rimessi qui.
+    static readonly Guid[] RichiedonoBollo = [Guid.Parse("1b7d7c8d-1342-f011-877a-7c1e5220dbd0"), Guid.Parse("f194757a-891c-f111-8341-000d3ab84eef")];
     const int TipoAcquirente = 806350000, TipoVenditore = 806350001, LavorazioneSi = 806350001;
 
     /// <summary>Null per le famiglie (productstructure 2) e per i prodotti di esempio Microsoft.</summary>
@@ -39,6 +41,8 @@ public static class Mappatura
             // Il prodotto CRM non ha IVA: vale la regola CRM "22 % predefinito"; il bollo è esente.
             AliquotaIva = id == BolloDigitale ? 0m : 22m,
             Attivo = Int(e, "statecode") is null or 0,
+            BolloDigitale = id == BolloDigitale,
+            RichiedeBollo = RichiedonoBollo.Contains(id),
         };
     }
 

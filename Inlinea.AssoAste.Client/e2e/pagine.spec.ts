@@ -36,7 +36,7 @@ test("dall'elenco richieste si aprono dettaglio e scheda cliente", async ({ page
   await page.goto('/')
   await page.locator('tbody tr a[href*="/richieste/"]').first().click()
   await expect(page.getByText('Timeline')).toBeVisible()
-  await expect(page.getByText(/^(Assegnata a:|Non assegnata)/)).toBeVisible()
+  await expect(page.getByText(/^(Assegnata a |Non assegnata)/)).toBeVisible()
   await page.locator('main a[href*="/clienti/"]').first().click()
   await expect(page.locator('main h1').first()).toBeVisible()
   expect(errori).toEqual([])

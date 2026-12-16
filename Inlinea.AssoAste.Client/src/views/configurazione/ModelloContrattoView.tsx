@@ -8,6 +8,7 @@ import { EditorEmail, type EditorEmailApi } from '@/components/email/EditorEmail
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { anteprimaModelloContratto, apriPdf, leggiModelloContratto, ripristinaModelloContratto, salvaModelloContratto, type TestoContratto } from '@/lib/contratto'
 import { dataOra } from '@/lib/formato'
@@ -75,7 +76,7 @@ export function ModelloContrattoView() {
   const mancanti = corpo === null ? [] : campi.filter(c => c.obbligatorio && !corpo.includes(`{{${c.chiave}}}`)).map(c => c.etichetta)
 
   return (
-    <div className="max-w-275 space-y-4">
+    <div className="max-w-350 space-y-4">
       {modello.isError && <Alert variant="destructive"><AlertDescription>{modello.error.message}</AlertDescription></Alert>}
       {modello.isPending && <LoaderCircle className="mx-auto mt-10 size-6 animate-spin text-muted-foreground" aria-label="Caricamento" />}
 
@@ -89,15 +90,17 @@ export function ModelloContrattoView() {
             </p>
           </div>
 
-          <div className="flex min-w-0 flex-col gap-1.5">
-            <span className="text-sm font-medium">Testo</span>
-            <EditorEmail ref={editor} value={corpo} onChange={setCorpo} campi={campi} />
-            {obbligatori.length > 0 && <p className="text-sm text-muted-foreground">Campi obbligatori: {obbligatori.join(', ')}.</p>}
-          </div>
+          <Card>
+            <CardHeader><CardTitle>Testo</CardTitle></CardHeader>
+            <CardContent className="space-y-1.5">
+              <EditorEmail ref={editor} value={corpo} onChange={setCorpo} campi={campi} />
+              {obbligatori.length > 0 && <p className="text-sm text-muted-foreground">Campi obbligatori: {obbligatori.join(', ')}.</p>}
+            </CardContent>
+          </Card>
 
-          <div className="flex min-w-0 flex-col gap-1.5">
-            <span className="text-sm font-medium">Campi disponibili</span>
-            <div className="rounded-lg border">
+          <Card>
+            <CardHeader><CardTitle>Campi disponibili</CardTitle></CardHeader>
+            <CardContent className="space-y-2">
               <Table>
                 <TableHeader>
                   <TableRow><TableHead>Campo</TableHead><TableHead>Esempio</TableHead><TableHead className="text-center">Nel testo</TableHead><TableHead /></TableRow>
@@ -118,12 +121,12 @@ export function ModelloContrattoView() {
                   ))}
                 </TableBody>
               </Table>
-            </div>
             <p className="text-sm text-muted-foreground">
               Trascina un campo nel testo, oppure usa "Inserisci" per aggiungerlo dove si trova il cursore. "Firma del cliente" e "Pagamento con carta"
               sono segni invisibili: dicono a DocuSign dove mettere la firma e il pagamento, vanno lasciati vicino alle righe "Il Cliente ____".
             </p>
-          </div>
+            </CardContent>
+          </Card>
 
           {mancanti.length > 0 && (
             <Alert variant="destructive">

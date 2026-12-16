@@ -40,6 +40,19 @@ public class MappaturaTests
         var p = Mappatura.ProdottoDa(J("""{"productid":"018507a9-476a-f111-a826-000d3ab84aaa","name":"Bollo digitale","_parentproductid_value":null,"productstructure":1,"price":16.0,"statecode":0}"""))!;
         Assert.Equal(0m, p.AliquotaIva);
         Assert.Null(p.TipoPacchetto);
+        Assert.True(p.BolloDigitale);
+        Assert.False(p.RichiedeBollo);
+    }
+
+    [Theory]
+    [InlineData("1b7d7c8d-1342-f011-877a-7c1e5220dbd0", true)]
+    [InlineData("f194757a-891c-f111-8341-000d3ab84eef", true)]
+    [InlineData("d472ff77-861c-f111-8342-000d3ab84aaa", false)]
+    public void Prodotto_FlagBollo_DaiGuidCrm(string id, bool richiede)
+    {
+        var p = Mappatura.ProdottoDa(J($$"""{"productid":"{{id}}","name":"Assistenza","_parentproductid_value":"{{Acquirenti}}","productstructure":1,"price":300.0,"statecode":0}"""))!;
+        Assert.Equal(richiede, p.RichiedeBollo);
+        Assert.False(p.BolloDigitale);
     }
 
     [Fact]

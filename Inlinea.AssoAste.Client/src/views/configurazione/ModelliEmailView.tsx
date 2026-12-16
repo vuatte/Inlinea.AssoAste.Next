@@ -4,6 +4,7 @@ import { LoaderCircle } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { elencoModelli, type AreaEmail } from '@/lib/modelliEmail'
 import { dataOra } from '@/lib/formato'
@@ -20,11 +21,9 @@ export function ModelliEmailView() {
   const gruppi = aree.map(a => ({ ...a, righe: (modelli.data ?? []).filter(m => m.area === a.area) })).filter(g => g.righe.length)
 
   return (
-    <div className="max-w-6xl space-y-4">
-      <div>
-        <h1 className="text-2xl font-semibold">Modelli email</h1>
-        <p className="text-muted-foreground">Testi, destinatari e allegati delle email inviate dal sistema. Clicca un modello per modificarlo.</p>
-      </div>
+    <div className="space-y-4">
+      <h1 className="text-2xl font-semibold">Modelli email</h1>
+      <p className="text-muted-foreground">Testi, destinatari e allegati delle email inviate dal sistema. Clicca un modello per modificarlo.</p>
       {modelli.isError && (
         <Alert variant="destructive">
           <AlertDescription className="flex items-center gap-3">
@@ -36,9 +35,9 @@ export function ModelliEmailView() {
       {modelli.isPending && <LoaderCircle className="mx-auto mt-10 size-6 animate-spin text-muted-foreground" aria-label="Caricamento" />}
 
       {gruppi.map(g => (
-        <section key={g.area} className="space-y-2">
-          <h2 className="font-semibold">{g.titolo}</h2>
-          <div className="rounded-lg border">
+        <Card key={g.area}>
+          <CardHeader><CardTitle>{g.titolo}</CardTitle></CardHeader>
+          <CardContent>
             <Table>
               <TableHeader>
                 <TableRow><TableHead>Modello</TableHead><TableHead className="w-48">Stato</TableHead><TableHead className="w-56">Ultima modifica</TableHead></TableRow>
@@ -65,8 +64,8 @@ export function ModelliEmailView() {
                 ))}
               </TableBody>
             </Table>
-          </div>
-        </section>
+          </CardContent>
+        </Card>
       ))}
     </div>
   )

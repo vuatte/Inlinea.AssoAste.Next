@@ -9,6 +9,7 @@ import { RigaConCampi } from '@/components/email/RigaConCampi'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -124,7 +125,7 @@ export function ModelloEmailView() {
   const cambia = (parte: Partial<TestoEmail>) => setTesto(t => (t ? { ...t, ...parte } : t))
 
   return (
-    <div className="max-w-275 space-y-4">
+    <div className="max-w-350 space-y-4">
       <Button variant="ghost" nativeButton={false} render={<Link to="/configurazione/modelli-email" />}><ArrowLeft />Modelli email</Button>
       {modello.isError && <Alert variant="destructive"><AlertDescription>{modello.error.message}</AlertDescription></Alert>}
       {modello.isPending && <LoaderCircle className="mx-auto mt-10 size-6 animate-spin text-muted-foreground" aria-label="Caricamento" />}
@@ -144,6 +145,9 @@ export function ModelloEmailView() {
             </Alert>
           )}
 
+          <Card>
+            <CardHeader><CardTitle>Mittente e destinatari</CardTitle></CardHeader>
+            <CardContent className="space-y-4">
           <div className="grid gap-x-4 gap-y-3 sm:grid-cols-[repeat(auto-fill,minmax(320px,1fr))]">
             <Voce label="Mittente (indirizzo)"><RigaConCampi etichetta="Mittente (indirizzo)" value={testo.mittenteIndirizzo} onChange={v => cambia({ mittenteIndirizzo: v })} campi={campiIndirizzo} /></Voce>
             <Voce label="Mittente (nome mostrato)"><RigaConCampi etichetta="Mittente (nome mostrato)" value={testo.mittenteNome} onChange={v => cambia({ mittenteNome: v })} campi={campiTesto} /></Voce>
@@ -156,14 +160,23 @@ export function ModelloEmailView() {
             <Label className="font-normal"><Checkbox checked={testo.ccnGenerale} onCheckedChange={v => cambia({ ccnGenerale: v })} />Aggiungi la copia nascosta generale</Label>
             <Label className="font-normal"><Checkbox checked={testo.unaPerDestinatario} onCheckedChange={v => cambia({ unaPerDestinatario: v })} />Un'email separata per ogni destinatario in "A"</Label>
           </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader><CardTitle>Contenuto</CardTitle></CardHeader>
+            <CardContent className="space-y-4">
           <Voce label="Oggetto"><RigaConCampi etichetta="Oggetto" value={testo.oggetto} onChange={v => cambia({ oggetto: v })} campi={campiOggetto} /></Voce>
           <Voce label="Testo">
             <EditorEmail ref={editorCorpo} value={testo.corpo} onChange={v => cambia({ corpo: v })} campi={campi} />
             {obbligatori.length > 0 && <p className="text-sm text-muted-foreground">Campi obbligatori: {obbligatori.join(', ')}.</p>}
           </Voce>
+            </CardContent>
+          </Card>
 
-          <Voce label="Campi disponibili per questo modello">
-            <div className="rounded-lg border">
+          <Card>
+            <CardHeader><CardTitle>Campi disponibili per questo modello</CardTitle></CardHeader>
+            <CardContent className="space-y-2">
               <Table>
                 <TableHeader>
                   <TableRow><TableHead>Campo</TableHead><TableHead>Tipo</TableHead><TableHead>Esempio</TableHead><TableHead className="text-center">Nel modello</TableHead><TableHead /></TableRow>
@@ -189,11 +202,17 @@ export function ModelloEmailView() {
                   ))}
                 </TableBody>
               </Table>
-            </div>
             <p className="text-sm text-muted-foreground">Trascina un campo dove vuoi (testo, oggetto, destinatari), oppure usa "Inserisci" per aggiungerlo dove si trova il cursore nel testo. Le etichette già nel testo si possono spostare trascinandole.</p>
-          </Voce>
+            </CardContent>
+          </Card>
 
-          <Voce label="Allegati (inviati con ogni email di questo modello, max 10 MB ciascuno)">
+          <Card>
+            <CardHeader>
+              <CardTitle>Allegati</CardTitle>
+              <CardDescription>Inviati con ogni email di questo modello, max 10 MB ciascuno.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+            {m.allegati.length === 0 && <p className="text-sm text-muted-foreground">Nessun allegato.</p>}
             <ul>
               {m.allegati.map(a => (
                 <li key={a.id} className="flex items-center justify-between border-b py-0.5">
@@ -209,7 +228,8 @@ export function ModelloEmailView() {
               <Upload />Aggiungi allegato
               <input type="file" className="sr-only" onChange={e => { void aggiungiAllegato(e.target.files?.[0]); e.target.value = '' }} />
             </Button>
-          </Voce>
+            </CardContent>
+          </Card>
 
           {salva.error && <Alert variant="destructive"><AlertDescription>{messaggio(salva.error, 'Salvataggio non riuscito.')}</AlertDescription></Alert>}
           <div className="sticky bottom-0 flex items-center gap-2 border-t bg-background py-3">
