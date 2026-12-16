@@ -168,6 +168,16 @@ public class AssegnazioneTests
         Assert.Null(await ass.AccountStaffValido("DOM\\nessuno", default));
     }
 
+    [Fact]
+    public async Task AccountStaffValido_Disattivato_Null()
+    {
+        // un disattivato assegnato terrebbe la pratica "non libera" senza che nessuno la segua
+        var (db, ass, _, _) = Setup();
+        db.UtentiApp.Add(new UtenteApp { Account = "DOM\\Mario", Attivo = false });
+        db.SaveChanges();
+        Assert.Null(await ass.AccountStaffValido("DOM\\Mario", default));
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("  ")]

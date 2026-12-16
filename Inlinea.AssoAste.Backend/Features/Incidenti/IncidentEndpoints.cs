@@ -142,9 +142,9 @@ public static class IncidentEndpoints
             return Results.NoContent();
         }).RequireAuthorization(Permessi.RichiesteGestisci);
 
-        // Staff tra cui scegliere i colleghi da assegnare: chi ha già fatto accesso al back-office.
+        // Staff tra cui scegliere i colleghi da assegnare: utenti attivi che hanno già fatto accesso al back-office.
         g.MapGet("/staff", async (AssoAsteDbContext db, CancellationToken ct) =>
-            Results.Ok((await db.UtentiApp.AsNoTracking().Select(u => new { u.Account, u.NomeVisualizzato }).ToListAsync(ct))
+            Results.Ok((await db.UtentiApp.AsNoTracking().Where(u => u.Attivo).Select(u => new { u.Account, u.NomeVisualizzato }).ToListAsync(ct))
                 .Select(u => new Assegnatario(u.Account, AssegnazioneService.NomeMostrato(u.Account, u.NomeVisualizzato)))
                 .OrderBy(a => a.Nome, StringComparer.CurrentCultureIgnoreCase)));
     }
