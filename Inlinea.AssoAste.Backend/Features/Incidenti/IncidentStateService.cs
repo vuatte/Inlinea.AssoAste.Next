@@ -20,6 +20,8 @@ public class IncidentStateService(AssoAsteDbContext db, AssegnazioneService asse
             ?? throw new TransizioneNonValidaException($"Evento '{evento}' non ammesso dallo stato attuale.");
         if (!manuale && !t.Automatica)
             throw new TransizioneNonValidaException($"Evento '{evento}' riservato allo staff.");
+        if (evento == "Annullata" && string.IsNullOrWhiteSpace(motivo))
+            throw new TransizioneNonValidaException("Il motivo e' obbligatorio per annullare la richiesta.");
         return await Muovi(incident, t.AStatoId, $"Evento {evento}", autore, motivo, assegnaA, ct);
     }
 

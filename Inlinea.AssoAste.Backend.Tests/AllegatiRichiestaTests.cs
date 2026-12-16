@@ -36,4 +36,28 @@ public sealed class AllegatiRichiestaTests : IDisposable
         Assert.Null(await IncidentEndpoints.ApriAllegato(db, storage, mia.Id, mancante.Id, default)); // file sparito dallo storage
         Assert.Null(await IncidentEndpoints.ApriAllegato(db, storage, mia.Id, Guid.NewGuid(), default));
     }
+
+    [Fact]
+    public async Task AggiungiNota_ConAllegato_SalvaFileEMimeDallEstensione_SenzaNienteRifiuta()
+    {
+        var db = new AssoAsteDbContext(new DbContextOptionsBuilder<AssoAsteDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+        var storage = new FileSystemAllegatoStorage(_radice);
+        var c = new Contatto { Nome = "Mario" };
+        var inc = new Incident { ContattoId = c.Id };
+        db.AddRange(c, inc);
+        await db.SaveChangesAsync();
+        var u = new System.Security.Claims.ClaimsPrincipal();
+        var ass = new AssegnazioneService(db);
+        var file = new Microsoft.AspNetCore.Http.FormFile(new MemoryStream([1, 2, 3]), 0, 3, "file", "..\\verbale.pdf") { Headers = new Microsoft.AspNetCore.Http.HeaderDictionary(), ContentType = "text/html" };
+
+        var vuota = Assert.IsAssignableFrom<Microsoft.AspNetCore.Http.IStatusCodeHttpResult>(await IncidentEndpoints.AggiungiNota(inc.Id, "  ", null, u, db, storage, ass, default));
+        Assert.Equal(400, vuota.StatusCode);
+        await IncidentEndpoints.AggiungiNota(inc.Id, null, file, u, db, storage, ass, default);
+
+        var all = Assert.Single(db.AttivitaAllegati);
+        Assert.Equal("verbale.pdf", all.NomeFile);
+        Assert.Equal("application/pdf", all.Mime);
+        Assert.Equal(3, all.Dimensione);
+        Assert.True(storage.Esiste(all.Percorso, 3));
+    }
 }

@@ -116,6 +116,7 @@ export function RichiestaView() {
   })
 
   const [nota, setNota] = useState('')
+  const [fileNota, setFileNota] = useState<File | null>(null)
   const [visibili, setVisibili] = useState(BLOCCO)
   const [selezionata, setSelezionata] = useState<AttivitaVista | null>(null)
   const [forzaAperta, setForzaAperta] = useState(false)
@@ -123,7 +124,7 @@ export function RichiestaView() {
   const [invioAperto, setInvioAperto] = useState(false)
   // Link restituito dall'invio: in stato locale, così il refetch ogni 30 s non lo cancella.
   const [linkPagamento, setLinkPagamento] = useState<string | null>(null)
-  const [motivoAperto, setMotivoAperto] = useState<'pagato' | 'respingi' | 'annulla' | null>(null)
+  const [motivoAperto, setMotivoAperto] = useState<'pagato' | 'respingi' | 'annulla' | 'annullaRichiesta' | null>(null)
   const [scaricando, setScaricando] = useState(false)
 
   const d = dettaglio.data
@@ -135,8 +136,11 @@ export function RichiestaView() {
   const cliente = d ? [d.contatto.cognome, d.contatto.nome, d.contatto.ragioneSociale].filter(Boolean).join(' ') : ''
 
   async function aggiungiNota() {
-    if (!nota.trim()) return
-    await scrivi.mutateAsync({ path: `/incidenti/${id}/note`, body: { testo: nota } }).then(() => setNota(''), () => {})
+    if (!nota.trim() && !fileNota) return
+    const form = new FormData()
+    form.append('testo', nota)
+    if (fileNota) form.append('file', fileNota)
+    await scrivi.mutateAsync({ path: `/incidenti/${id}/note`, body: form }).then(() => { setNota(''); setFileNota(null) }, () => {})
   }
 
   return (
@@ -172,10 +176,9 @@ export function RichiestaView() {
                 <Button variant="outline" disabled={scrivi.isPending} onClick={() => setAssegnatariAperto(true)}>Assegnatari…</Button>
               )}
               {d.azioni.map(a => (
-                <Button key={a} disabled={scrivi.isPending} onClick={async () => {
-                  if (a === 'Annullata' && !(await conferma({ titolo: 'Annulla richiesta', testo: `Annullare la richiesta ${d.ticket}?`, conferma: 'Annulla richiesta', pericolosa: true }))) return
-                  scrivi.mutate({ path: `/incidenti/${id}/stato`, body: { evento: a } })
-                }}>{etichette[a] ?? a}</Button>
+                <Button key={a} disabled={scrivi.isPending} onClick={() => a === 'Annullata'
+                  ? setMotivoAperto('annullaRichiesta')
+                  : scrivi.mutate({ path: `/incidenti/${id}/stato`, body: { evento: a } })}>{etichette[a] ?? a}</Button>
               ))}
               <Button variant="outline" disabled={scrivi.isPending} onClick={() => setForzaAperta(true)}>Forza stato…</Button>
             </div>
@@ -310,8 +313,25 @@ export function RichiestaView() {
               <TitoloCard icona={<History />}>Timeline</TitoloCard>
               <CardContent className="space-y-4">
                 <Textarea value={nota} onChange={e => setNota(e.target.value)} placeholder="Aggiungi una nota interna" rows={3} aria-label="Nota interna" />
-                <div className="flex justify-end">
-                  <Button disabled={scrivi.isPending || !nota.trim()} onClick={aggiungiNota}>Aggiungi nota</Button>
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                  {fileNota ? (
+                    <span className="inline-flex min-w-0 items-center gap-1 text-sm text-muted-foreground">
+                      <Paperclip className="size-3.5 shrink-0" /><span className="truncate">{fileNota.name}</span>
+                      <Button size="sm" variant="ghost" aria-label="Togli allegato" onClick={() => setFileNota(null)}>Togli</Button>
+                    </span>
+                  ) : (
+                    <Button variant="outline" nativeButton={false} render={<label />} className="cursor-pointer">
+                      <Paperclip />Allega file
+                      <input type="file" className="sr-only" onChange={e => {
+                        const file = e.target.files?.[0]
+                        e.target.value = ''
+                        if (!file) return
+                        if (file.size > 10 * 1024 * 1024) { toast.error('Il file non può superare 10 MB.'); return }
+                        setFileNota(file)
+                      }} />
+                    </Button>
+                  )}
+                  <Button disabled={scrivi.isPending || (!nota.trim() && !fileNota)} onClick={aggiungiNota}>Aggiungi nota</Button>
                 </div>
                 {attivita.length === 0 && !timeline.isPending && <p className="py-6 text-center text-muted-foreground">Nessuna attività.</p>}
                 {/* scorrimento interno: la pagina non si allunga con la storia della richiesta; pl/pt per non tagliare pallini e anello */}
@@ -370,7 +390,7 @@ export function RichiestaView() {
             </SheetContent>
           </Sheet>
 
-          <ForzaStato id={id} statoAttuale={d.statoId} aperto={forzaAperta} onChiudi={() => setForzaAperta(false)} scrivi={scrivi} />
+          <ForzaStato id={id} statoAttuale={d.statoId} senzaAnnullata={d.azioni.includes('Annullata')} aperto={forzaAperta} onChiudi={() => setForzaAperta(false)} scrivi={scrivi} />
           <GestisciAssegnatari id={id} assegnatari={d.assegnatari} aperto={assegnatariAperto} onChiudi={() => setAssegnatariAperto(false)} scrivi={scrivi} />
           <InviaContratto id={id} ticket={d.ticket} preferenza={d.preferenzaPagamento} aperto={invioAperto} onChiudi={() => setInvioAperto(false)} scrivi={scrivi} />
           <DialogMotivo aperto={motivoAperto === 'pagato'} onChiudi={() => setMotivoAperto(null)} scrivi={scrivi}
@@ -385,6 +405,10 @@ export function RichiestaView() {
             path={`/incidenti/${id}/pagamento/respingi-contabile`} titolo="Respingi la contabile" pulsante="Respingi e avvisa il cliente" pericolosa
             descrizione="Il cliente riceve un'email con il motivo e l'invito a caricare una nuova contabile."
             segnaposto="Motivo (obbligatorio, lo legge il cliente), es. l'importo non corrisponde al totale" />
+          <DialogMotivo aperto={motivoAperto === 'annullaRichiesta'} onChiudi={() => setMotivoAperto(null)} scrivi={scrivi}
+            path={`/incidenti/${id}/stato`} corpo={{ evento: 'Annullata' }} titolo={`Annulla la richiesta ${d.ticket}`} pulsante="Annulla richiesta" pericolosa
+            descrizione="La richiesta passa ad Annullata; se c'è una busta DocuSign in attesa di firma viene annullata. Il motivo resta in timeline."
+            segnaposto="Motivo (obbligatorio), es. il cliente ha rinunciato" />
         </>
       )}
     </div>
@@ -525,16 +549,16 @@ function InviaContratto({ id, ticket, preferenza, aperto, onChiudi, scrivi }: {
   )
 }
 
-/** Azione che richiede un motivo scritto (segna pagato, respingi contabile): POST { motivo } su `path`. */
-function DialogMotivo({ aperto, onChiudi, scrivi, path, titolo, descrizione, segnaposto, pulsante, pericolosa, maxLength }: {
-  aperto: boolean; onChiudi: () => void; scrivi: Scrittura; path: string
+/** Azione che richiede un motivo scritto (segna pagato, respingi contabile, annulla): POST { ...corpo, motivo } su `path`. */
+function DialogMotivo({ aperto, onChiudi, scrivi, path, corpo, titolo, descrizione, segnaposto, pulsante, pericolosa, maxLength }: {
+  aperto: boolean; onChiudi: () => void; scrivi: Scrittura; path: string; corpo?: Record<string, unknown>
   titolo: string; descrizione: string; segnaposto: string; pulsante: string; pericolosa?: boolean; maxLength?: number
 }) {
   const [motivo, setMotivo] = useState('')
 
   async function conferma() {
     if (!motivo.trim()) return
-    await scrivi.mutateAsync({ path, body: { motivo } }).then(() => {
+    await scrivi.mutateAsync({ path, body: { ...corpo, motivo } }).then(() => {
       setMotivo('')
       onChiudi()
     }, () => {})
@@ -602,11 +626,14 @@ function GestisciAssegnatari({ id, assegnatari, aperto, onChiudi, scrivi }: {
   )
 }
 
-function ForzaStato({ id, statoAttuale, aperto, onChiudi, scrivi }: { id: string; statoAttuale: number; aperto: boolean; onChiudi: () => void; scrivi: Scrittura }) {
+/** senzaAnnullata: c'è già l'azione "Annulla richiesta", la forzatura verso Annullata sarebbe un doppione. */
+function ForzaStato({ id, statoAttuale, senzaAnnullata, aperto, onChiudi, scrivi }: {
+  id: string; statoAttuale: number; senzaAnnullata: boolean; aperto: boolean; onChiudi: () => void; scrivi: Scrittura
+}) {
   const stati = useQuery({ queryKey: ['stati'], queryFn: () => api<Stato[]>('/incidenti/stati'), staleTime: Infinity, enabled: aperto })
   const [statoId, setStatoId] = useState<number | null>(null)
   const [motivo, setMotivo] = useState('')
-  const opzioni = (stati.data ?? []).filter(s => s.id !== statoAttuale).map(s => ({ value: s.id, label: s.nome }))
+  const opzioni = (stati.data ?? []).filter(s => s.id !== statoAttuale && !(senzaAnnullata && s.codice === 'Annullata')).map(s => ({ value: s.id, label: s.nome }))
 
   async function forza() {
     if (statoId === null || !motivo.trim()) return

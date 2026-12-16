@@ -1,12 +1,13 @@
 using System.Security.Claims;
 using Inlinea.AssoAste.Backend.Data;
 using Inlinea.AssoAste.Backend.Features.Accessi;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
 
 namespace Inlinea.AssoAste.Backend.Features.Incidenti;
 
-public record NotaRequest(string Testo);
-public record EventoRequest(string Evento);
+public record EventoRequest(string Evento, string? Motivo = null);
 public record ForzaRequest(int StatoId, string Motivo);
 public record AssegnatarioRequest(string? Account);
 
@@ -79,22 +80,12 @@ public static class IncidentEndpoints
                 : Results.NotFound(new { message = "Allegato non trovato." }));
 
         // Ogni azione dello staff su una pratica di nessuno la assegna a chi agisce (AssegnazioneService.AssegnaSeLibera prima del SaveChanges).
-        g.MapPost("/{id:guid}/note", async (Guid id, NotaRequest r, ClaimsPrincipal u, AssoAsteDbContext db, AssegnazioneService assegnazione, CancellationToken ct) =>
-        {
-            if (string.IsNullOrWhiteSpace(r.Testo))
-                return Results.ValidationProblem(new Dictionary<string, string[]> { ["testo"] = ["Il testo della nota e' obbligatorio."] });
-            var incident = await db.Incidenti.FirstOrDefaultAsync(i => i.Id == id, ct);
-            if (incident is null) return Results.NotFound();
-            var nota = new Attivita { IncidentId = id, Tipo = TipoAttivita.Nota, Autore = u.Identity?.Name, Corpo = r.Testo.Trim() };
-            db.Attivita.Add(nota);
-            if (AssegnazioneService.AccountStaff(u) is { } account) await assegnazione.AssegnaSeLibera(incident, account, ct);
-            await db.SaveChangesAsync(ct);
-            return Results.Created($"/incidenti/{id}/timeline", new { nota.Id });
-        });
+        // multipart: testo e/o un file allegato.
+        g.MapPost("/{id:guid}/note", AggiungiNota).DisableAntiforgery();
 
         // Evento dello staff (es. LavorazioneIniziata, Completata, Annullata).
         g.MapPost("/{id:guid}/stato", (Guid id, EventoRequest r, ClaimsPrincipal u, IncidentStateService s, CancellationToken ct) =>
-            Esegui(async () => Results.Ok(new { stato = (await s.Applica(id, r.Evento, u.Identity?.Name ?? "staff", manuale: true, ct: ct, assegnaA: AssegnazioneService.AccountStaff(u))).Codice })));
+            Esegui(async () => Results.Ok(new { stato = (await s.Applica(id, r.Evento, u.Identity?.Name ?? "staff", manuale: true, motivo: r.Motivo, ct: ct, assegnaA: AssegnazioneService.AccountStaff(u))).Codice })));
 
         g.MapPost("/{id:guid}/stato/forza", (Guid id, ForzaRequest r, ClaimsPrincipal u, IncidentStateService s, CancellationToken ct) =>
             Esegui(async () => Results.Ok(new { stato = (await s.Forza(id, r.StatoId, r.Motivo, u.Identity?.Name ?? "staff", ct, assegnaA: AssegnazioneService.AccountStaff(u))).Codice })));
@@ -175,6 +166,38 @@ public static class IncidentEndpoints
             Results.Ok((await db.UtentiApp.AsNoTracking().Where(u => u.Attivo).Select(u => new { u.Account, u.NomeVisualizzato }).ToListAsync(ct))
                 .Select(u => new Assegnatario(u.Account, AssegnazioneService.NomeMostrato(u.Account, u.NomeVisualizzato)))
                 .OrderBy(a => a.Nome, StringComparer.CurrentCultureIgnoreCase)));
+    }
+
+    public const long MaxAllegatoNota = 10 * 1024 * 1024;
+    static readonly FileExtensionContentTypeProvider TipiFile = new();
+
+    /// <summary>Nota interna in timeline, con un allegato facoltativo (testo o file, almeno uno).</summary>
+    public static async Task<IResult> AggiungiNota(Guid id, [FromForm] string? testo, IFormFile? file, ClaimsPrincipal u,
+        AssoAsteDbContext db, Storage.IAllegatoStorage storage, AssegnazioneService assegnazione, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(testo) && file is null)
+            return Results.ValidationProblem(new Dictionary<string, string[]> { ["testo"] = ["Scrivi una nota o allega un file."] });
+        if (file is { Length: <= 0 or > MaxAllegatoNota })
+            return Results.ValidationProblem(new Dictionary<string, string[]> { ["file"] = ["Il file deve essere non vuoto e al massimo di 10 MB."] });
+        var incident = await db.Incidenti.FirstOrDefaultAsync(i => i.Id == id, ct);
+        if (incident is null) return Results.NotFound();
+        var nota = new Attivita { IncidentId = id, Tipo = TipoAttivita.Nota, Autore = u.Identity?.Name, Corpo = testo?.Trim() };
+        if (file is not null)
+        {
+            await using var s = file.OpenReadStream();
+            var percorso = await storage.Salva(Richieste.RichiesteContract.TicketNumber(incident), file.FileName, s, ct);
+            var nome = Path.GetFileName(percorso);
+            // Mime dall'estensione, non dal Content-Type del browser.
+            nota.Allegati.Add(new AttivitaAllegato
+            {
+                AttivitaId = nota.Id, NomeFile = nome, Percorso = percorso, Dimensione = file.Length,
+                Mime = TipiFile.TryGetContentType(nome, out var mime) ? mime : null,
+            });
+        }
+        db.Attivita.Add(nota);
+        if (AssegnazioneService.AccountStaff(u) is { } account) await assegnazione.AssegnaSeLibera(incident, account, ct);
+        await db.SaveChangesAsync(ct);
+        return Results.Created($"/incidenti/{id}/timeline", new { nota.Id });
     }
 
     static async Task<IResult> Esegui(Func<Task<IResult>> azione)

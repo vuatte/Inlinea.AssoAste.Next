@@ -48,6 +48,16 @@ public class IncidentStateServiceTests
     }
 
     [Fact]
+    public async Task Annullamento_RichiedeMotivo_CheFinisceInTimeline()
+    {
+        var (db, svc, id) = Setup(statoId: 4);
+        await Assert.ThrowsAsync<TransizioneNonValidaException>(() => svc.Applica(id, "Annullata", "mario", manuale: true, motivo: " "));
+        var s = await svc.Applica(id, "Annullata", "mario", manuale: true, motivo: "cliente rinuncia");
+        Assert.Equal("Annullata", s.Codice);
+        Assert.Equal("Evento Annullata: cliente rinuncia", Assert.Single(db.Attivita).Corpo);
+    }
+
+    [Fact]
     public async Task Forzatura_SenzaMotivoRifiutata_ConMotivoTracciata()
     {
         var (db, svc, id) = Setup();
