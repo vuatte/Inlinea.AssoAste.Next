@@ -160,6 +160,31 @@ public class AssegnazioneTests
     }
 
     [Fact]
+    public async Task AccountStaffValido_Sconosciuto_Null()
+    {
+        var (db, ass, _, _) = Setup();
+        db.UtentiApp.Add(new UtenteApp { Account = "DOM\\Mario" });
+        db.SaveChanges();
+        Assert.Null(await ass.AccountStaffValido("DOM\\nessuno", default));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("  ")]
+    [InlineData(null)]
+    public async Task AccountStaffValido_Vuoto_Null(string? account) =>
+        Assert.Null(await Setup().ass.AccountStaffValido(account, default));
+
+    [Fact]
+    public async Task AccountStaffValido_MaiuscoleDiverse_Canonico()
+    {
+        var (db, ass, _, _) = Setup();
+        db.UtentiApp.Add(new UtenteApp { Account = "DOM\\Mario" });
+        db.SaveChanges();
+        Assert.Equal("DOM\\Mario", await ass.AccountStaffValido(" dom\\MARIO ", default));
+    }
+
+    [Fact]
     public async Task Applica_ConAssegnaA_AssegnaNelloStessoSalvataggio()
     {
         var (db, _, stati, inc) = Setup(statoId: 4);

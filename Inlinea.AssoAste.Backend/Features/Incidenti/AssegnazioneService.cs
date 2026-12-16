@@ -29,6 +29,14 @@ public class AssegnazioneService(AssoAsteDbContext db)
         return await db.UtentiApp.Where(u => u.Account.ToUpper() == norm).Select(u => u.NomeVisualizzato).FirstOrDefaultAsync(ct);
     }
 
+    /// <summary>Account come registrato in UtentiApp (confronto senza maiuscole/minuscole), o null se vuoto o sconosciuto.</summary>
+    public async Task<string?> AccountStaffValido(string? account, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(account)) return null;
+        var norm = account.Trim().ToUpper();
+        return await db.UtentiApp.Where(u => u.Account.ToUpper() == norm).Select(u => u.Account).FirstOrDefaultAsync(ct);
+    }
+
     async Task<string> Nome(string account, CancellationToken ct) => NomeMostrato(account, await NomeDi(account, ct));
 
     /// <summary>Assegnatari attuali: salvati e non rimossi, più quelli aggiunti e non ancora salvati.</summary>

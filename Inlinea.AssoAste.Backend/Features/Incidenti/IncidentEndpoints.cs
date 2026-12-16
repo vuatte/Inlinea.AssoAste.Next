@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Inlinea.AssoAste.Backend.Data;
+using Inlinea.AssoAste.Backend.Features.Accessi;
 using Microsoft.EntityFrameworkCore;
 
 namespace Inlinea.AssoAste.Backend.Features.Incidenti;
@@ -7,6 +8,7 @@ namespace Inlinea.AssoAste.Backend.Features.Incidenti;
 public record NotaRequest(string Testo);
 public record EventoRequest(string Evento);
 public record ForzaRequest(int StatoId, string Motivo);
+public record AssegnatarioRequest(string? Account);
 
 public static class IncidentEndpoints
 {
@@ -104,6 +106,47 @@ public static class IncidentEndpoints
             await db.SaveChangesAsync(ct);
             return Results.Ok();
         });
+
+        // "Lascio": toglie chi la chiede dagli assegnatari. Idempotente se non c'era.
+        g.MapDelete("/{id:guid}/presa-in-carico", async (Guid id, ClaimsPrincipal u, AssoAsteDbContext db, AssegnazioneService assegnazione, CancellationToken ct) =>
+        {
+            if (AssegnazioneService.AccountStaff(u) is not { } account) return Results.StatusCode(StatusCodes.Status403Forbidden);
+            var incident = await db.Incidenti.FirstOrDefaultAsync(i => i.Id == id, ct);
+            if (incident is null) return Results.NotFound();
+            await assegnazione.Rimuovi(incident, account, account, ct);
+            await db.SaveChangesAsync(ct);
+            return Results.Ok();
+        });
+
+        // Gestione dei colleghi assegnati: solo con il permesso di gestire le richieste.
+        g.MapPost("/{id:guid}/assegnatari", async (Guid id, AssegnatarioRequest r, ClaimsPrincipal u, AssoAsteDbContext db, AssegnazioneService assegnazione, CancellationToken ct) =>
+        {
+            if (AssegnazioneService.AccountStaff(u) is not { } autore) return Results.StatusCode(StatusCodes.Status403Forbidden);
+            if (await assegnazione.AccountStaffValido(r.Account, ct) is not { } account)
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["account"] = ["Utente dello staff non trovato."] });
+            var incident = await db.Incidenti.FirstOrDefaultAsync(i => i.Id == id, ct);
+            if (incident is null) return Results.NotFound();
+            await assegnazione.Aggiungi(incident, account, autore, ct);
+            await db.SaveChangesAsync(ct);
+            return Results.Ok();
+        }).RequireAuthorization(Permessi.RichiesteGestisci);
+
+        // account in query string (?account=DOM\x): il "\" nel percorso dell'URL non è affidabile.
+        g.MapDelete("/{id:guid}/assegnatari", async (Guid id, string account, ClaimsPrincipal u, AssoAsteDbContext db, AssegnazioneService assegnazione, CancellationToken ct) =>
+        {
+            if (AssegnazioneService.AccountStaff(u) is not { } autore) return Results.StatusCode(StatusCodes.Status403Forbidden);
+            var incident = await db.Incidenti.FirstOrDefaultAsync(i => i.Id == id, ct);
+            if (incident is null) return Results.NotFound();
+            await assegnazione.Rimuovi(incident, account, autore, ct);
+            await db.SaveChangesAsync(ct);
+            return Results.Ok();
+        }).RequireAuthorization(Permessi.RichiesteGestisci);
+
+        // Staff tra cui scegliere i colleghi da assegnare: chi ha già fatto accesso al back-office.
+        g.MapGet("/staff", async (AssoAsteDbContext db, CancellationToken ct) =>
+            Results.Ok((await db.UtentiApp.AsNoTracking().Select(u => new { u.Account, u.NomeVisualizzato }).ToListAsync(ct))
+                .Select(u => new Assegnatario(u.Account, AssegnazioneService.NomeMostrato(u.Account, u.NomeVisualizzato)))
+                .OrderBy(a => a.Nome, StringComparer.CurrentCultureIgnoreCase)));
     }
 
     static async Task<IResult> Esegui(Func<Task<IResult>> azione)
