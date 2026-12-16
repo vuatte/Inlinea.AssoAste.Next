@@ -12,7 +12,6 @@ import { DataTable } from '@/components/DataTable'
 import { IntestazioneOrdinabile } from '@/components/IntestazioneOrdinabile'
 import { Paginazione } from '@/components/Paginazione'
 import { data, dataRelativa } from '@/lib/formato'
-import { usePermessi } from '@/lib/auth'
 import { classiEsito, classiStato } from '@/lib/stati'
 import { cn } from '@/lib/utils'
 
@@ -49,7 +48,7 @@ const colonne = col.columns([
     header: () => <Ordina campo="cliente" etichetta="Cliente" />,
     cell: c => (
       <div>
-        <LinkCliente id={c.row.original.contattoId} nome={c.getValue()} />
+        {c.getValue()}
         {c.row.original.email && <div className="text-muted-foreground">{c.row.original.email}</div>}
       </div>
     ),
@@ -59,15 +58,14 @@ const colonne = col.columns([
     cell: c => <Badge classi={classiStato(c.row.original.statoId)}>{c.getValue()}</Badge>,
   }),
   col.display({
-    id: 'esiti',
-    header: 'Contratto · Pagamento',
-    cell: c => (
-      <div className="flex flex-wrap items-center gap-1">
-        {c.row.original.contratto ? <Badge classi={classiEsito(c.row.original.contratto)}>{etichetta(c.row.original.contratto)}</Badge> : <span className="text-muted-foreground">—</span>}
-        <span className="text-muted-foreground">·</span>
-        {c.row.original.pagamento ? <Badge classi={classiEsito(c.row.original.pagamento)}>{etichetta(c.row.original.pagamento)}</Badge> : <span className="text-muted-foreground">—</span>}
-      </div>
-    ),
+    id: 'contratto',
+    header: 'Contratto',
+    cell: c => c.row.original.contratto ? <Badge classi={classiEsito(c.row.original.contratto)}>{etichetta(c.row.original.contratto)}</Badge> : <span className="text-muted-foreground">—</span>,
+  }),
+  col.display({
+    id: 'pagamento',
+    header: 'Pagamento',
+    cell: c => c.row.original.pagamento ? <Badge classi={classiEsito(c.row.original.pagamento)}>{etichetta(c.row.original.pagamento)}</Badge> : <span className="text-muted-foreground">—</span>,
   }),
   col.accessor('assegnatari', {
     header: () => <Ordina campo="assegnato" etichetta="Assegnata a" />,
@@ -191,11 +189,4 @@ export function RichiesteView() {
       />
     </div>
   )
-}
-
-/** Nome del cliente: link alla scheda solo con il permesso clienti.visualizza. */
-function LinkCliente({ id, nome }: { id: string; nome: string }) {
-  const can = usePermessi()
-  if (!can('clienti.visualizza')) return nome
-  return <Link to="/clienti/$id" params={{ id }} className="text-primary hover:underline" onClick={e => e.stopPropagation()}>{nome}</Link>
 }
