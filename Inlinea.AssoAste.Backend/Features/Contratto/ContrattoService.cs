@@ -183,7 +183,8 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
 
         invio.Corpo += $"\nBusta: {busta}";
         // Codice già pronto al ritorno dalla firma sul sito, che può precedere il webhook DocuSign.
-        if (metodo == MetodoPagamento.CartaLink) AssicuraCodice(i);
+        // Con il canale AssoAste lo stesso codice apre anche la firma (/firma/{codice}) dall'email.
+        if (metodo == MetodoPagamento.CartaLink || canale == CanaleEmailFirma.AssoAste) AssicuraCodice(i);
         i.DocuSignEnvelopeId = busta;
         i.MetodoPagamento = metodo;
         i.CanaleEmailFirma = canale;
@@ -206,12 +207,17 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
         if (canale == CanaleEmailFirma.AssoAste) await InviaEmailAssoAste(i, pdf, autore, "Busta creata ma email al cliente non inviata: usa \"Rimanda email di firma\". ", ct);
     }
 
-    /// <summary>Email di firma spedita da AssoAste: invita il cliente a firmare dall'area riservata del sito.</summary>
+    /// <summary>Email di firma spedita da AssoAste: il pulsante apre la firma (/firma/{codice}); senza DocuSign:UrlFirma porta all'area riservata.</summary>
     async Task InviaEmailAssoAste(Incident i, byte[]? pdf, string autore, string prefisso, CancellationToken ct)
     {
         var c = await ValoriDaRichiesta.Carica(db, i.Id, CatalogoEmail.Esempio(CatalogoEmail.Trova(ModelloFirmaAssoAste)!), ct)
             ?? throw new KeyNotFoundException($"Richiesta {i.Id} non trovata.");
-        var valori = new Dictionary<string, string?>(c.Valori) { ["Link.AreaRiservata"] = $"{sito.Value.UrlBase.TrimEnd('/')}/ListaTicket" };
+        var areaRiservata = $"{sito.Value.UrlBase.TrimEnd('/')}/ListaTicket";
+        var valori = new Dictionary<string, string?>(c.Valori)
+        {
+            ["Link.AreaRiservata"] = areaRiservata,
+            ["Link.Firma"] = cfg["DocuSign:UrlFirma"] is { Length: > 0 } b ? $"{b.TrimEnd('/')}/{i.CodicePagamento}" : areaRiservata,
+        };
         var allegati = pdf is null ? null : new[] { new AllegatoGenerato(NomeFile(i), MimePdf, pdf) };
         EsitoInvio esito;
         try { esito = await email.Invia(ModelloFirmaAssoAste, c with { Valori = valori, Allegati = allegati, Autore = autore }, ct); }
@@ -235,7 +241,11 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
             try { await docusign.RimandaEmail(busta, ct); }
             catch (DocuSignException e) { throw new ContrattoNonValidoException(e.Message); }
         }
-        else await InviaEmailAssoAste(i, null, autore, "Email di firma non inviata: ", ct);
+        else
+        {
+            AssicuraCodice(i); // pratiche inviate prima del link diretto alla firma
+            await InviaEmailAssoAste(i, null, autore, "Email di firma non inviata: ", ct);
+        }
 
         Registra(i, $"Email di firma rimandata ({canale})", null, autore);
         i.AggiornatoIl = DateTime.UtcNow;

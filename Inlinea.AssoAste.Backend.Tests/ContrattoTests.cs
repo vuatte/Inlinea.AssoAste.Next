@@ -99,11 +99,15 @@ public sealed class ContrattoTests : IDisposable
     DocuSignFinto _docusign = new();
     AmbientePagamento.StripeFinto _stripe = new();
 
-    async Task Setup(MetodoPagamento preferenza = MetodoPagamento.Bonifico, string? destinatariStaff = "staff@test")
+    async Task Setup(MetodoPagamento preferenza = MetodoPagamento.Bonifico, string? destinatariStaff = "staff@test", string? urlFirma = "https://backend.test/firma/")
     {
         _docusign = new();
         _stripe = new();
-        var cfg = new ConfigurationBuilder().AddInMemoryCollection(destinatariStaff is null ? [] : [new("Acquisto:DestinatariStaff", destinatariStaff)]).Build();
+        var cfg = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Acquisto:DestinatariStaff"] = destinatariStaff,
+            ["DocuSign:UrlFirma"] = urlFirma,
+        }).Build();
         _nomeDb = Guid.NewGuid().ToString();
         _db = new DbFallibile(new DbContextOptionsBuilder<AssoAsteDbContext>().UseInMemoryDatabase(_nomeDb).Options);
         _db.Database.EnsureCreated();
@@ -320,8 +324,44 @@ public sealed class ContrattoTests : IDisposable
         Assert.Equal(CanaleEmailFirma.AssoAste, (await Ricarica()).CanaleEmailFirma);
         var m = Assert.Single(_trasporto.Inviati);
         Assert.Contains("tadej@example.com", m.Email.A);
-        Assert.Contains("https://sito.test/ListaTicket", m.Email.Html);
+        var codice = (await Ricarica()).CodicePagamento;
+        Assert.NotNull(codice);
+        Assert.Contains($"https://backend.test/firma/{codice}", m.Email.Html);
+        Assert.Contains("https://sito.test/ListaTicket", m.Email.Html); // alternativa: area riservata
         Assert.Single(m.Allegati);
+    }
+
+    [Fact]
+    public async Task Invia_AssoAste_SenzaUrlFirma_PulsanteVersoAreaRiservata()
+    {
+        await Setup(urlFirma: null);
+        await Canale(CanaleEmailFirma.AssoAste);
+        await _svc.Invia(_id, MetodoPagamento.Bonifico, null, "DOM\\staff", null, default);
+        var html = Assert.Single(_trasporto.Inviati).Email.Html;
+        Assert.DoesNotContain("/firma/", html);
+        Assert.Contains("https://sito.test/ListaTicket", html);
+    }
+
+    [Fact]
+    public async Task Rimanda_AssoAste_PraticaSenzaCodice_CodiceGeneratoENellEmail()
+    {
+        await Setup();
+        await Canale(CanaleEmailFirma.AssoAste);
+        await _svc.Invia(_id, MetodoPagamento.Bonifico, null, "DOM\\staff", null, default);
+        (await _db.Incidenti.SingleAsync(x => x.Id == _id)).CodicePagamento = null; // pratica inviata prima del link diretto
+        await _db.SaveChangesAsync();
+        await _svc.RimandaEmailFirma(_id, "DOM\\staff", null, default);
+        var codice = (await Ricarica()).CodicePagamento;
+        Assert.NotNull(codice);
+        Assert.Contains($"https://backend.test/firma/{codice}", _trasporto.Inviati[^1].Email.Html);
+    }
+
+    [Fact]
+    public async Task Invia_CanaleDocuSign_Bonifico_NessunCodice()
+    {
+        await Setup();
+        await _svc.Invia(_id, MetodoPagamento.Bonifico, null, "DOM\\staff", null, default);
+        Assert.Null((await Ricarica()).CodicePagamento);
     }
 
     [Fact]

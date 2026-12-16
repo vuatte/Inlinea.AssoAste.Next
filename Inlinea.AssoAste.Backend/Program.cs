@@ -102,6 +102,8 @@ if (string.IsNullOrWhiteSpace(app.Configuration["Stripe:WebhookSecret"]))
     app.Logger.LogWarning("Stripe:WebhookSecret mancante: webhook Stripe: tutte le notifiche saranno rifiutate.");
 if (string.IsNullOrWhiteSpace(app.Configuration["Stripe:UrlPagamento"]))
     app.Logger.LogWarning("Stripe:UrlPagamento mancante: i link di pagamento Stripe non potranno essere composti.");
+if (string.IsNullOrWhiteSpace(app.Configuration["DocuSign:UrlFirma"]))
+    app.Logger.LogWarning("DocuSign:UrlFirma mancante: l'email di firma AssoAste rimanda all'area riservata invece che alla firma.");
 // Come il default di Serilog, ma con il codice di /paga mascherato (i log restano 90 giorni).
 app.UseSerilogRequestLogging(o => o.GetMessageTemplateProperties = (http, path, ms, stato) =>
 [
