@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
+import { TriangleAlert } from 'lucide-react'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 
-type Opzioni = { titolo: string; testo: string; conferma?: string; pericolosa?: boolean }
+/** avviso: testo in un riquadro ambra sotto la domanda (conseguenze da sapere prima di confermare). */
+type Opzioni = { titolo: string; testo: string; conferma?: string; pericolosa?: boolean; avviso?: string | null }
 type Richiesta = Opzioni & { risolvi: (ok: boolean) => void }
 
 let mostra: ((r: Richiesta) => void) | null = null
@@ -32,6 +35,12 @@ export function ConfermaHost() {
           <AlertDialogTitle>{r?.titolo}</AlertDialogTitle>
           <AlertDialogDescription>{r?.testo}</AlertDialogDescription>
         </AlertDialogHeader>
+        {r?.avviso && (
+          <Alert className="border-amber-500/50 bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+            <TriangleAlert />
+            <AlertDescription className="text-current">{r.avviso}</AlertDescription>
+          </Alert>
+        )}
         <AlertDialogFooter>
           <AlertDialogCancel onClick={() => chiudi(false)}>Annulla</AlertDialogCancel>
           <AlertDialogAction variant={r?.pericolosa ? 'destructive' : 'default'} onClick={() => chiudi(true)}>{r?.conferma ?? 'Conferma'}</AlertDialogAction>

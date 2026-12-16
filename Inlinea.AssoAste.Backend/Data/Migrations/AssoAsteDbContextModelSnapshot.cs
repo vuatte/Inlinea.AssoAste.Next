@@ -278,6 +278,10 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                     b.Property<string>("Ruolo")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal>("Sconto")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int?>("StatoFirmaNamirial")
                         .HasColumnType("int");
 

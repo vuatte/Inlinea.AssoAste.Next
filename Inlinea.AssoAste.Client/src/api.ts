@@ -114,7 +114,10 @@ export interface Dettaglio {
   contratto: string | null; notificaPostFirma: string | null
   numeroProcedura: string | null; annoProcedura: string | null; lotto: string | null; idAsta: string | null
   contatto: { id: string; nome: string | null; cognome: string | null; ragioneSociale: string | null; email: string | null; cellulare: string | null; pec: string | null }
-  righe: { nome: string; prezzo: number; aliquotaIva: number; sconto: number; quantita: number }[]
+  /** sconto = percentuale; importo = prezzo × quantità meno lo sconto (IVA esclusa). */
+  righe: { id: string; nome: string; prezzo: number; aliquotaIva: number; sconto: number; quantita: number; importo: number }[]
+  /** Calcolati dal Backend come per contratto e Stripe; imponibile già al netto dello sconto (euro) sulla richiesta. */
+  totali: { imponibile: number; sconto: number; iva: number; totale: number }
   azioni: string[]
   /** Staff che segue la pratica, alla pari, ordinato per nome. */
   assegnatari: (Assegnatario & { assegnatoIl: string })[]

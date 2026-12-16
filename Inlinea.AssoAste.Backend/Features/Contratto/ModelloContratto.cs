@@ -27,10 +27,10 @@ public static class ModelloContratto
     static CampoEmail B(string k, string e, Func<ContestoEmail, string> html, bool o = false) => new(k, e, TipoCampo.Blocco, "", o, html);
 
     /// <summary>I blocchi leggono le righe della richiesta (o quelle di esempio): per l'editor contano solo chiavi ed etichette.</summary>
-    public static IReadOnlyList<CampoEmail> Campi(IReadOnlyList<IncidentRiga>? righe = null)
+    public static IReadOnlyList<CampoEmail> Campi(Incident? i = null)
     {
-        var r = righe ?? RigheEsempio;
-        var t = ContrattoService.Calcola(r);
+        var r = i?.Righe ?? (IReadOnlyList<IncidentRiga>)RigheEsempio;
+        var t = ContrattoService.Calcola(r, i?.Sconto ?? 0);
         return
         [
             T("Cliente.Nominativo", "Cliente (nome e cognome o ragione sociale)", "Mario Rossi", o: true),
@@ -42,10 +42,11 @@ public static class ModelloContratto
             T("Richiesta.Procedura", "Procedura (numero/anno)", "123/2026"),
             T("Richiesta.Lotto", "Lotto", "1"),
             T("Data", "Data del contratto", "19/11/2026", o: true),
+            T("Totale.Sconto", "Sconto sulla richiesta", Euro(t.Sconto)),
             T("Totale.Imponibile", "Totale imponibile", Euro(t.Imponibile)),
             T("Totale.Iva", "Totale IVA", Euro(t.Iva)),
             T("Totale", "Totale da pagare", Euro(t.Totale)),
-            B("Blocco.Servizi", "Tabella servizi e totali", _ => Tabella(r), o: true),
+            B("Blocco.Servizi", "Tabella servizi e totali", _ => Tabella(r, t), o: true),
             // Ancore DocuSign (testo bianco): la busta posiziona lì firma e campo di pagamento.
             B("Firma.Cliente", "Firma del cliente (DocuSign)", _ => Ancora("/f/"), o: true),
             B("Firma.Pagamento", "Pagamento con carta (DocuSign)", _ => Ancora("/p/")),
@@ -59,17 +60,21 @@ public static class ModelloContratto
 
     static string Ancora(string testo) => $"<p style=\"text-align:right;color:#ffffff\">{testo}</p>";
 
-    static string Tabella(IReadOnlyList<IncidentRiga> righe)
+    static string Tabella(IReadOnlyList<IncidentRiga> righe, Totali t)
     {
         const string cella = "border:1px solid #999999;padding:4px 6px;";
         const string num = cella + "text-align:right;";
-        var t = ContrattoService.Calcola(righe);
         var sb = new StringBuilder("<table style=\"width:100%;border-collapse:collapse\">");
         sb.Append($"<tr><th style=\"{cella}text-align:left\">Servizio</th><th style=\"{num}\">Prezzo</th><th style=\"{num}\">IVA</th></tr>");
         foreach (var r in righe.OrderByDescending(r => r.Prezzo))
-            sb.Append($"<tr><td style=\"{cella}\">{WebUtility.HtmlEncode(r.Nome)}</td><td style=\"{num}\">{Euro(r.Prezzo * r.Quantita)}</td>" +
+        {
+            var sconto = r.Sconto > 0 ? $" (sconto {r.Sconto.ToString("0.##", It)}%)" : "";
+            sb.Append($"<tr><td style=\"{cella}\">{WebUtility.HtmlEncode(r.Nome)}{sconto}</td><td style=\"{num}\">{Euro(ContrattoService.Netto(r))}</td>" +
                       $"<td style=\"{num}\">{r.AliquotaIva.ToString("0.##", It)}%</td></tr>");
-        foreach (var (etichetta, valore, grassetto) in new[] { ("Totale imponibile", t.Imponibile, false), ("IVA", t.Iva, false), ("Totale", t.Totale, true) })
+        }
+        var totali = new List<(string, decimal, bool)> { ("Totale imponibile", t.Imponibile, false), ("IVA", t.Iva, false), ("Totale", t.Totale, true) };
+        if (t.Sconto > 0) totali.Insert(0, ("Sconto", -t.Sconto, false));
+        foreach (var (etichetta, valore, grassetto) in totali)
         {
             var (a, b) = grassetto ? ("<strong>", "</strong>") : ("", "");
             sb.Append($"<tr><td style=\"{cella}\">{a}{etichetta}{b}</td><td style=\"{num}\">{a}{Euro(valore)}{b}</td><td style=\"{cella}\"></td></tr>");
@@ -82,7 +87,7 @@ public static class ModelloContratto
     {
         var f = i.Fatturazione;
         var c = i.Contatto;
-        var t = ContrattoService.Calcola(i.Righe);
+        var t = ContrattoService.Calcola(i);
         static string? Primo(string? a, string? b) => string.IsNullOrWhiteSpace(a) ? b : a;
         var indirizzo = string.IsNullOrWhiteSpace(f?.Indirizzo)
             ? Indirizzo(c?.Indirizzo, c?.Cap, c?.Comune, c?.Provincia)
@@ -98,6 +103,7 @@ public static class ModelloContratto
             ["Richiesta.Procedura"] = string.IsNullOrWhiteSpace(i.AnnoProcedura) ? i.NumeroProcedura : $"{i.NumeroProcedura}/{i.AnnoProcedura}",
             ["Richiesta.Lotto"] = i.Lotto,
             ["Data"] = DateTime.Now.ToString("dd/MM/yyyy", It),
+            ["Totale.Sconto"] = Euro(t.Sconto),
             ["Totale.Imponibile"] = Euro(t.Imponibile),
             ["Totale.Iva"] = Euro(t.Iva),
             ["Totale"] = Euro(t.Totale),

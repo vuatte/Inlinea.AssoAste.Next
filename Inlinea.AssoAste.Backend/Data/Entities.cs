@@ -153,6 +153,8 @@ public class Incident
     public List<IncidentAssegnatario> Assegnatari { get; set; } = [];
 
     public List<IncidentRiga> Righe { get; set; } = [];
+    /// <summary>Sconto sull'intera richiesta, in euro IVA esclusa, deciso dallo staff: si toglie dall'imponibile delle righe.</summary>
+    public decimal Sconto { get; set; }
     public Preistruttoria? Preistruttoria { get; set; }
     public List<Offerente> Offerenti { get; set; } = [];
     public List<Attivita> Attivita { get; set; } = [];
@@ -176,6 +178,7 @@ public class IncidentRiga
     public required string Nome { get; set; }
     public decimal Prezzo { get; set; }
     public decimal AliquotaIva { get; set; }
+    /// <summary>Sconto della riga in percentuale (0-100) su prezzo × quantità.</summary>
     public decimal Sconto { get; set; }
     public int Quantita { get; set; } = 1;
 }

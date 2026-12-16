@@ -45,6 +45,7 @@ public static class IncidentEndpoints
             if (i is null) return Results.NotFound();
             var azioni = await db.Transizioni.Where(t => t.DaStatoId == i.StatoId && !t.Automatica).Select(t => t.Evento).ToListAsync(ct);
             var nomi = await IncidentiElenco.NomiAsync(db, i.Assegnatari.Select(a => a.Account), ct);
+            var t = Contratto.ContrattoService.Calcola(i);
             return Results.Ok(new
             {
                 i.Id, Ticket = Richieste.RichiesteContract.TicketNumber(i), i.Titolo, i.Descrizione, i.StatoId, Stato = i.Stato!.Nome, i.CreatoIl,
@@ -52,7 +53,9 @@ public static class IncidentEndpoints
                 Contratto = i.Contratto?.ToString(), NotificaPostFirma = i.NotificaPostFirma?.ToString(),
                 i.NumeroProcedura, i.AnnoProcedura, i.Lotto, i.IdAsta, i.TerminePresentazioneOfferte,
                 Contatto = new { i.Contatto!.Id, i.Contatto.Nome, i.Contatto.Cognome, i.Contatto.RagioneSociale, i.Contatto.Email, i.Contatto.Cellulare, i.Contatto.Pec },
-                Righe = i.Righe.Select(r => new { r.Nome, r.Prezzo, r.AliquotaIva, r.Sconto, r.Quantita }),
+                Righe = i.Righe.OrderByDescending(r => r.Prezzo).Select(r => new { r.Id, r.Nome, r.Prezzo, r.AliquotaIva, r.Sconto, r.Quantita, Importo = Contratto.ContrattoService.Netto(r) }),
+                // Totali calcolati qui, come per contratto e Stripe: il Client non ripete il calcolo.
+                Totali = new { t.Imponibile, t.Sconto, t.Iva, t.Totale },
                 Azioni = azioni,
                 Assegnatari = i.Assegnatari.Select(a => new { a.Account, Nome = nomi(a.Account), a.AssegnatoIl })
                     .OrderBy(a => a.Nome, StringComparer.CurrentCultureIgnoreCase),

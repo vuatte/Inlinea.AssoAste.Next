@@ -133,15 +133,73 @@ public sealed class ContrattoTests : IDisposable
     async Task<Incident> Ricarica() => await _db.Incidenti.AsNoTracking().SingleAsync(x => x.Id == _id);
 
     [Fact]
-    public void Calcola_IvaPerRigaArrotondata_SenzaSconto()
+    public void Calcola_IvaPerRigaArrotondata_ScontoPercentualeDiRiga()
     {
         var t = ContrattoService.Calcola([
             new IncidentRiga { Nome = "a", Prezzo = 10.01m, AliquotaIva = 22m, Sconto = 50m },
             new IncidentRiga { Nome = "b", Prezzo = 16m, AliquotaIva = 0m },
         ]);
-        Assert.Equal(26.01m, t.Imponibile);
-        Assert.Equal(2.20m, t.Iva); // 10.01 * 22% = 2.2022 -> 2.20
-        Assert.Equal(28.21m, t.Totale);
+        Assert.Equal(21.01m, t.Imponibile); // 10.01 al 50% = 5.005 -> 5.01
+        Assert.Equal(1.10m, t.Iva); // 5.01 * 22% = 1.1022 -> 1.10
+        Assert.Equal(22.11m, t.Totale);
+    }
+
+    [Fact]
+    public void Calcola_ScontoRichiesta_RipartitoSulleRighePerLIva()
+    {
+        var t = ContrattoService.Calcola([
+            new IncidentRiga { Nome = "a", Prezzo = 300m, AliquotaIva = 22m },
+            new IncidentRiga { Nome = "Bollo", Prezzo = 100m, AliquotaIva = 0m },
+        ], 40m);
+        Assert.Equal(40m, t.Sconto);
+        Assert.Equal(360m, t.Imponibile);
+        Assert.Equal(59.40m, t.Iva); // la riga al 22% porta 30 € di sconto: (300 - 30) * 22%
+        Assert.Equal(419.40m, t.Totale);
+    }
+
+    [Fact]
+    public async Task Righe_ModificaPrezzoEScontiRimozione_InTimelineConTotali()
+    {
+        await Setup();
+        var analisi = (await _db.IncidentRighe.SingleAsync(r => r.IncidentId == _id && r.Nome == "Analisi")).Id;
+
+        await _svc.ModificaRiga(_id, analisi, 250m, 10m, "DOM\\staff", "DOM\\staff", default);
+        await _svc.ImpostaSconto(_id, 25m, "DOM\\staff", "DOM\\staff", default);
+        await _svc.ModificaRiga(_id, analisi, 250m, 10m, "DOM\\staff", "DOM\\staff", default); // nessun cambiamento: niente timeline
+
+        var i = await _db.Incidenti.AsNoTracking().Include(x => x.Righe).SingleAsync(x => x.Id == _id);
+        Assert.Equal(25m, i.Sconto);
+        Assert.Equal(216m, ContrattoService.Calcola(i).Imponibile); // 225 + 16 - 25
+        var note = await _db.Attivita.Where(a => a.IncidentId == _id && a.Oggetto == "Prodotti della richiesta modificati").OrderBy(a => a.Data).Select(a => a.Corpo!).ToListAsync();
+        Assert.Equal(2, note.Count);
+        Assert.Contains("«Analisi»: prezzo € 300,00 → € 250,00, sconto 0% → 10%", note[0]);
+        Assert.Contains("Totale: € 382,00 → € 290,50", note[0]);
+        Assert.Contains("Sconto sulla richiesta: € 0,00 → € 25,00", note[1]);
+        Assert.Equal("DOM\\staff", (await _db.IncidentAssegnatari.SingleAsync(a => a.IncidentId == _id)).Account);
+
+        // Senza l'Analisi l'imponibile (16) è sotto lo sconto: la rimozione è rifiutata.
+        await Assert.ThrowsAsync<ContrattoNonValidoException>(() => _svc.RimuoviRiga(_id, analisi, "DOM\\staff", null, default));
+        await Assert.ThrowsAsync<ContrattoNonValidoException>(() => _svc.ModificaRiga(_id, analisi, 250m, 101m, "DOM\\staff", null, default));
+        await Assert.ThrowsAsync<KeyNotFoundException>(() => _svc.RimuoviRiga(_id, Guid.NewGuid(), "DOM\\staff", null, default));
+    }
+
+    [Fact]
+    public async Task Righe_AggiuntaDopoLaFirma_AvvisaEFaScadereLaSessioneStripe()
+    {
+        await Setup();
+        var p = new Prodotto { Nome = "Assistenza", Prezzo = 100m, AliquotaIva = 22m };
+        _db.Prodotti.Add(p);
+        var inc = await _db.Incidenti.SingleAsync(x => x.Id == _id);
+        (inc.Contratto, inc.StripeSessionId) = (StatoContratto.Firmato, "cs_vecchia");
+        await _db.SaveChangesAsync();
+
+        await _svc.AggiungiRiga(_id, p.Id, "DOM\\staff", null, default);
+
+        Assert.Equal(3, await _db.IncidentRighe.CountAsync(r => r.IncidentId == _id));
+        Assert.Null((await Ricarica()).StripeSessionId);
+        var nota = (await _db.Attivita.SingleAsync(a => a.IncidentId == _id)).Corpo!;
+        Assert.Contains("Aggiunto «Assistenza» (€ 100,00)", nota);
+        Assert.Contains("il contratto firmato riporta il totale precedente", nota);
     }
 
     static string TestoPdf(byte[] pdf)
@@ -170,7 +228,7 @@ public sealed class ContrattoTests : IDisposable
         var c = new Contatto { Nome = "<b>Mario</b>", Cognome = "Rossi" };
         var i = new Incident { Contatto = c, Numero = 1 };
         i.Righe.Add(new IncidentRiga { Nome = "Analisi & stima", Prezzo = 10m, AliquotaIva = 22m });
-        var html = MotoreEmail.CompilaCorpo(ModelloContratto.Campi(i.Righe),
+        var html = MotoreEmail.CompilaCorpo(ModelloContratto.Campi(i),
             "<p>{{Cliente.Nominativo}}</p><p>{{Blocco.Servizi}}</p><p>{{Firma.Cliente}}</p>", ModelloContratto.Contesto(i));
         Assert.Contains("&lt;b&gt;Mario&lt;/b&gt; Rossi", html);
         Assert.Contains("Analisi &amp; stima", html);

@@ -12,14 +12,14 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
 import { meQuery, usePermessi } from '@/lib/auth'
-import { dataOra, euro, val } from '@/lib/formato'
+import { dataOra, val } from '@/lib/formato'
 import { classiEsito, classiStato, classiTipoAttivita } from '@/lib/stati'
 import { anteprimaContrattoRichiesta, apriPdf, testoContrattoRichiesta } from '@/lib/contratto'
 import type { CampoEmail } from '@/lib/modelliEmail'
+import { ProdottiRichiesta } from './ProdottiRichiesta'
 
 const route = getRouteApi('/richieste/$id')
 // Tiptap fuori dal bundle iniziale (la scheda richiesta ci sta): l'editor si carica solo se si modifica il testo del contratto.
@@ -47,14 +47,6 @@ const conFontBase = (html: string) => `<style>body{margin:12px;font-family:syste
 /** L'utente corrente è tra gli assegnatari? Gli account di dominio non distinguono maiuscole e minuscole. */
 const sonoTra = (assegnatari: Assegnatario[], account: string | undefined) =>
   !!account && assegnatari.some(a => a.account.toUpperCase() === account.toUpperCase())
-
-/** Totali come ContrattoService.Calcola: prezzi IVA esclusa, IVA arrotondata al centesimo per riga, sconto ignorato. */
-function totali(righe: Dettaglio['righe']) {
-  return righe.reduce((t, r) => {
-    const imp = r.prezzo * r.quantita
-    return { imponibile: t.imponibile + imp, iva: t.iva + Math.round(imp * r.aliquotaIva) / 100 }
-  }, { imponibile: 0, iva: 0 })
-}
 
 /** Titolo di card: icona colorata, testo marcato e linea di separazione dal contenuto. */
 function TitoloCard({ icona, children }: { icona: ReactNode; children: ReactNode }) {
@@ -114,8 +106,8 @@ export function RichiestaView() {
   // gli errori (es. 409 transizione non ammessa) restano visibili sopra la scheda.
   const scrivi = useMutation({
     // FormData = caricamento di un file (es. contabile del bonifico)
-    mutationFn: ({ path, body, method = 'POST' }: { path: string; body: unknown; method?: 'POST' | 'DELETE' }) =>
-      body instanceof FormData ? apiForm(path, body) : api(path, { method, body: method === 'POST' ? JSON.stringify(body) : undefined }),
+    mutationFn: ({ path, body, method = 'POST' }: { path: string; body: unknown; method?: 'POST' | 'PUT' | 'DELETE' }) =>
+      body instanceof FormData ? apiForm(path, body) : api(path, { method, body: method === 'DELETE' ? undefined : JSON.stringify(body) }),
     // onSettled: anche dopo un errore la scheda va ricaricata (es. 409 di Invia con canale AssoAste: busta creata e stato già cambiato)
     onSettled: () => Promise.all([
       queryClient.invalidateQueries({ queryKey: ['richiesta', id] }),
@@ -309,33 +301,7 @@ export function RichiestaView() {
               <Card>
                 <TitoloCard icona={<Package />}>Prodotti</TitoloCard>
                 <CardContent>
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Prodotto</TableHead><TableHead className="text-right">Q.tà</TableHead><TableHead className="text-right">Prezzo</TableHead>
-                        <TableHead className="text-right">IVA</TableHead><TableHead className="text-right">Importo</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {d.righe.length === 0 && <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground">Nessun prodotto.</TableCell></TableRow>}
-                      {d.righe.map((r, i) => (
-                        <TableRow key={i}>
-                          <TableCell>{r.nome}</TableCell><TableCell className="text-right">{r.quantita}</TableCell><TableCell className="text-right">{euro(r.prezzo)}</TableCell>
-                          <TableCell className="text-right">{r.aliquotaIva}%</TableCell><TableCell className="text-right">{euro(r.prezzo * r.quantita)}</TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                    {d.righe.length > 0 && (() => {
-                      const t = totali(d.righe)
-                      return (
-                        <TableFooter>
-                          <TableRow><TableCell colSpan={4} className="text-right font-normal text-muted-foreground">Imponibile</TableCell><TableCell className="text-right">{euro(t.imponibile)}</TableCell></TableRow>
-                          <TableRow><TableCell colSpan={4} className="text-right font-normal text-muted-foreground">IVA</TableCell><TableCell className="text-right">{euro(t.iva)}</TableCell></TableRow>
-                          <TableRow><TableCell colSpan={4} className="text-right">Totale</TableCell><TableCell className="text-right">{euro(t.imponibile + t.iva)}</TableCell></TableRow>
-                        </TableFooter>
-                      )
-                    })()}
-                  </Table>
+                  <ProdottiRichiesta id={id} d={d} gestisce={can('richieste.gestisci')} scrivi={scrivi} />
                 </CardContent>
               </Card>
             </div>
@@ -468,7 +434,7 @@ function ContenutoAttivita({ a, onApri }: { a: AttivitaVista; onApri?: () => voi
   )
 }
 
-type Scrittura = ReturnType<typeof useMutation<unknown, Error, { path: string; body: unknown; method?: 'POST' | 'DELETE' }>>
+export type Scrittura = ReturnType<typeof useMutation<unknown, Error, { path: string; body: unknown; method?: 'POST' | 'PUT' | 'DELETE' }>>
 
 const IN_ATTESA_ATTIVAZIONE = 2
 

@@ -88,7 +88,7 @@ public partial class ContrattoService
         var i = await db.Incidenti.Include(x => x.Righe).Include(x => x.Contatto).FirstOrDefaultAsync(x => x.CodicePagamento == codice, ct);
         if (i is null) return Esito("non-disponibile");
         if (i.StatoPagamento == StatoPagamento.Pagato) return Esito("gia-pagato");
-        var importo = Centesimi(Calcola(i.Righe).Totale);
+        var importo = Centesimi(Calcola(i).Totale);
         if (!Pagabile(i) || importo <= 0) return Esito("non-disponibile");
 
         var descrizione = string.Join(", ", i.Righe.Select(r => r.Nome).Where(n => !string.IsNullOrWhiteSpace(n)));
@@ -154,7 +154,7 @@ public partial class ContrattoService
         Registra(i, "Pagamento con carta ricevuto (link Stripe)", corpo);
 
         var avvisi = new List<string>();
-        if (importoCentesimi != Centesimi(Calcola(i.Righe).Totale))
+        if (importoCentesimi != Centesimi(Calcola(i).Totale))
             avvisi.Add("Importo pagato con Stripe diverso dal totale della richiesta: verificare.");
         if (i.StatoId != InAttesaAttivazione)
             avvisi.Add("Pagamento Stripe su una richiesta non più in attesa di attivazione: valutare il rimborso.");

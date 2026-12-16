@@ -34,6 +34,16 @@ public static class ContrattoEndpoints
         g.MapPost("/contratto/annulla", (Guid id, SegnaPagatoRequest r, ClaimsPrincipal u, ContrattoService s, CancellationToken ct) =>
             Esegui(() => s.AnnullaBusta(id, r.Motivo ?? "", u.Identity?.Name ?? "staff", AssegnazioneService.AccountStaff(u), ct)));
 
+        // Prodotti e sconti della richiesta (ogni modifica va in timeline).
+        g.MapPost("/righe", (Guid id, NuovaRigaRequest r, ClaimsPrincipal u, ContrattoService s, CancellationToken ct) =>
+            Esegui(() => s.AggiungiRiga(id, r.ProdottoId, u.Identity?.Name ?? "staff", AssegnazioneService.AccountStaff(u), ct)));
+        g.MapPut("/righe/{rigaId:guid}", (Guid id, Guid rigaId, RigaRequest r, ClaimsPrincipal u, ContrattoService s, CancellationToken ct) =>
+            Esegui(() => s.ModificaRiga(id, rigaId, r.Prezzo, r.Sconto, u.Identity?.Name ?? "staff", AssegnazioneService.AccountStaff(u), ct)));
+        g.MapDelete("/righe/{rigaId:guid}", (Guid id, Guid rigaId, ClaimsPrincipal u, ContrattoService s, CancellationToken ct) =>
+            Esegui(() => s.RimuoviRiga(id, rigaId, u.Identity?.Name ?? "staff", AssegnazioneService.AccountStaff(u), ct)));
+        g.MapPut("/sconto", (Guid id, ScontoRequest r, ClaimsPrincipal u, ContrattoService s, CancellationToken ct) =>
+            Esegui(() => s.ImpostaSconto(id, r.Sconto, u.Identity?.Name ?? "staff", AssegnazioneService.AccountStaff(u), ct)));
+
         var m = app.MapGroup("/api/modello-contratto").RequireAuthorization(Permessi.ModelliEmailGestisci);
         m.MapGet("/", (ContrattoService s, CancellationToken ct) => s.Testo(ct));
         m.MapPut("/", (TestoContrattoRequest r, ClaimsPrincipal u, ContrattoService s, CancellationToken ct) =>

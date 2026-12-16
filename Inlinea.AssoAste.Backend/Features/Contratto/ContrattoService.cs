@@ -15,7 +15,8 @@ namespace Inlinea.AssoAste.Backend.Features.Contratto;
 
 public class ContrattoNonValidoException(string message) : Exception(message);
 
-public record Totali(decimal Imponibile, decimal Iva)
+/// <param name="Imponibile">Già al netto di <paramref name="Sconto"/> (lo sconto della richiesta).</param>
+public record Totali(decimal Imponibile, decimal Iva, decimal Sconto = 0)
 {
     public decimal Totale => Imponibile + Iva;
 }
@@ -55,17 +56,27 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
         new License().SetLicense(percorso);
     }
 
-    /// <summary>Spec par. 10ter: prezzi IVA esclusa, IVA arrotondata a 2 decimali per riga, nessuno sconto.</summary>
-    public static Totali Calcola(IEnumerable<IncidentRiga> righe)
+    /// <summary>Importo della riga IVA esclusa: prezzo × quantità meno lo sconto percentuale, arrotondato al centesimo.</summary>
+    public static decimal Netto(IncidentRiga r) => Math.Round(r.Prezzo * r.Quantita * (1 - r.Sconto / 100m), 2, MidpointRounding.AwayFromZero);
+
+    public static Totali Calcola(Incident i) => Calcola(i.Righe, i.Sconto);
+
+    /// <summary>
+    /// Prezzi IVA esclusa, IVA arrotondata a 2 decimali per riga. Lo sconto della richiesta (euro) si ripartisce sulle righe
+    /// in proporzione al loro importo, così ogni riga paga l'IVA sulla sua parte scontata (aliquote diverse, Bollo a 0).
+    /// </summary>
+    public static Totali Calcola(IEnumerable<IncidentRiga> righe, decimal sconto = 0)
     {
-        decimal imponibile = 0, iva = 0;
-        foreach (var r in righe)
+        var netti = righe.Select(r => (Importo: Netto(r), r.AliquotaIva)).ToList();
+        var lordo = netti.Sum(x => x.Importo);
+        sconto = Math.Clamp(sconto, 0, lordo); // le scritture lo validano; qui solo per non avere mai totali negativi
+        decimal iva = 0;
+        foreach (var (importo, aliquota) in netti)
         {
-            var imp = r.Prezzo * r.Quantita;
-            imponibile += imp;
-            iva += Math.Round(imp * r.AliquotaIva / 100m, 2, MidpointRounding.AwayFromZero);
+            var imp = lordo == 0 ? 0 : importo - sconto * importo / lordo;
+            iva += Math.Round(imp * aliquota / 100m, 2, MidpointRounding.AwayFromZero);
         }
-        return new Totali(imponibile, iva);
+        return new Totali(lordo - sconto, iva, sconto);
     }
 
     public static string NomeFile(Incident i) => $"Modulo Ordine {RichiesteContract.TicketNumber(i)}.pdf";
@@ -112,7 +123,7 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
     public async Task<byte[]> Genera(Incident? i, string? corpo, CancellationToken ct)
     {
         var testo = corpo is null ? (await Testo(ct)).Corpo : Valida(corpo);
-        var campi = ModelloContratto.Campi(i?.Righe);
+        var campi = ModelloContratto.Campi(i);
         var html = MotoreEmail.CompilaCorpo(campi, testo, i is null ? ModelloContratto.Esempio() : ModelloContratto.Contesto(i));
         return ModelloContratto.Pdf(html, Percorso("CartaIntestata.docx"));
     }
@@ -130,7 +141,7 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
         if (i.Contratto == StatoContratto.Firmato) throw new ContrattoNonValidoException("Il contratto è già firmato.");
         if (i.StatoId != InAttesaAttivazione)
             throw new ContrattoNonValidoException("Il contratto si invia solo con la richiesta in attesa di attivazione.");
-        var totale = Calcola(i.Righe).Totale;
+        var totale = Calcola(i).Totale;
         if (totale <= 0) throw new ContrattoNonValidoException("Il totale della richiesta è zero: non c'è nulla da firmare.");
         if (i.Contatto is not { Email: { Length: > 0 } mail } c) throw new ContrattoNonValidoException("Il cliente non ha un indirizzo email.");
 
