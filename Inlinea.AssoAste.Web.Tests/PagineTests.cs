@@ -41,6 +41,24 @@ public class PagineTests(SitoFactory sito) : IClassFixture<SitoFactory>
         Assert.Equal(HttpStatusCode.OK, r.StatusCode);
     }
 
+    // DocuSign torna su /contrattofirmato con ?event=...: "firmato" solo con signing_complete.
+    [Theory]
+    [InlineData("?event=signing_complete", "Contratto firmato", "la firma è avvenuta con successo")]
+    [InlineData("?event=Signing_Complete", "Contratto firmato", "la firma è avvenuta con successo")]
+    [InlineData("?event=cancel", "Firma non completata", "Può riprendere la firma quando vuole")]
+    [InlineData("?event=decline", "Firma rifiutata", "Ha rifiutato di firmare il contratto")]
+    [InlineData("?event=session_timeout", "Sessione di firma scaduta", "La sessione di firma è scaduta")]
+    [InlineData("?event=ttl_expired", "Sessione di firma scaduta", "La sessione di firma è scaduta")]
+    [InlineData("?event=exception", "Firma non completata", "Non risulta che la firma sia stata completata")]
+    [InlineData("", "Firma non completata", "Non risulta che la firma sia stata completata")]
+    public async Task ContrattoFirmato_MessaggioSecondoEsitoDocuSign(string query, string titolo, string testo)
+    {
+        var html = WebUtility.HtmlDecode(await sito.Client().GetStringAsync("/contrattofirmato" + query));
+        Assert.Contains(titolo, html);
+        Assert.Contains(testo, html);
+        if (titolo != "Contratto firmato") Assert.DoesNotContain("con successo", html);
+    }
+
     [Fact]
     public async Task Layout_UsaBuildMinificata()
     {

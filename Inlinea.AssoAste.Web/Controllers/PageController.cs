@@ -21,9 +21,19 @@ public class PageController(IAccountSito account, ILogger<PageController> log) :
     public async Task<IActionResult> ContratoFirmato(Guid? pratica, [FromQuery(Name = "event")] string? evento, CancellationToken ct)
     {
         ViewBag.Page = "ContratoFirmato";
+        // DocuSign torna qui per ogni esito (cancel, decline, ...): "firmato" e "Paga ora" solo a firma completata.
+        var firmato = string.Equals(evento, "signing_complete", StringComparison.OrdinalIgnoreCase);
+        const string Riprova = "dal pulsante nell'email ricevuta o dalla sua area riservata";
+        (ViewBag.Firmato, ViewBag.Titolo, ViewBag.Messaggio) = evento?.ToLowerInvariant() switch
+        {
+            "signing_complete" => (true, "Contratto firmato", "Il tuo contratto è stato firmato correttamente. Riceverai una copia via e-mail con tutti i dettagli. Il nostro team è a tua disposizione per qualsiasi necessità."),
+            "cancel" => (false, "Firma non completata", $"Il contratto non è stato firmato. Può riprendere la firma quando vuole {Riprova}."),
+            "decline" => (false, "Firma rifiutata", "Ha rifiutato di firmare il contratto. Se si tratta di un errore o desidera chiarimenti, contatti AssoAste."),
+            "session_timeout" or "ttl_expired" => (false, "Sessione di firma scaduta", $"La sessione di firma è scaduta prima del completamento. Può firmare di nuovo {Riprova}."),
+            _ => (false, "Firma non completata", $"Non risulta che la firma sia stata completata. Può riprovare {Riprova}; per assistenza contatti AssoAste."),
+        };
         // Il link compare solo se la pratica è tra quelle dell'utente autenticato: l'id da solo non basta.
-        // DocuSign torna qui per ogni esito (cancel, decline, ...): "Paga ora" solo a firma completata.
-        if (pratica is { } id && User.Identity?.IsAuthenticated == true && string.Equals(evento, "signing_complete", StringComparison.OrdinalIgnoreCase))
+        if (pratica is { } id && User.Identity?.IsAuthenticated == true && firmato)
         {
             try
             {

@@ -1,6 +1,7 @@
 @{
     ViewBag.genericPageFoto = "true";
-    ViewBag.Title = "Contratto firmato";
+    ViewBag.Title = ViewBag.Titolo;
+    var firmato = ViewBag.Firmato == true;
     Layout = "~/Views/Shared/_LayoutNojQuery.cshtml";
 }
 
@@ -12,7 +13,7 @@
                     <div class="col-12 col-lg-10">
                         <div class="text-center text-white p-5" data-aos="fade-right">
                             <h1 class="h3 mb-4">
-                                <span class="d-block fw-bold">Contratto firmato</span>
+                                <span class="d-block fw-bold">@ViewBag.Titolo</span>
                             </h1>
                         </div>
                     </div>
@@ -26,14 +27,14 @@
     <div class="row justify-content-center py-6">
         <div class="col-12 col-md-8 col-lg-6 text-center">
 
-            <span class="material-symbols-outlined text-success d-block mb-4" style="font-size:72px;">verified</span>
+            <span class="material-symbols-outlined @(firmato ? "text-success" : "text-warning") d-block mb-4" style="font-size:72px;">@(firmato ? "verified" : "info")</span>
 
-            <h2 class="h4 fw-bold mb-3">Grazie, la firma è avvenuta con successo!</h2>
+            @if (firmato)
+            {
+                <h2 class="h4 fw-bold mb-3">Grazie, la firma è avvenuta con successo!</h2>
+            }
 
-            <p class="text-muted mb-5">
-                Il tuo contratto è stato firmato correttamente. Riceverai una copia via e-mail con tutti i dettagli.
-                Il nostro team è a tua disposizione per qualsiasi necessità.
-            </p>
+            <p class="text-muted mb-5">@ViewBag.Messaggio</p>
 
             @if (ViewBag.UrlPagamento is string urlPagamento)
             {
