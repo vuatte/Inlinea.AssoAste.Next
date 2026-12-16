@@ -1,1 +1,0 @@
-import{t as e}from"./useRouter-DY3LJRHQ.js";import{en as t}from"./index-D0kwua9g.js";function n(){let n=e();return t(n.stores.location,e=>e.state.__TSR_index!==0)}export{n as t};

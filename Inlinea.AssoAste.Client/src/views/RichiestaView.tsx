@@ -271,7 +271,8 @@ export function RichiestaView() {
                           scrivi.mutate({ path: `/incidenti/${id}/pagamento/contabile`, body: form }, { onSuccess: () => toast.success('Contabile caricata: ora è da verificare.') })
                         }} />
                       </Button>}
-                      {d.statoId === IN_ATTESA_ATTIVAZIONE && (
+                      {/* Per passare a carta si cambia prima il metodo: il link non deve riportare a Stripe una pratica a bonifico. */}
+                      {d.statoId === IN_ATTESA_ATTIVAZIONE && d.metodoPagamento === 'CartaLink' && (
                         <Button size="sm" disabled={scrivi.isPending} onClick={async () => {
                           if (await conferma({ titolo: 'Invia link di pagamento', testo: 'Il cliente riceverà un\'email con il link per pagare con carta.', conferma: 'Invia' }))
                             scrivi.mutate({ path: `/incidenti/${id}/pagamento/link`, body: {} }, {
