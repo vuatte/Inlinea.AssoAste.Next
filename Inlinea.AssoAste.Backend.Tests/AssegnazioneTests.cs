@@ -24,6 +24,9 @@ public class AssegnazioneTests
     static ClaimsPrincipal Utente(params (string tipo, string valore)[] claims) =>
         new(new ClaimsIdentity(claims.Select(c => new Claim(c.tipo, c.valore)), "test"));
 
+    static List<string> Assegnati(AssoAsteDbContext db, Guid id) =>
+        db.IncidentAssegnatari.AsNoTracking().Where(a => a.IncidentId == id).Select(a => a.Account).ToList();
+
     [Fact]
     public void AccountStaff_JwtStaff_RestituisceNome() =>
         Assert.Equal("DOM\\mario", AssegnazioneService.AccountStaff(Utente((ClaimTypes.Name, "DOM\\mario"))));
@@ -41,17 +44,16 @@ public class AssegnazioneTests
         Assert.Null(AssegnazioneService.AccountStaff(Utente()));
 
     [Fact]
-    public async Task Assegna_PrimaVolta_ImpostaCampiERigaTimeline()
+    public async Task AssegnaSeLibera_Libera_AggiungeERigaTimeline()
     {
         var (db, ass, _, inc) = Setup();
         db.UtentiApp.Add(new UtenteApp { Account = "DOM\\Mario", NomeVisualizzato = "Mario Rossi" });
         db.SaveChanges();
 
-        await ass.Assegna(inc, "DOM\\mario", default);
+        await ass.AssegnaSeLibera(inc, "DOM\\mario", default);
         await db.SaveChangesAsync();
 
-        Assert.Equal("DOM\\mario", inc.AssegnatoA);
-        Assert.NotNull(inc.AssegnatoIl);
+        Assert.Equal(["DOM\\mario"], Assegnati(db, inc.Id));
         var riga = Assert.Single(db.Attivita);
         Assert.Equal(TipoAttivita.Sistema, riga.Tipo);
         Assert.Equal(OrigineAttivita.Sistema, riga.Origine);
@@ -60,28 +62,101 @@ public class AssegnazioneTests
     }
 
     [Fact]
-    public async Task Assegna_StessoAccountMaiuscoleDiverse_NessunaNuovaRiga()
+    public async Task AssegnaSeLibera_GiaAssegnata_NonAggiunge()
     {
         var (db, ass, _, inc) = Setup();
-        await ass.Assegna(inc, "DOM\\mario", default);
+        await ass.AssegnaSeLibera(inc, "DOM\\mario", default);
         await db.SaveChangesAsync();
-        await ass.Assegna(inc, "DOM\\MARIO", default);
+        await ass.AssegnaSeLibera(inc, "DOM\\luigi", default);
         await db.SaveChangesAsync();
 
+        Assert.Equal(["DOM\\mario"], Assegnati(db, inc.Id));
         Assert.Single(db.Attivita);
     }
 
     [Fact]
-    public async Task Assegna_AltroAccount_RigaConNomeDaAccount()
+    public async Task AssegnaSeLibera_DueVolteSenzaSalvare_UnaSola()
     {
+        // es. più azioni nella stessa unità di lavoro: il primo Add non ancora salvato conta
         var (db, ass, _, inc) = Setup();
-        await ass.Assegna(inc, "DOM\\mario", default);
-        await ass.Assegna(inc, "DOM\\luigi", default);
+        await ass.AssegnaSeLibera(inc, "DOM\\mario", default);
+        await ass.AssegnaSeLibera(inc, "DOM\\luigi", default);
         await db.SaveChangesAsync();
 
-        Assert.Equal("DOM\\luigi", inc.AssegnatoA);
-        Assert.Equal(2, db.Attivita.Count());
-        Assert.Contains(db.Attivita, a => a.Oggetto == "Presa in carico da luigi");
+        Assert.Equal(["DOM\\mario"], Assegnati(db, inc.Id));
+    }
+
+    [Fact]
+    public async Task Aggiungi_MaiuscoleDiverse_Idempotente()
+    {
+        var (db, ass, _, inc) = Setup();
+        Assert.True(await ass.Aggiungi(inc, "DOM\\mario", "DOM\\mario", default));
+        await db.SaveChangesAsync();
+        Assert.False(await ass.Aggiungi(inc, "DOM\\MARIO", "DOM\\MARIO", default));
+        await db.SaveChangesAsync();
+
+        Assert.Single(Assegnati(db, inc.Id));
+        Assert.Equal("Presa in carico da mario", Assert.Single(db.Attivita).Oggetto);
+    }
+
+    [Fact]
+    public async Task Aggiungi_Collega_RigaAggiuntoDa()
+    {
+        var (db, ass, _, inc) = Setup();
+        await ass.Aggiungi(inc, "DOM\\mario", "DOM\\mario", default);
+        await ass.Aggiungi(inc, "DOM\\luigi", "DOM\\mario", default);
+        await db.SaveChangesAsync();
+
+        Assert.Equal(2, Assegnati(db, inc.Id).Count);
+        Assert.Contains(db.Attivita, a => a.Oggetto == "luigi aggiunto da mario" && a.Autore == "DOM\\mario");
+    }
+
+    [Fact]
+    public async Task Rimuovi_SeStesso_RigaHaLasciato()
+    {
+        var (db, ass, _, inc) = Setup();
+        await ass.Aggiungi(inc, "DOM\\mario", "DOM\\mario", default);
+        await db.SaveChangesAsync();
+        Assert.True(await ass.Rimuovi(inc, "DOM\\MARIO", "DOM\\mario", default));
+        await db.SaveChangesAsync();
+
+        Assert.Empty(Assegnati(db, inc.Id));
+        Assert.Contains(db.Attivita, a => a.Oggetto == "mario ha lasciato la pratica");
+    }
+
+    [Fact]
+    public async Task Rimuovi_Altro_RigaRimossoDa()
+    {
+        var (db, ass, _, inc) = Setup();
+        await ass.Aggiungi(inc, "DOM\\luigi", "DOM\\luigi", default);
+        await db.SaveChangesAsync();
+        await ass.Rimuovi(inc, "DOM\\luigi", "DOM\\mario", default);
+        await db.SaveChangesAsync();
+
+        Assert.Contains(db.Attivita, a => a.Oggetto == "luigi rimosso da mario");
+    }
+
+    [Fact]
+    public async Task Rimuovi_Assente_False()
+    {
+        var (db, ass, _, inc) = Setup();
+        Assert.False(await ass.Rimuovi(inc, "DOM\\mario", "DOM\\mario", default));
+        await db.SaveChangesAsync();
+        Assert.Empty(db.Attivita);
+    }
+
+    [Fact]
+    public async Task Rimuovi_Ultimo_PoiAssegnaSeLiberaRiassegna()
+    {
+        var (db, ass, _, inc) = Setup();
+        await ass.Aggiungi(inc, "DOM\\mario", "DOM\\mario", default);
+        await db.SaveChangesAsync();
+        await ass.Rimuovi(inc, "DOM\\mario", "DOM\\mario", default);
+        await db.SaveChangesAsync();
+        await ass.AssegnaSeLibera(inc, "DOM\\luigi", default);
+        await db.SaveChangesAsync();
+
+        Assert.Equal(["DOM\\luigi"], Assegnati(db, inc.Id));
     }
 
     [Fact]
@@ -90,8 +165,7 @@ public class AssegnazioneTests
         var (db, _, stati, inc) = Setup(statoId: 4);
         await stati.Applica(inc.Id, "LavorazioneIniziata", "DOM\\mario", manuale: true, assegnaA: "DOM\\mario");
 
-        var salvata = db.Incidenti.AsNoTracking().Single(i => i.Id == inc.Id);
-        Assert.Equal("DOM\\mario", salvata.AssegnatoA);
+        Assert.Equal(["DOM\\mario"], Assegnati(db, inc.Id));
         Assert.Equal(2, db.Attivita.Count()); // cambio stato + presa in carico
     }
 
@@ -101,7 +175,7 @@ public class AssegnazioneTests
         var (db, _, stati, inc) = Setup(statoId: 1);
         await Assert.ThrowsAsync<TransizioneNonValidaException>(() => stati.Applica(inc.Id, "Completata", "DOM\\mario", manuale: true, assegnaA: "DOM\\mario"));
 
-        Assert.Null(db.Incidenti.AsNoTracking().Single(i => i.Id == inc.Id).AssegnatoA);
+        Assert.Empty(Assegnati(db, inc.Id));
         Assert.Empty(db.Attivita);
     }
 
@@ -111,6 +185,6 @@ public class AssegnazioneTests
         var (db, _, stati, inc) = Setup(statoId: 2);
         await stati.Forza(inc.Id, 4, "verificato al telefono", "DOM\\mario", assegnaA: "DOM\\mario");
 
-        Assert.Equal("DOM\\mario", db.Incidenti.AsNoTracking().Single(i => i.Id == inc.Id).AssegnatoA);
+        Assert.Equal(["DOM\\mario"], Assegnati(db, inc.Id));
     }
 }

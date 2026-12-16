@@ -17,6 +17,7 @@ public class AssoAsteDbContext(DbContextOptions<AssoAsteDbContext> options) : Db
     public DbSet<TransizioneStato> Transizioni => Set<TransizioneStato>();
     public DbSet<Incident> Incidenti => Set<Incident>();
     public DbSet<IncidentRiga> IncidentRighe => Set<IncidentRiga>();
+    public DbSet<IncidentAssegnatario> IncidentAssegnatari => Set<IncidentAssegnatario>();
     public DbSet<Preistruttoria> Preistruttorie => Set<Preistruttoria>();
     public DbSet<Offerente> Offerenti => Set<Offerente>();
     public DbSet<Attivita> Attivita => Set<Attivita>();
@@ -109,8 +110,6 @@ public class AssoAsteDbContext(DbContextOptions<AssoAsteDbContext> options) : Db
             e.HasIndex(x => x.Numero).IsUnique();
             e.HasIndex(x => x.ContattoId);
             e.HasIndex(x => x.StatoId);
-            e.Property(x => x.AssegnatoA).HasMaxLength(256);
-            e.HasIndex(x => x.AssegnatoA);
             e.HasIndex(x => x.DocuSignEnvelopeId);
             e.Property(x => x.Titolo).HasMaxLength(500);
             e.Property(x => x.DocuSignEnvelopeId).HasMaxLength(100);
@@ -119,11 +118,19 @@ public class AssoAsteDbContext(DbContextOptions<AssoAsteDbContext> options) : Db
             e.Property(x => x.StripeSessionId).HasMaxLength(255);
             e.HasOne(x => x.Contatto).WithMany().HasForeignKey(x => x.ContattoId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(x => x.Stato).WithMany().HasForeignKey(x => x.StatoId).OnDelete(DeleteBehavior.Restrict);
+            e.HasMany(x => x.Assegnatari).WithOne().HasForeignKey(x => x.IncidentId);
             e.HasMany(x => x.Righe).WithOne().HasForeignKey(x => x.IncidentId);
             e.HasMany(x => x.Offerenti).WithOne().HasForeignKey(x => x.IncidentId);
             e.HasMany(x => x.Attivita).WithOne().HasForeignKey(x => x.IncidentId);
             e.HasOne(x => x.Preistruttoria).WithOne().HasForeignKey<Preistruttoria>(x => x.IncidentId);
             e.OwnsOne(x => x.Fatturazione);
+        });
+
+        b.Entity<IncidentAssegnatario>(e =>
+        {
+            e.HasKey(x => new { x.IncidentId, x.Account });
+            e.Property(x => x.Account).HasMaxLength(256);
+            e.HasIndex(x => x.Account);
         });
 
         b.Entity<IncidentRiga>(e =>

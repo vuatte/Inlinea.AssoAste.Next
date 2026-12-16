@@ -149,14 +149,21 @@ public class Incident
     public DateTime CreatoIl { get; set; } = DateTime.UtcNow;
     public DateTime? AggiornatoIl { get; set; }
 
-    /// <summary>Account di dominio dello staff che ha agito per ultimo sulla pratica (uno solo alla volta). Lo imposta solo AssegnazioneService.</summary>
-    public string? AssegnatoA { get; set; }
-    public DateTime? AssegnatoIl { get; set; }
+    /// <summary>Staff che segue la pratica, alla pari. Lo modifica solo AssegnazioneService.</summary>
+    public List<IncidentAssegnatario> Assegnatari { get; set; } = [];
 
     public List<IncidentRiga> Righe { get; set; } = [];
     public Preistruttoria? Preistruttoria { get; set; }
     public List<Offerente> Offerenti { get; set; } = [];
     public List<Attivita> Attivita { get; set; } = [];
+}
+
+/// <summary>Una persona dello staff che segue la pratica (account di dominio; confronto senza maiuscole/minuscole).</summary>
+public class IncidentAssegnatario
+{
+    public Guid IncidentId { get; set; }
+    public required string Account { get; set; }
+    public DateTime AssegnatoIl { get; set; } = DateTime.UtcNow;
 }
 
 /// <summary>Riga d'acquisto: nome, prezzo e IVA sono una copia fatta al momento dell'acquisto.</summary>

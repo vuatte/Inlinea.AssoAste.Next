@@ -5,7 +5,7 @@ namespace Inlinea.AssoAste.Backend.Features.Incidenti;
 
 public record FiltroElenco(int? StatoId, string? Q, string? AssegnatoA, string? Sort, int Page, int PageSize);
 public record RigaElenco(Guid Id, string Ticket, string? Titolo, int StatoId, string Stato, DateTime CreatoIl, string Pagamento, string? Contratto,
-    string Contatto, Guid ContattoId, string? Email, string? AssegnatoA, string? AssegnatoNome);
+    string Contatto, Guid ContattoId, string? Email, IReadOnlyList<Assegnatario> Assegnatari);
 public record ConteggioStato(int StatoId, int N);
 public record ConteggiElenco(int Tutte, int Mie, IReadOnlyList<ConteggioStato> PerStato);
 public record RisultatoElenco(int Total, IReadOnlyList<RigaElenco> Items, ConteggiElenco Conteggi);
@@ -23,20 +23,27 @@ public static class IncidentiElenco
 
         var conQ = ConTesto(db.Incidenti.AsNoTracking(), f.Q);
         var assegnato = f.AssegnatoA == "me" ? me ?? "\0nessuno" : f.AssegnatoA?.ToUpper(); // "me" senza utente: nessuna pratica
-        var base0 = assegnato is null ? conQ : conQ.Where(i => i.AssegnatoA != null && i.AssegnatoA.ToUpper() == assegnato);
+        var base0 = assegnato is null ? conQ : conQ.Where(i => i.Assegnatari.Any(a => a.Account.ToUpper() == assegnato));
 
         // Conteggi per le schede: stesso testo e assegnatario, ma senza il filtro di stato.
         var perStato = (await base0.GroupBy(i => i.StatoId).Select(g => new { g.Key, N = g.Count() }).ToListAsync(ct))
             .OrderBy(g => g.Key).Select(g => new ConteggioStato(g.Key, g.N)).ToList();
-        var mie = me is null ? 0 : await conQ.CountAsync(i => i.AssegnatoA != null && i.AssegnatoA.ToUpper() == me, ct);
+        var mie = me is null ? 0 : await conQ.CountAsync(i => i.Assegnatari.Any(a => a.Account.ToUpper() == me), ct);
 
         var filtrate = f.StatoId is { } s ? base0.Where(i => i.StatoId == s) : base0;
         var total = await filtrate.CountAsync(ct);
 
+        // Chiave per ordinare per assegnatario: il primo nome mostrato in ordine alfabetico (NomeVisualizzato, altrimenti l'account); null = nessuno.
+        // MIN sopra una LEFT JOIN, non sopra una sottoquery: SQL Server non ammette aggregati su espressioni con sottoquery.
         var conNome = from i in filtrate
-                      join u in db.UtentiApp on i.AssegnatoA!.ToUpper() equals u.Account.ToUpper() into us
-                      from u in us.DefaultIfEmpty()
-                      select new { I = i, NomeUtente = u != null ? u.NomeVisualizzato : null };
+                      select new
+                      {
+                          I = i,
+                          NomeUtente = (from a in i.Assegnatari
+                                        join u in db.UtentiApp on a.Account.ToUpper() equals u.Account.ToUpper() into us
+                                        from u in us.DefaultIfEmpty()
+                                        select u != null && u.NomeVisualizzato != null ? u.NomeVisualizzato : a.Account).Min(),
+                      };
 
         var sort = f.Sort?.Trim() ?? "";
         var desc = sort.StartsWith('-');
@@ -59,8 +66,8 @@ public static class IncidentiElenco
                 "stato" => Dir(conNome, x => x.I.StatoId, desc),
                 // i non assegnati in fondo in entrambi i versi; nome mostrato = NomeVisualizzato, altrimenti l'account
                 "assegnato" => desc
-                    ? conNome.OrderBy(x => x.I.AssegnatoA == null).ThenByDescending(x => x.NomeUtente ?? x.I.AssegnatoA)
-                    : conNome.OrderBy(x => x.I.AssegnatoA == null).ThenBy(x => x.NomeUtente ?? x.I.AssegnatoA),
+                    ? conNome.OrderBy(x => x.NomeUtente == null).ThenByDescending(x => x.NomeUtente)
+                    : conNome.OrderBy(x => x.NomeUtente == null).ThenBy(x => x.NomeUtente),
                 "creatoIl" when !desc => conNome.OrderBy(x => x.I.CreatoIl),
                 _ => conNome.OrderByDescending(x => x.I.CreatoIl),
             };
@@ -68,16 +75,20 @@ public static class IncidentiElenco
         }
 
         var idPagina = ids.ToList();
-        var righe = await conNome.Where(x => idPagina.Contains(x.I.Id)).Select(x => new
+        var righe = await filtrate.Where(i => idPagina.Contains(i.Id)).Select(i => new
         {
-            x.I.Id, x.I.Numero, x.I.TicketNumberCrm, x.I.Titolo, x.I.StatoId, Stato = x.I.Stato!.Nome, x.I.CreatoIl, x.I.StatoPagamento, x.I.Contratto, x.I.ContattoId,
-            Contatto = ((x.I.Contatto!.Cognome ?? "") + " " + (x.I.Contatto.Nome ?? "")).Trim() + (x.I.Contatto.RagioneSociale != null ? " " + x.I.Contatto.RagioneSociale : ""),
-            x.I.Contatto.Email, x.I.AssegnatoA, x.NomeUtente,
+            i.Id, i.Numero, i.TicketNumberCrm, i.Titolo, i.StatoId, Stato = i.Stato!.Nome, i.CreatoIl, i.StatoPagamento, i.Contratto, i.ContattoId,
+            Contatto = ((i.Contatto!.Cognome ?? "") + " " + (i.Contatto.Nome ?? "")).Trim() + (i.Contatto.RagioneSociale != null ? " " + i.Contatto.RagioneSociale : ""),
+            i.Contatto.Email,
         }).ToListAsync(ct);
+        var assegnati = await db.IncidentAssegnatari.AsNoTracking().Where(a => idPagina.Contains(a.IncidentId)).ToListAsync(ct);
+        var nomi = await NomiAsync(db, assegnati.Select(a => a.Account), ct);
         var perId = righe.ToDictionary(r => r.Id);
         var items = idPagina.Where(perId.ContainsKey).Select(id => perId[id]).Select(r => new RigaElenco(
             r.Id, r.TicketNumberCrm ?? $"CAS-{r.Numero:D5}", r.Titolo, r.StatoId, r.Stato, r.CreatoIl, r.StatoPagamento.ToString(), r.Contratto?.ToString(),
-            r.Contatto, r.ContattoId, r.Email, r.AssegnatoA, r.AssegnatoA is null ? null : AssegnazioneService.NomeMostrato(r.AssegnatoA, r.NomeUtente))).ToList();
+            r.Contatto, r.ContattoId, r.Email,
+            assegnati.Where(a => a.IncidentId == r.Id).Select(a => new Assegnatario(a.Account, nomi(a.Account)))
+                .OrderBy(a => a.Nome, StringComparer.CurrentCultureIgnoreCase).ToList())).ToList();
 
         return new RisultatoElenco(total, items, new ConteggiElenco(perStato.Sum(p => p.N), mie, perStato));
     }
@@ -85,12 +96,20 @@ public static class IncidentiElenco
     /// <summary>Persone che hanno almeno una pratica assegnata, per il filtro "Assegnata a".</summary>
     public static async Task<List<Assegnatario>> AssegnatariAsync(AssoAsteDbContext db, CancellationToken ct)
     {
-        var account = await db.Incidenti.AsNoTracking().Where(i => i.AssegnatoA != null).Select(i => i.AssegnatoA!).Distinct().ToListAsync(ct);
-        var nomi = await db.UtentiApp.AsNoTracking().Select(u => new { u.Account, u.NomeVisualizzato }).ToListAsync(ct);
-        return account
-            .GroupBy(a => a.ToUpperInvariant()).Select(g => g.First())
-            .Select(a => new Assegnatario(a, AssegnazioneService.NomeMostrato(a, nomi.FirstOrDefault(n => n.Account.Equals(a, StringComparison.OrdinalIgnoreCase))?.NomeVisualizzato)))
-            .OrderBy(a => a.Nome, StringComparer.CurrentCultureIgnoreCase).ToList();
+        var account = await db.IncidentAssegnatari.AsNoTracking().Select(a => a.Account).Distinct().ToListAsync(ct);
+        account = account.GroupBy(a => a.ToUpperInvariant()).Select(g => g.First()).ToList();
+        var nomi = await NomiAsync(db, account, ct);
+        return account.Select(a => new Assegnatario(a, nomi(a))).OrderBy(a => a.Nome, StringComparer.CurrentCultureIgnoreCase).ToList();
+    }
+
+    /// <summary>Funzione account → nome mostrato (NomeVisualizzato di UtentiApp, altrimenti la parte dopo "\"), con una sola query.</summary>
+    public static async Task<Func<string, string>> NomiAsync(AssoAsteDbContext db, IEnumerable<string> account, CancellationToken ct)
+    {
+        var chiavi = account.Select(a => a.ToUpper()).Distinct().ToList();
+        var trovati = (await db.UtentiApp.AsNoTracking().Where(u => chiavi.Contains(u.Account.ToUpper()))
+                .Select(u => new { u.Account, u.NomeVisualizzato }).ToListAsync(ct))
+            .GroupBy(u => u.Account.ToUpperInvariant()).ToDictionary(g => g.Key, g => g.First().NomeVisualizzato);
+        return a => AssegnazioneService.NomeMostrato(a, trovati.GetValueOrDefault(a.ToUpperInvariant()));
     }
 
     static IQueryable<Incident> ConTesto(IQueryable<Incident> q, string? testo)

@@ -23,8 +23,9 @@ public class DateUtcTests
         {
             db.Database.EnsureCreated();
             var c = new Contatto();
-            var i = new Incident { ContattoId = c.Id, StatoId = 1, CreatoIl = senzaKind, AssegnatoIl = senzaKind };
+            var i = new Incident { ContattoId = c.Id, StatoId = 1, CreatoIl = senzaKind };
             db.AddRange(c, i);
+            db.IncidentAssegnatari.Add(new IncidentAssegnatario { IncidentId = i.Id, Account = "DOM\\mario", AssegnatoIl = senzaKind });
             db.Attivita.Add(new Attivita { IncidentId = i.Id, Tipo = TipoAttivita.Nota, Data = senzaKind });
             db.SaveChanges();
             id = i.Id;
@@ -32,7 +33,7 @@ public class DateUtcTests
         using var letto = new AssoAsteDbContext(opz);
         var inc = letto.Incidenti.Single(x => x.Id == id);
         Assert.Equal(DateTimeKind.Utc, inc.CreatoIl.Kind);
-        Assert.Equal(DateTimeKind.Utc, inc.AssegnatoIl!.Value.Kind);
+        Assert.Equal(DateTimeKind.Utc, letto.IncidentAssegnatari.Single().AssegnatoIl.Kind);
         Assert.Equal(new DateTime(2026, 9, 22, 12, 8, 16), inc.CreatoIl); // stesso istante, cambia solo il Kind
         Assert.Equal(DateTimeKind.Utc, letto.Attivita.Single().Data.Kind);
     }

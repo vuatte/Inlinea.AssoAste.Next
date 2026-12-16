@@ -36,12 +36,13 @@ public static class IncidentEndpoints
         g.MapGet("/assegnatari", async (AssoAsteDbContext db, CancellationToken ct) => Results.Ok(await IncidentiElenco.AssegnatariAsync(db, ct)));
 
         // Dettaglio con le azioni staff disponibili dallo stato attuale.
-        g.MapGet("/{id:guid}", async (Guid id, AssoAsteDbContext db, AssegnazioneService assegnazione, CancellationToken ct) =>
+        g.MapGet("/{id:guid}", async (Guid id, AssoAsteDbContext db, CancellationToken ct) =>
         {
-            var i = await db.Incidenti.AsNoTracking().Include(x => x.Contatto).Include(x => x.Stato).Include(x => x.Righe).FirstOrDefaultAsync(x => x.Id == id, ct);
+            var i = await db.Incidenti.AsNoTracking().Include(x => x.Contatto).Include(x => x.Stato).Include(x => x.Righe).Include(x => x.Assegnatari)
+                .FirstOrDefaultAsync(x => x.Id == id, ct);
             if (i is null) return Results.NotFound();
             var azioni = await db.Transizioni.Where(t => t.DaStatoId == i.StatoId && !t.Automatica).Select(t => t.Evento).ToListAsync(ct);
-            var assegnatoNome = i.AssegnatoA is { } a ? AssegnazioneService.NomeMostrato(a, await assegnazione.NomeDi(a, ct)) : null;
+            var nomi = await IncidentiElenco.NomiAsync(db, i.Assegnatari.Select(a => a.Account), ct);
             return Results.Ok(new
             {
                 i.Id, Ticket = Richieste.RichiesteContract.TicketNumber(i), i.Titolo, i.Descrizione, i.StatoId, Stato = i.Stato!.Nome, i.CreatoIl,
@@ -51,7 +52,8 @@ public static class IncidentEndpoints
                 Contatto = new { i.Contatto!.Id, i.Contatto.Nome, i.Contatto.Cognome, i.Contatto.RagioneSociale, i.Contatto.Email, i.Contatto.Cellulare, i.Contatto.Pec },
                 Righe = i.Righe.Select(r => new { r.Nome, r.Prezzo, r.AliquotaIva, r.Sconto, r.Quantita }),
                 Azioni = azioni,
-                i.AssegnatoA, AssegnatoNome = assegnatoNome, i.AssegnatoIl,
+                Assegnatari = i.Assegnatari.Select(a => new { a.Account, Nome = nomi(a.Account), a.AssegnatoIl })
+                    .OrderBy(a => a.Nome, StringComparer.CurrentCultureIgnoreCase),
             });
         });
 
@@ -71,7 +73,7 @@ public static class IncidentEndpoints
                 ? Results.File(a.Stream, a.Mime ?? "application/octet-stream", a.NomeFile)
                 : Results.NotFound(new { message = "Allegato non trovato." }));
 
-        // Ogni azione dello staff sulla pratica la assegna a chi agisce (AssegnazioneService.Assegna prima del SaveChanges).
+        // Ogni azione dello staff su una pratica di nessuno la assegna a chi agisce (AssegnazioneService.AssegnaSeLibera prima del SaveChanges).
         g.MapPost("/{id:guid}/note", async (Guid id, NotaRequest r, ClaimsPrincipal u, AssoAsteDbContext db, AssegnazioneService assegnazione, CancellationToken ct) =>
         {
             if (string.IsNullOrWhiteSpace(r.Testo))
@@ -80,7 +82,7 @@ public static class IncidentEndpoints
             if (incident is null) return Results.NotFound();
             var nota = new Attivita { IncidentId = id, Tipo = TipoAttivita.Nota, Autore = u.Identity?.Name, Corpo = r.Testo.Trim() };
             db.Attivita.Add(nota);
-            if (AssegnazioneService.AccountStaff(u) is { } account) await assegnazione.Assegna(incident, account, ct);
+            if (AssegnazioneService.AccountStaff(u) is { } account) await assegnazione.AssegnaSeLibera(incident, account, ct);
             await db.SaveChangesAsync(ct);
             return Results.Created($"/incidenti/{id}/timeline", new { nota.Id });
         });
@@ -92,15 +94,15 @@ public static class IncidentEndpoints
         g.MapPost("/{id:guid}/stato/forza", (Guid id, ForzaRequest r, ClaimsPrincipal u, IncidentStateService s, CancellationToken ct) =>
             Esegui(async () => Results.Ok(new { stato = (await s.Forza(id, r.StatoId, r.Motivo, u.Identity?.Name ?? "staff", ct, assegnaA: AssegnazioneService.AccountStaff(u))).Codice })));
 
-        // "Prendo in carico": assegna la pratica a chi la chiede, senza altre azioni. Idempotente se è già sua.
+        // "Prendo in carico": aggiunge chi la chiede agli assegnatari, senza togliere gli altri. Idempotente se c'è già.
         g.MapPost("/{id:guid}/presa-in-carico", async (Guid id, ClaimsPrincipal u, AssoAsteDbContext db, AssegnazioneService assegnazione, CancellationToken ct) =>
         {
             if (AssegnazioneService.AccountStaff(u) is not { } account) return Results.StatusCode(StatusCodes.Status403Forbidden);
             var incident = await db.Incidenti.FirstOrDefaultAsync(i => i.Id == id, ct);
             if (incident is null) return Results.NotFound();
-            await assegnazione.Assegna(incident, account, ct);
+            await assegnazione.Aggiungi(incident, account, account, ct);
             await db.SaveChangesAsync(ct);
-            return Results.Ok(new { assegnatoA = incident.AssegnatoA, assegnatoNome = AssegnazioneService.NomeMostrato(account, await assegnazione.NomeDi(account, ct)) });
+            return Results.Ok();
         });
     }
 

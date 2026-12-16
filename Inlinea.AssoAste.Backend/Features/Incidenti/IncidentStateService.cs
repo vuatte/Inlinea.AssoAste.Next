@@ -56,7 +56,7 @@ public class IncidentStateService(AssoAsteDbContext db, AssegnazioneService asse
             Oggetto = $"{da.Nome} -> {a.Nome}",
             Corpo = string.IsNullOrWhiteSpace(motivo) ? causa : $"{causa}: {motivo}",
         });
-        if (assegnaA is not null) await assegnazione.Assegna(incident, assegnaA, ct);
+        if (assegnaA is not null) await assegnazione.AssegnaSeLibera(incident, assegnaA, ct);
         // Best effort: se DocuSign non risponde il cambio di stato passa lo stesso e l'errore resta in timeline.
         if (da.Id == InAttesaAttivazione && incident.Contratto == StatoContratto.Inviato && incident.DocuSignEnvelopeId is { } env && docusign is not null)
         {

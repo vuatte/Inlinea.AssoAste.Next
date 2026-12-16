@@ -181,7 +181,7 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
         db.Attivita.Add(invio);
         try
         {
-            if (account is not null) await assegnazione.Assegna(i, account, ct);
+            if (account is not null) await assegnazione.AssegnaSeLibera(i, account, ct);
             await db.SaveChangesAsync(ct);
         }
         catch
@@ -228,7 +228,7 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
 
         Registra(i, $"Email di firma rimandata ({canale})", null, autore);
         i.AggiornatoIl = DateTime.UtcNow;
-        if (account is not null) await assegnazione.Assegna(i, account, ct);
+        if (account is not null) await assegnazione.AssegnaSeLibera(i, account, ct);
         await db.SaveChangesAsync(ct);
     }
 
@@ -254,7 +254,7 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
         i.DocuSignEnvelopeId = null;
         i.AggiornatoIl = DateTime.UtcNow;
         Registra(i, "Busta DocuSign annullata dallo staff", motivo.Trim(), autore);
-        if (account is not null) await assegnazione.Assegna(i, account, ct);
+        if (account is not null) await assegnazione.AssegnaSeLibera(i, account, ct);
         await db.SaveChangesAsync(ct);
     }
 
@@ -289,7 +289,7 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
         i.AggiornatoIl = DateTime.UtcNow;
         Registra(i, "Pagamento registrato dallo staff", motivo.Trim(), autore);
         await ScadiSessioneAperta(i, ct); // pagata: il link Stripe aperto non serve più
-        if (account is not null) await assegnazione.Assegna(i, account, ct);
+        if (account is not null) await assegnazione.AssegnaSeLibera(i, account, ct);
         await SalvaEAttiva(i, ct);
     }
 
@@ -327,7 +327,7 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
         db.Attivita.Add(a);
         i.StatoPagamento = StatoPagamento.ContabileDaVerificare;
         i.AggiornatoIl = DateTime.UtcNow;
-        if (account is not null) await assegnazione.Assegna(i, account, ct);
+        if (account is not null) await assegnazione.AssegnaSeLibera(i, account, ct);
         await db.SaveChangesAsync(ct);
     }
 
@@ -346,7 +346,7 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
         i.AggiornatoIl = DateTime.UtcNow;
         Registra(i, "Contabile del bonifico confermata: pagamento registrato", null, autore);
         await ScadiSessioneAperta(i, ct);
-        if (account is not null) await assegnazione.Assegna(i, account, ct);
+        if (account is not null) await assegnazione.AssegnaSeLibera(i, account, ct);
         await SalvaEAttiva(i, ct);
     }
 
@@ -364,7 +364,7 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
         i.StatoPagamento = StatoPagamento.ContabileRespinta;
         i.AggiornatoIl = DateTime.UtcNow;
         Registra(i, "Contabile del bonifico respinta", motivo.Trim(), autore);
-        if (account is not null) await assegnazione.Assegna(i, account, ct);
+        if (account is not null) await assegnazione.AssegnaSeLibera(i, account, ct);
         await db.SaveChangesAsync(ct);
     }
 

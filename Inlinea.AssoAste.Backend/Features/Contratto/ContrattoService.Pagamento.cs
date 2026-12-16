@@ -29,7 +29,7 @@ public partial class ContrattoService
         AssicuraCodice(i);
         i.MetodoPagamento = MetodoPagamento.CartaLink;
         i.AggiornatoIl = DateTime.UtcNow;
-        if (account is not null) await assegnazione.Assegna(i, account, ct);
+        if (account is not null) await assegnazione.AssegnaSeLibera(i, account, ct);
         await db.SaveChangesAsync(ct);
         await InviaEmailLink(i, autore, ct);
         return UrlPagamento(i);

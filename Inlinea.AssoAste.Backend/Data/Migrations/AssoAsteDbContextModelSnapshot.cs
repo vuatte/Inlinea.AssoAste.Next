@@ -220,13 +220,6 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                     b.Property<string>("AnnoProcedura")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("AssegnatoA")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
-
-                    b.Property<DateTime?>("AssegnatoIl")
-                        .HasColumnType("datetime2");
-
                     b.Property<int?>("CanaleEmailFirma")
                         .HasColumnType("int");
 
@@ -322,8 +315,6 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AssegnatoA");
-
                     b.HasIndex("CodicePagamento")
                         .IsUnique()
                         .HasFilter("[CodicePagamento] IS NOT NULL");
@@ -342,6 +333,25 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                     b.HasIndex("StatoId");
 
                     b.ToTable("Incidenti", "crm");
+                });
+
+            modelBuilder.Entity("Inlinea.AssoAste.Backend.Data.IncidentAssegnatario", b =>
+                {
+                    b.Property<Guid>("IncidentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Account")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime>("AssegnatoIl")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("IncidentId", "Account");
+
+                    b.HasIndex("Account");
+
+                    b.ToTable("IncidentAssegnatari", "crm");
                 });
 
             modelBuilder.Entity("Inlinea.AssoAste.Backend.Data.IncidentRiga", b =>
@@ -1631,6 +1641,15 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                     b.Navigation("Stato");
                 });
 
+            modelBuilder.Entity("Inlinea.AssoAste.Backend.Data.IncidentAssegnatario", b =>
+                {
+                    b.HasOne("Inlinea.AssoAste.Backend.Data.Incident", null)
+                        .WithMany("Assegnatari")
+                        .HasForeignKey("IncidentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Inlinea.AssoAste.Backend.Data.IncidentRiga", b =>
                 {
                     b.HasOne("Inlinea.AssoAste.Backend.Data.Incident", null)
@@ -1733,6 +1752,8 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
 
             modelBuilder.Entity("Inlinea.AssoAste.Backend.Data.Incident", b =>
                 {
+                    b.Navigation("Assegnatari");
+
                     b.Navigation("Attivita");
 
                     b.Navigation("Offerenti");
