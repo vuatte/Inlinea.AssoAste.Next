@@ -22,7 +22,7 @@ const perc = (n: number) => `${n.toLocaleString('it-IT')}%`
 /** Si può sempre modificare, ma se contratto o pagamento riportano già il totale attuale lo staff deve saperlo prima. */
 function avviso(d: Dettaglio) {
   if (d.pagamento === 'Pagato') return "La richiesta risulta già pagata: il nuovo totale non corrisponderà all'importo incassato."
-  if (d.contratto === 'Firmato') return 'Il contratto è già firmato con il totale attuale.'
+  if (d.contratto === 'Firmato') return 'Il contratto è già firmato con il totale attuale: per il nuovo totale va reinviato.'
   if (d.contratto === 'Inviato') return 'Il contratto inviato riporta il totale attuale: andrà reinviato.'
   return null
 }

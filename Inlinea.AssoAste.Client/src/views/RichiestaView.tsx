@@ -205,7 +205,7 @@ export function RichiestaView() {
                       <AlertDescription className="text-inherit">Il cliente ha caricato la contabile del bonifico: aprila dalla timeline (graffetta), poi conferma il pagamento o respingi la contabile.</AlertDescription>
                     </Alert>
                   )}
-                  {linkPagamento && (
+                  {linkPagamento && d.metodoPagamento === 'CartaLink' && (
                     <div className="flex flex-wrap items-center gap-2 rounded-lg border p-3 text-sm">
                       <span className="shrink-0">Link di pagamento:</span>
                       <a href={linkPagamento} target="_blank" rel="noreferrer" className="min-w-0 flex-1 truncate hover:underline">{linkPagamento}</a>
@@ -236,8 +236,8 @@ export function RichiestaView() {
                     {scaricando && <LoaderCircle className="animate-spin" aria-hidden />}
                     {scaricando ? 'Preparazione…' : 'Anteprima contratto'}
                   </Button>
-                  {d.statoId === IN_ATTESA_ATTIVAZIONE && d.contratto !== 'Firmato' && (
-                    <Button size="sm" disabled={scrivi.isPending} onClick={() => setInvioAperto(true)}>{d.contratto === 'Inviato' ? 'Reinvia per la firma' : 'Invia per la firma'}</Button>
+                  {d.statoId === IN_ATTESA_ATTIVAZIONE && (
+                    <Button size="sm" variant={d.contratto === 'Firmato' ? 'outline' : 'default'} disabled={scrivi.isPending} onClick={() => setInvioAperto(true)}>{d.contratto === 'Inviato' || d.contratto === 'Firmato' ? 'Reinvia per la firma' : 'Invia per la firma'}</Button>
                   )}
                   {d.statoId === IN_ATTESA_ATTIVAZIONE && d.contratto === 'Inviato' && d.pagamento !== 'Pagato' && (
                     <Button size="sm" variant="outline" disabled={scrivi.isPending} onClick={async () => {
@@ -402,7 +402,7 @@ export function RichiestaView() {
 
           <ForzaStato id={id} statoAttuale={d.statoId} senzaAnnullata={d.azioni.includes('Annullata')} aperto={forzaAperta} onChiudi={() => setForzaAperta(false)} scrivi={scrivi} />
           <GestisciAssegnatari id={id} assegnatari={d.assegnatari} aperto={assegnatariAperto} onChiudi={() => setAssegnatariAperto(false)} scrivi={scrivi} />
-          <InviaContratto id={id} ticket={d.ticket} preferenza={d.preferenzaPagamento} aperto={invioAperto} onChiudi={() => setInvioAperto(false)} scrivi={scrivi} />
+          <InviaContratto id={id} ticket={d.ticket} preferenza={d.preferenzaPagamento} firmato={d.contratto === 'Firmato'} aperto={invioAperto} onChiudi={() => setInvioAperto(false)} scrivi={scrivi} />
           <DialogMotivo aperto={motivoAperto === 'pagato'} onChiudi={() => setMotivoAperto(null)} scrivi={scrivi}
             path={`/incidenti/${id}/pagamento/segna-pagato`} titolo="Segna come pagato" pulsante="Conferma pagamento"
             descrizione="Registra un pagamento arrivato per altre vie (es. bonifico senza contabile). Con contratto firmato e pagamento registrato la richiesta si attiva."
@@ -478,8 +478,8 @@ async function mostraContratto(id: string, ticket: string, corpo?: string) {
   apriPdf(await anteprimaContrattoRichiesta(id, corpo), `Modulo Ordine ${ticket} (anteprima).pdf`)
 }
 
-function InviaContratto({ id, ticket, preferenza, aperto, onChiudi, scrivi }: {
-  id: string; ticket: string; preferenza: string | null; aperto: boolean; onChiudi: () => void; scrivi: Scrittura
+function InviaContratto({ id, ticket, preferenza, firmato, aperto, onChiudi, scrivi }: {
+  id: string; ticket: string; preferenza: string | null; firmato: boolean; aperto: boolean; onChiudi: () => void; scrivi: Scrittura
 }) {
   const [metodo, setMetodo] = useState<string | null>(null)
   // Testo modificato solo per questa richiesta: null = si usa il modello di Configurazione.
@@ -527,6 +527,11 @@ function InviaContratto({ id, ticket, preferenza, aperto, onChiudi, scrivi }: {
             Preferenza del cliente: {etichetta(preferenza)}.
           </DialogDescription>
         </DialogHeader>
+        {firmato && (
+          <Alert variant="destructive">
+            <AlertDescription className="text-inherit">Il contratto è già firmato: il nuovo invio lo annulla e il cliente dovrà firmare di nuovo.</AlertDescription>
+          </Alert>
+        )}
         <Select items={opzioni} value={scelto} onValueChange={v => setMetodo(v)}>
           <SelectTrigger className="w-full" aria-label="Metodo di pagamento"><SelectValue placeholder="Metodo di pagamento" /></SelectTrigger>
           <SelectContent>{opzioni.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>

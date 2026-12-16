@@ -72,6 +72,8 @@ public partial class ContrattoService
     /// <summary>Busta non più collegata a una richiesta (reinvio o annullo mentre il cliente firmava): se tracciata in timeline avvisa lo staff, senza cambiare stato.</summary>
     async Task BustaSuperataCompletata(string envelopeId, string? statoPagamento, CancellationToken ct)
     {
+        // Evento ripetuto di una busta già firmata e poi sostituita da un reinvio: nulla di nuovo da segnalare.
+        if (await db.Attivita.AnyAsync(a => a.Corpo!.Contains(BustaFirmataAnnullata + envelopeId), ct)) return;
         var riga = $"Busta: {envelopeId}";
         var invio = await db.Attivita.FirstOrDefaultAsync(a => a.Oggetto == "Contratto inviato per la firma (DocuSign)" && a.Corpo!.Contains(riga), ct);
         if (invio is null) { log.LogWarning("Webhook DocuSign: busta {Envelope} completata ma né corrente né tracciata", envelopeId); return; }

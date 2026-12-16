@@ -485,6 +485,23 @@ public sealed class ContrattoTests : IDisposable
     }
 
     [Fact]
+    public async Task Reinvio_DopoFirma_SostituisceIlFirmato_EventoRipetutoVecchiaBustaIgnorato()
+    {
+        await Setup();
+        await Firmato(MetodoPagamento.Bonifico);
+        await _svc.Invia(_id, MetodoPagamento.Carta, null, "DOM\\staff", null, default);
+        var i = await Ricarica();
+        Assert.Equal(("env-2", StatoContratto.Inviato, MetodoPagamento.Carta), (i.DocuSignEnvelopeId, i.Contratto, i.MetodoPagamento));
+        Assert.Empty(_docusign.Annullati); // busta completata: non si annulla su DocuSign
+        Assert.Contains(await _db.Attivita.Select(a => a.Corpo).ToListAsync(), c => c != null && c.Contains("busta firmata annullata: env-1"));
+
+        var prima = await _db.Attivita.CountAsync();
+        await _svc.BustaCompletata("env-1", null, default);
+        Assert.Equal(prima, await _db.Attivita.CountAsync());
+        Assert.Equal(StatoContratto.Inviato, (await Ricarica()).Contratto);
+    }
+
+    [Fact]
     public async Task Reinvio_BustaGiaChiusa_ProcedeComunque()
     {
         await Setup();

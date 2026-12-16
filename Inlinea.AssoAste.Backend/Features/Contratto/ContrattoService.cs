@@ -42,6 +42,7 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
         [".pdf"] = "application/pdf", [".jpg"] = "image/jpeg", [".jpeg"] = "image/jpeg", [".png"] = "image/png",
     };
     public const string MimePdf = "application/pdf";
+    const string BustaFirmataAnnullata = "busta firmata annullata: ";
 
     /// <summary>Licenza Aspose (stessa del legacy). Senza licenza Aspose funziona ma scrive una filigrana di valutazione nei documenti.</summary>
     public static void ImpostaLicenza(string? percorso, ILogger log)
@@ -138,7 +139,7 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
     {
         if (!Enum.IsDefined(metodo)) throw new ContrattoNonValidoException("Metodo di pagamento non valido.");
         var i = await Carica(id, ct);
-        if (i.Contratto == StatoContratto.Firmato) throw new ContrattoNonValidoException("Il contratto è già firmato.");
+        // Firmato ma non ancora attivata: il reinvio è ammesso e la nuova busta sostituisce (annulla) il contratto firmato.
         if (i.StatoId != InAttesaAttivazione)
             throw new ContrattoNonValidoException("Il contratto si invia solo con la richiesta in attesa di attivazione.");
         var totale = Calcola(i).Totale;
@@ -156,6 +157,8 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
         var nota = $"Metodo di pagamento: {metodo}";
         if (i.PreferenzaPagamento is { } p && p != metodo) nota += $" (il cliente aveva indicato {p})";
         if (corpo is not null) nota += "\nTesto del contratto modificato per questa richiesta.";
+        if (i.Contratto == StatoContratto.Firmato)
+            nota += $"\nAnnulla e sostituisce il contratto firmato in precedenza{(i.DocuSignEnvelopeId is { } f ? $" ({BustaFirmataAnnullata}{f})" : "")}.";
         var invio = new Attivita
         {
             IncidentId = i.Id, Tipo = TipoAttivita.Sistema, Origine = OrigineAttivita.Manuale, Autore = autore,
