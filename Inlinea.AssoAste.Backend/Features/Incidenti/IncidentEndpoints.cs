@@ -104,7 +104,7 @@ public static class IncidentEndpoints
             if (incident is null) return Results.NotFound();
             await assegnazione.Aggiungi(incident, account, account, ct);
             await db.SaveChangesAsync(ct);
-            return Results.Ok();
+            return Results.NoContent();
         });
 
         // "Lascio": toglie chi la chiede dagli assegnatari. Idempotente se non c'era.
@@ -115,7 +115,7 @@ public static class IncidentEndpoints
             if (incident is null) return Results.NotFound();
             await assegnazione.Rimuovi(incident, account, account, ct);
             await db.SaveChangesAsync(ct);
-            return Results.Ok();
+            return Results.NoContent();
         });
 
         // Gestione dei colleghi assegnati: solo con il permesso di gestire le richieste.
@@ -128,7 +128,7 @@ public static class IncidentEndpoints
             if (incident is null) return Results.NotFound();
             await assegnazione.Aggiungi(incident, account, autore, ct);
             await db.SaveChangesAsync(ct);
-            return Results.Ok();
+            return Results.NoContent();
         }).RequireAuthorization(Permessi.RichiesteGestisci);
 
         // account in query string (?account=DOM\x): il "\" nel percorso dell'URL non è affidabile.
@@ -139,7 +139,7 @@ public static class IncidentEndpoints
             if (incident is null) return Results.NotFound();
             await assegnazione.Rimuovi(incident, account, autore, ct);
             await db.SaveChangesAsync(ct);
-            return Results.Ok();
+            return Results.NoContent();
         }).RequireAuthorization(Permessi.RichiesteGestisci);
 
         // Staff tra cui scegliere i colleghi da assegnare: chi ha già fatto accesso al back-office.
