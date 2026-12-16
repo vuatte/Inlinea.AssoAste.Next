@@ -148,29 +148,29 @@ export function ModelloEmailView() {
           <Card>
             <CardHeader><CardTitle>Mittente e destinatari</CardTitle></CardHeader>
             <CardContent className="space-y-4">
-          <div className="grid gap-x-4 gap-y-3 sm:grid-cols-[repeat(auto-fill,minmax(320px,1fr))]">
-            <Voce label="Mittente (indirizzo)"><RigaConCampi etichetta="Mittente (indirizzo)" value={testo.mittenteIndirizzo} onChange={v => cambia({ mittenteIndirizzo: v })} campi={campiIndirizzo} /></Voce>
-            <Voce label="Mittente (nome mostrato)"><RigaConCampi etichetta="Mittente (nome mostrato)" value={testo.mittenteNome} onChange={v => cambia({ mittenteNome: v })} campi={campiTesto} /></Voce>
-            <Voce label="Rispondi a"><RigaConCampi etichetta="Rispondi a" value={testo.rispondiA} onChange={v => cambia({ rispondiA: v })} campi={campiIndirizzo} /></Voce>
-            <Voce label="A (più indirizzi separati da ;)"><RigaConCampi etichetta="A" value={testo.a} onChange={v => cambia({ a: v })} campi={campiIndirizzo} /></Voce>
-            <Voce label="Cc"><RigaConCampi etichetta="Cc" value={testo.cc} onChange={v => cambia({ cc: v })} campi={campiIndirizzo} /></Voce>
-            <Voce label="Ccn (copia nascosta)"><RigaConCampi etichetta="Ccn" value={testo.ccn} onChange={v => cambia({ ccn: v })} campi={campiIndirizzo} /></Voce>
-          </div>
-          <div className="flex flex-wrap gap-x-6 gap-y-1">
-            <Label className="font-normal"><Checkbox checked={testo.ccnGenerale} onCheckedChange={v => cambia({ ccnGenerale: v })} />Aggiungi la copia nascosta generale</Label>
-            <Label className="font-normal"><Checkbox checked={testo.unaPerDestinatario} onCheckedChange={v => cambia({ unaPerDestinatario: v })} />Un'email separata per ogni destinatario in "A"</Label>
-          </div>
+              <div className="grid gap-x-4 gap-y-3 sm:grid-cols-[repeat(auto-fill,minmax(320px,1fr))]">
+                <Voce label="Mittente (indirizzo)"><RigaConCampi etichetta="Mittente (indirizzo)" value={testo.mittenteIndirizzo} onChange={v => cambia({ mittenteIndirizzo: v })} campi={campiIndirizzo} /></Voce>
+                <Voce label="Mittente (nome mostrato)"><RigaConCampi etichetta="Mittente (nome mostrato)" value={testo.mittenteNome} onChange={v => cambia({ mittenteNome: v })} campi={campiTesto} /></Voce>
+                <Voce label="Rispondi a"><RigaConCampi etichetta="Rispondi a" value={testo.rispondiA} onChange={v => cambia({ rispondiA: v })} campi={campiIndirizzo} /></Voce>
+                <Voce label="A (più indirizzi separati da ;)"><RigaConCampi etichetta="A" value={testo.a} onChange={v => cambia({ a: v })} campi={campiIndirizzo} /></Voce>
+                <Voce label="Cc"><RigaConCampi etichetta="Cc" value={testo.cc} onChange={v => cambia({ cc: v })} campi={campiIndirizzo} /></Voce>
+                <Voce label="Ccn (copia nascosta)"><RigaConCampi etichetta="Ccn" value={testo.ccn} onChange={v => cambia({ ccn: v })} campi={campiIndirizzo} /></Voce>
+              </div>
+              <div className="flex flex-wrap gap-x-6 gap-y-1">
+                <Label className="font-normal"><Checkbox checked={testo.ccnGenerale} onCheckedChange={v => cambia({ ccnGenerale: v })} />Aggiungi la copia nascosta generale</Label>
+                <Label className="font-normal"><Checkbox checked={testo.unaPerDestinatario} onCheckedChange={v => cambia({ unaPerDestinatario: v })} />Un'email separata per ogni destinatario in "A"</Label>
+              </div>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader><CardTitle>Contenuto</CardTitle></CardHeader>
             <CardContent className="space-y-4">
-          <Voce label="Oggetto"><RigaConCampi etichetta="Oggetto" value={testo.oggetto} onChange={v => cambia({ oggetto: v })} campi={campiOggetto} /></Voce>
-          <Voce label="Testo">
-            <EditorEmail ref={editorCorpo} value={testo.corpo} onChange={v => cambia({ corpo: v })} campi={campi} />
-            {obbligatori.length > 0 && <p className="text-sm text-muted-foreground">Campi obbligatori: {obbligatori.join(', ')}.</p>}
-          </Voce>
+              <Voce label="Oggetto"><RigaConCampi etichetta="Oggetto" value={testo.oggetto} onChange={v => cambia({ oggetto: v })} campi={campiOggetto} /></Voce>
+              <Voce label="Testo">
+                <EditorEmail ref={editorCorpo} value={testo.corpo} onChange={v => cambia({ corpo: v })} campi={campi} />
+                {obbligatori.length > 0 && <p className="text-sm text-muted-foreground">Campi obbligatori: {obbligatori.join(', ')}.</p>}
+              </Voce>
             </CardContent>
           </Card>
 
@@ -202,7 +202,7 @@ export function ModelloEmailView() {
                   ))}
                 </TableBody>
               </Table>
-            <p className="text-sm text-muted-foreground">Trascina un campo dove vuoi (testo, oggetto, destinatari), oppure usa "Inserisci" per aggiungerlo dove si trova il cursore nel testo. Le etichette già nel testo si possono spostare trascinandole.</p>
+              <p className="text-sm text-muted-foreground">Trascina un campo dove vuoi (testo, oggetto, destinatari), oppure usa "Inserisci" per aggiungerlo dove si trova il cursore nel testo. Le etichette già nel testo si possono spostare trascinandole.</p>
             </CardContent>
           </Card>
 
@@ -212,22 +212,22 @@ export function ModelloEmailView() {
               <CardDescription>Inviati con ogni email di questo modello, max 10 MB ciascuno.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-            {m.allegati.length === 0 && <p className="text-sm text-muted-foreground">Nessun allegato.</p>}
-            <ul>
-              {m.allegati.map(a => (
-                <li key={a.id} className="flex items-center justify-between border-b py-0.5">
-                  <span>{a.nomeFile} <small className="text-muted-foreground">({kb(a.dimensione)})</small></span>
-                  <span>
-                    <Button size="sm" variant="ghost" onClick={() => scarica(a.id, a.nomeFile)}><Download />Scarica</Button>
-                    <Button size="sm" variant="ghost" className="text-destructive" onClick={() => elimina(a.id, a.nomeFile)}><Trash2 />Elimina</Button>
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <Button size="sm" variant="outline" nativeButton={false} render={<label />} className="w-fit cursor-pointer">
-              <Upload />Aggiungi allegato
-              <input type="file" className="sr-only" onChange={e => { void aggiungiAllegato(e.target.files?.[0]); e.target.value = '' }} />
-            </Button>
+              {m.allegati.length === 0 && <p className="text-sm text-muted-foreground">Nessun allegato.</p>}
+              <ul>
+                {m.allegati.map(a => (
+                  <li key={a.id} className="flex items-center justify-between border-b py-0.5">
+                    <span>{a.nomeFile} <small className="text-muted-foreground">({kb(a.dimensione)})</small></span>
+                    <span>
+                      <Button size="sm" variant="ghost" onClick={() => scarica(a.id, a.nomeFile)}><Download />Scarica</Button>
+                      <Button size="sm" variant="ghost" className="text-destructive" onClick={() => elimina(a.id, a.nomeFile)}><Trash2 />Elimina</Button>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <Button size="sm" variant="outline" nativeButton={false} render={<label />} className="w-fit cursor-pointer">
+                <Upload />Aggiungi allegato
+                <input type="file" className="sr-only" onChange={e => { void aggiungiAllegato(e.target.files?.[0]); e.target.value = '' }} />
+              </Button>
             </CardContent>
           </Card>
 

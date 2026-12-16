@@ -121,10 +121,10 @@ export function ModelloContrattoView() {
                   ))}
                 </TableBody>
               </Table>
-            <p className="text-sm text-muted-foreground">
-              Trascina un campo nel testo, oppure usa "Inserisci" per aggiungerlo dove si trova il cursore. "Firma del cliente" e "Pagamento con carta"
-              sono segni invisibili: dicono a DocuSign dove mettere la firma e il pagamento, vanno lasciati vicino alle righe "Il Cliente ____".
-            </p>
+              <p className="text-sm text-muted-foreground">
+                Trascina un campo nel testo, oppure usa "Inserisci" per aggiungerlo dove si trova il cursore. "Firma del cliente" e "Pagamento con carta"
+                sono segni invisibili: dicono a DocuSign dove mettere la firma e il pagamento, vanno lasciati vicino alle righe "Il Cliente ____".
+              </p>
             </CardContent>
           </Card>
 
