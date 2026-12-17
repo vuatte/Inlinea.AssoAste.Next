@@ -5,6 +5,7 @@ using Inlinea.AssoAste.Backend.Features.Email;
 using Inlinea.AssoAste.Backend.Security;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
+using Serilog;
 
 namespace Inlinea.AssoAste.Backend.Features.Notifiche;
 
@@ -62,8 +63,15 @@ public static class NotificaStaffEndpoints
             var esito = await email.Invia(Codice, c with { Valori = valori }, ct, bozza);
             return esito.Inviata ? TypedResults.Ok(new NotificaStaffEsito(esito.Destinatari)) : Errore(esito.Avviso ?? "Email non inviata.");
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (InvalidOperationException ex)
         {
+            // Contenuto o configurazione (indirizzo non valido, dirottamento di test, allegato mancante): l'operatore può leggerlo.
+            Log.Error(ex, "Notifica staff per la richiesta {Id} non inviata", id);
+            return Errore(ex.Message);
+        }
+        catch (Exception ex) when (ex is IOException or System.Net.Sockets.SocketException or MailKit.ProtocolException or MailKit.ServiceNotConnectedException or MailKit.ServiceNotAuthenticatedException or MailKit.CommandException)
+        {
+            Log.Error(ex, "Notifica staff per la richiesta {Id}: errore di trasporto", id);
             return TypedResults.Json(new NotificaStaffErrore(ex.Message), statusCode: StatusCodes.Status502BadGateway);
         }
     }

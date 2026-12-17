@@ -129,10 +129,20 @@ public sealed class NotificaStaffTests : IDisposable
     }
 
     [Fact]
+    public async Task Post_ModelloConAltroDestinatario_InviaSoloAgliScelti()
+    {
+        var (db, email, id, _, vendite, _) = await Setup();
+        (await db.ModelliEmail.SingleAsync(m => m.Codice == "richiesta-notifica-staff")).A = "altro@x.it";
+        await db.SaveChangesAsync();
+        await NotificaStaffEndpoints.Invia(id, new([vendite], "O", "c"), Utente, db, email, Cfg, default);
+        Assert.Equal(["vendite@x.it"], Assert.Single(_t.Inviati).Email.A);
+    }
+
+    [Fact]
     public async Task ErroreDiTrasporto_502()
     {
         var (db, email, id, comm, _, _) = await Setup();
-        _t.Errore = new InvalidOperationException("smtp giù");
+        _t.Errore = new IOException("smtp giù");
         var r = await NotificaStaffEndpoints.Invia(id, new([comm], "O", "c"), Utente, db, email, Cfg, default);
         Assert.Equal(502, Assert.IsAssignableFrom<IStatusCodeHttpResult>(r).StatusCode);
     }

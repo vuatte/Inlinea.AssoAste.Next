@@ -42,7 +42,7 @@ public class EmailService(AssoAsteDbContext db, IEmailTrasporto trasporto, IAlle
             return new EsitoInvio(false, $"Modello «{d.Nome}» disattivato: email non inviata", []);
         }
 
-        var e = MotoreEmail.Componi(d, await Testo(codice, bozza, ct), c);
+        var e = MotoreEmail.Componi(d, bozza is null ? TestoDa(m) : bozza with { Corpo = MotoreEmail.Sanifica(bozza.Corpo) }, c);
         if (m.CcnGenerale) e = e with { Ccn = [.. e.Ccn, .. MotoreEmail.Indirizzi(_o.CcnGenerale)] };
         var allegati = await Allegati(d, m, c, ct);
         var invii = (m.UnaPerDestinatario ? e.A.Select(a => e with { A = [a] }) : [e]).Select(Dirotta).ToList();
