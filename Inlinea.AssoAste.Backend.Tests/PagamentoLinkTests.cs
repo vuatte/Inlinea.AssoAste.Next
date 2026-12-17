@@ -80,8 +80,12 @@ internal sealed class AmbientePagamento
             ContattoId = contatto.Id, StatoId = 2, Numero = 650, Contratto = StatoContratto.Firmato,
             MetodoPagamento = MetodoPagamento.CartaLink, CodicePagamento = a.Codice,
         };
-        i.Righe.Add(new IncidentRiga { IncidentId = i.Id, Nome = "Analisi", Prezzo = 300m, AliquotaIva = 22m });
-        i.Righe.Add(new IncidentRiga { IncidentId = i.Id, Nome = "Bollo", Prezzo = 16m, AliquotaIva = 0m });
+        var analisi = new Prodotto { Nome = "Analisi", Prezzo = 300m, AliquotaIva = 22m };
+        var bollo = new Prodotto { Nome = "Bollo", Prezzo = 16m, AliquotaIva = 0m, BolloDigitale = true };
+        var staff = new DestinatarioStaff { Nome = "Staff", Email = "staff@test" };
+        db.AddRange(analisi, bollo, staff, new ProdottoDestinatarioStaff { ProdottoId = analisi.Id, DestinatarioStaffId = staff.Id });
+        i.Righe.Add(new IncidentRiga { IncidentId = i.Id, ProdottoId = analisi.Id, Nome = "Analisi", Prezzo = 300m, AliquotaIva = 22m });
+        i.Righe.Add(new IncidentRiga { IncidentId = i.Id, ProdottoId = bollo.Id, Nome = "Bollo", Prezzo = 16m, AliquotaIva = 0m });
         modifica?.Invoke(i);
         db.AddRange(contatto, i);
         await db.SaveChangesAsync();
@@ -89,7 +93,7 @@ internal sealed class AmbientePagamento
         a.Id = i.Id;
 
         var radice = Path.Combine(Path.GetTempPath(), "assoaste-pagamento-" + Guid.NewGuid().ToString("N"));
-        var cfg = new ConfigurationBuilder().AddInMemoryCollection([new("Acquisto:DestinatariStaff", "staff@test")]).Build();
+        var cfg = new ConfigurationBuilder().Build();
         var email = new EmailService(db, a._trasporto, new FileSystemAllegatoStorage(radice),
             Options.Create(new EmailOptions { Test = new TestOptions { Attivo = false } }), new Ambiente());
         var assegnazione = new AssegnazioneService(db);

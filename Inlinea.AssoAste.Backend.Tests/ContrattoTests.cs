@@ -105,7 +105,6 @@ public sealed class ContrattoTests : IDisposable
         _stripe = new();
         var cfg = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
-            ["Acquisto:DestinatariStaff"] = destinatariStaff,
             ["DocuSign:UrlFirma"] = urlFirma,
         }).Build();
         _nomeDb = Guid.NewGuid().ToString();
@@ -114,8 +113,16 @@ public sealed class ContrattoTests : IDisposable
         await SeedModelliEmail.Esegui(_db);
         var contatto = new Contatto { Nome = "Tadej", Cognome = "Pogacar", Email = "tadej@example.com" };
         var i = new Incident { ContattoId = contatto.Id, StatoId = 2, PreferenzaPagamento = preferenza, Numero = 650 };
-        i.Righe.Add(new IncidentRiga { IncidentId = i.Id, Nome = "Analisi", Prezzo = 300m, AliquotaIva = 22m });
-        i.Righe.Add(new IncidentRiga { IncidentId = i.Id, Nome = "Bollo", Prezzo = 16m, AliquotaIva = 0m });
+        var analisi = new Prodotto { Nome = "Analisi", Prezzo = 300m, AliquotaIva = 22m };
+        var bollo = new Prodotto { Nome = "Bollo", Prezzo = 16m, AliquotaIva = 0m, BolloDigitale = true };
+        _db.AddRange(analisi, bollo);
+        if (destinatariStaff is not null)
+        {
+            var staff = new DestinatarioStaff { Nome = "Staff", Email = destinatariStaff };
+            _db.AddRange(staff, new ProdottoDestinatarioStaff { ProdottoId = analisi.Id, DestinatarioStaffId = staff.Id });
+        }
+        i.Righe.Add(new IncidentRiga { IncidentId = i.Id, ProdottoId = analisi.Id, Nome = "Analisi", Prezzo = 300m, AliquotaIva = 22m });
+        i.Righe.Add(new IncidentRiga { IncidentId = i.Id, ProdottoId = bollo.Id, Nome = "Bollo", Prezzo = 16m, AliquotaIva = 0m });
         _db.AddRange(contatto, i);
         await _db.SaveChangesAsync();
         _id = i.Id;

@@ -200,7 +200,6 @@ Senza `CartellaPickup` né `Host` il Backend non parte. In sviluppo imposta l'in
 
 | Chiave | Valore |
 |---|---|
-| `Acquisto:DestinatariStaff` | indirizzi della notifica interna, separati da `;` (vuoto = notifica non inviata, con avviso nel log) |
 | `Acquisto:UrlBackOffice` | indirizzo del back-office, per il link alla scheda richiesta nella notifica (es. `https://backoffice.assoaste.it`) |
 
 ### 7.1 Firma del contratto con DocuSign

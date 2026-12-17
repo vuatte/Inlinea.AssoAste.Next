@@ -5,6 +5,7 @@ using Inlinea.AssoAste.Backend.Features.Email;
 using Inlinea.AssoAste.Backend.Features.AccountSito;
 using Inlinea.AssoAste.Backend.Features.Impostazioni;
 using Inlinea.AssoAste.Backend.Features.Incidenti;
+using Inlinea.AssoAste.Backend.Features.Notifiche;
 using Inlinea.AssoAste.Backend.Features.Pagamento;
 using Inlinea.AssoAste.Backend.Features.Richieste;
 using Inlinea.AssoAste.Backend.Storage;
@@ -295,20 +296,20 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
         await db.SaveChangesAsync(ct);
     }
 
-    /// <summary>Avviso interno ai referenti (Acquisto:DestinatariStaff). Senza destinatari si scrive solo nel log; un errore d'invio non blocca.</summary>
+    /// <summary>Avviso interno ai destinatari staff dei pacchetti della richiesta. Senza destinatari si segnala in timeline; un errore d'invio non blocca.</summary>
     public async Task AvvisaStaff(Incident i, string testo, CancellationToken ct)
     {
-        if (cfg["Acquisto:DestinatariStaff"] is not { Length: > 0 } staff)
-        {
-            log.LogWarning("Pratica {Ticket}: Acquisto:DestinatariStaff non configurato, avviso allo staff non inviato ({Testo})", RichiesteContract.TicketNumber(i), testo);
-            return;
-        }
         try
         {
+            var s = await SmistamentoStaff.Calcola(db, i.Id, ct);
+            if (s.Tutti.Count == 0)
+            {
+                await SmistamentoStaff.SegnalaScoperte(db, i.Id, s.Scoperte, ct);
+                return;
+            }
             var c = await ValoriDaRichiesta.Carica(db, i.Id, CatalogoEmail.Esempio(CatalogoEmail.Trova(ModelloAvvisoStaff)!), ct)
                 ?? throw new KeyNotFoundException($"Richiesta {i.Id} non trovata.");
-            var link = cfg["Acquisto:UrlBackOffice"] is { Length: > 0 } bo ? $"{bo.TrimEnd('/')}/#/richieste/{i.Id}" : "";
-            var valori = new Dictionary<string, string?>(c.Valori) { ["Staff.Destinatari"] = staff, ["Avviso.Testo"] = testo, ["Link.SchedaRichiesta"] = link };
+            var valori = new Dictionary<string, string?>(c.Valori) { ["Staff.Destinatari"] = string.Join(";", s.Tutti), ["Avviso.Testo"] = testo, ["Link.SchedaRichiesta"] = SmistamentoStaff.LinkScheda(cfg, i.Id) };
             await email.Invia(ModelloAvvisoStaff, c with { Valori = valori }, ct);
         }
         catch (Exception e) when (e is not OperationCanceledException) { log.LogError(e, "Avviso allo staff per la pratica {Ticket} non inviato", RichiesteContract.TicketNumber(i)); }

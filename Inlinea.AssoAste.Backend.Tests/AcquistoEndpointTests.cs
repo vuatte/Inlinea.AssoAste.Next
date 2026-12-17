@@ -47,13 +47,36 @@ public sealed class AcquistoEndpointTests : IDisposable
         return (db, email);
     }
 
-    static IConfiguration Cfg(string? destinatari = "staff@assoaste.it") => new ConfigurationBuilder().AddInMemoryCollection(
-        new Dictionary<string, string?> { ["Acquisto:DestinatariStaff"] = destinatari, ["Acquisto:UrlBackOffice"] = "https://bo.example/" }).Build();
+    static IConfiguration Cfg() => new ConfigurationBuilder().AddInMemoryCollection(
+        new Dictionary<string, string?> { ["Acquisto:UrlBackOffice"] = "https://bo.example/" }).Build();
+
+    static void Collega(AssoAsteDbContext db, Guid prodottoId, string indirizzo)
+    {
+        var d = db.DestinatariStaff.FirstOrDefault(x => x.Email == indirizzo) ?? db.DestinatariStaff.Add(new DestinatarioStaff { Nome = indirizzo, Email = indirizzo }).Entity;
+        db.ProdottiDestinatariStaff.Add(new ProdottoDestinatarioStaff { ProdottoId = prodottoId, DestinatarioStaffId = d.Id });
+        db.SaveChanges();
+    }
+
+    [Fact]
+    public async Task Endpoint_DuePacchettiDestinatariDiversi_DueEmailStaff()
+    {
+        var (db, email) = await Setup();
+        Collega(db, AcquistoTests.A.Id, "a@assoaste.it");
+        Collega(db, AcquistoTests.B.Id, "b@assoaste.it");
+        await AcquistoEndpoints.CreaAsync(AcquistoTests.R([AcquistoTests.A.Id, AcquistoTests.B.Id]), new AcquistoService(db), db, email, Cfg(), default);
+
+        Assert.Equal(3, _trasporto.Inviati.Count);
+        var a = Assert.Single(_trasporto.Inviati, m => m.Email.A.SequenceEqual(["a@assoaste.it"])).Email.Html;
+        var b = Assert.Single(_trasporto.Inviati, m => m.Email.A.SequenceEqual(["b@assoaste.it"])).Email.Html;
+        Assert.Contains(">A<", a); Assert.DoesNotContain(">B<", a);
+        Assert.Contains(">B<", b); Assert.DoesNotContain(">A<", b);
+    }
 
     [Fact]
     public async Task Endpoint_Creato_InviaConfermaENotificaStaff()
     {
         var (db, email) = await Setup();
+        Collega(db, AcquistoTests.B.Id, "staff@assoaste.it");
         var res = await AcquistoEndpoints.CreaAsync(AcquistoTests.R([AcquistoTests.B.Id]), new AcquistoService(db), db, email, Cfg(), default);
 
         var creato = Assert.IsType<Created<AcquistoCreato>>(res);
@@ -69,11 +92,12 @@ public sealed class AcquistoEndpointTests : IDisposable
     public async Task Endpoint_SenzaDestinatariStaff_NonUsaGliIndirizziDiEsempio()
     {
         var (db, email) = await Setup();
-        var res = await AcquistoEndpoints.CreaAsync(AcquistoTests.R([AcquistoTests.B.Id]), new AcquistoService(db), db, email, Cfg(destinatari: null), default);
+        var res = await AcquistoEndpoints.CreaAsync(AcquistoTests.R([AcquistoTests.B.Id]), new AcquistoService(db), db, email, Cfg(), default);
 
         Assert.IsType<Created<AcquistoCreato>>(res);
         var m = Assert.Single(_trasporto.Inviati);
         Assert.Equal(["mario@x.it"], m.Email.A);
+        Assert.Contains(db.Attivita, a => a.Oggetto == "Notifica allo staff non inviata");
     }
 
     [Fact]

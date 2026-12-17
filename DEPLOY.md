@@ -178,6 +178,8 @@ Si applicano **sempre prima** di pubblicare il nuovo Backend. Due modi:
 #   -> %TEMP%\migrazioni-assoaste.sql
 ```
 
+Dopo la migration `DestinatariStaff` configurare gli indirizzi in *Configurazione → Destinatari staff* e collegarli ai pacchetti: finché non è fatto **non parte nessuna notifica interna** (la chiave `Acquisto:DestinatariStaff` non esiste più).
+
 Lo script è **idempotente** (`--idempotent`): applica solo le migration mancanti e si può rieseguire. Fare un **backup del DB** prima.
 
 All'avvio il Backend:
@@ -213,7 +215,6 @@ Legenda: **Obbl.** = senza questo valore il Backend non parte o la funzione non 
 | `Allegati:Root` | `Allegati__Root` | **sì** in produzione | percorso **assoluto**, es. `D:\AssoAste\Allegati` | Predefinito `App_Data/allegati` dentro la cartella del sito: in produzione verrebbe cancellato a ogni rilascio. Deve essere la stessa cartella usata dall'Import |
 | `Aspose:LicenzaWords` | `Aspose__LicenzaWords` | consigliato | percorso del `.lic` (assoluto o relativo alla cartella del sito) | Senza: i contratti PDF hanno la **filigrana di valutazione** (avviso nel log) |
 | `Sito:UrlBase` | `Sito__UrlBase` | **sì** (non parte) | URL **https** del sito pubblico, es. `https://www.assoaste.it` | Unica origine dei link nelle email (magic link, attivazione, reset, area riservata) e del ritorno dalla firma DocuSign (`/contrattofirmato`) e da Stripe |
-| `Acquisto:DestinatariStaff` | `Acquisto__DestinatariStaff` | consigliato | indirizzi separati da `;` | Notifica interna di nuova richiesta/acquisto. Vuoto = notifica non inviata (avviso nel log) |
 | `Acquisto:UrlBackOffice` | `Acquisto__UrlBackOffice` | consigliato | URL del Client, es. `https://backoffice.assoaste.it` | Per il link `…/#/richieste/<id>` nella notifica allo staff |
 | `Astegiudiziarie:WebApi` | `Astegiudiziarie__WebApi` | **sì** | URL **di produzione** della WebAPI astegiudiziarie (chiave `AstegiudiziarieWebAPI` del `Web.config` del sito legacy), con `/` finale | ⚠️ Il predefinito in `appsettings.json` è `https://sviluppowebapi.astegiudiziarie.it/api/` (**sviluppo**) |
 | `Serilog:WriteTo:0:Args:path` | `Serilog__WriteTo__0__Args__path` | consigliato | es. `D:\Logs\AssoAste\assoaste-.log` | Log giornaliero, 90 file conservati. Contiene il log di **audit** (impersonificazione): conservarlo |
