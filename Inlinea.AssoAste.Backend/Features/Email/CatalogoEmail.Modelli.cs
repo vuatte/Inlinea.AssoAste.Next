@@ -141,6 +141,16 @@ public static partial class CatalogoEmail
                 "<p>Al seguente link è possibile scaricare gli allegati caricati dal cliente:</p>" +
                 "<p><a href=\"{{Link.Allegati}}\" target=\"_blank\" style=\"display:inline-block; background-color:#0a7b9d; color:#ffffff; padding:12px 24px; text-decoration:none; border-radius:4px; font-weight:bold;\">Scarica allegati</a></p>" +
                 Chiusura, sito: false, unaPerDestinatario: true));
+
+        yield return new("richiesta-notifica-staff", "Notifica allo staff dalla richiesta (notifica interna)",
+            "Quando parte: un operatore preme «Notifica allo staff» nella richiesta e sceglie i destinatari.",
+            AreaEmail.Richieste, Impaginazione.Interna,
+            [I("Staff.Destinatari", "Destinatari staff (separati da ;)", "staff@example.com"), Ticket, ClienteNome, ClienteCognome,
+             Elenco("Elenco.Pacchetti", "Pacchetti acquistati", "Pacchetto A", "Pacchetto B"),
+             L("Link.SchedaRichiesta", "Link alla scheda della richiesta", false), T("Operatore.Nome", "Operatore", "Mario Bianchi")],
+            Testo("Asso Aste", "{{Staff.Destinatari}}", "Pratica {{Richiesta.Ticket}} – notifica dallo staff",
+                "<p>Notifica interna.</p><p>Pratica {{Richiesta.Ticket}} – cliente {{Cliente.Nome}} {{Cliente.Cognome}}</p><p>{{Elenco.Pacchetti}}</p>" +
+                "<p><a href=\"{{Link.SchedaRichiesta}}\">Apri la richiesta</a></p><p>{{Operatore.Nome}}</p>", sito: false));
     }
 
     static IEnumerable<DefinizioneEmail> ModelliFirma()

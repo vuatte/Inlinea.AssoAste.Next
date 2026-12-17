@@ -134,6 +134,7 @@ Inlinea.AssoAste.Backend.Features.RicercheSalvate.SimulaEndpoint.MapSimula(app);
 Inlinea.AssoAste.Backend.Features.Email.ModelliEmailEndpoints.Map(app);
 Inlinea.AssoAste.Backend.Features.Prodotti.ProdottiEndpoints.Map(app);
 Inlinea.AssoAste.Backend.Features.Notifiche.DestinatariStaffEndpoints.Map(app);
+Inlinea.AssoAste.Backend.Features.Notifiche.NotificaStaffEndpoints.Map(app);
 Inlinea.AssoAste.Backend.Features.Impostazioni.ImpostazioniEndpoints.Map(app);
 Inlinea.AssoAste.Backend.Features.Acquisto.AcquistoEndpoints.Map(app);
 Inlinea.AssoAste.Backend.Features.Contratto.ContrattoEndpoints.Map(app);

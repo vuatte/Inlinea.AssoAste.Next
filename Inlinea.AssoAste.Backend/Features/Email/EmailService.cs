@@ -31,7 +31,8 @@ public class EmailService(AssoAsteDbContext db, IEmailTrasporto trasporto, IAlle
         await db.ModelliEmail.Include(m => m.Allegati).FirstOrDefaultAsync(m => m.Codice == codice, ct)
         ?? throw new InvalidOperationException($"Modello «{codice}» non presente: riavviare il Backend per il seed.");
 
-    public async Task<EsitoInvio> Invia(string codice, ContestoEmail c, CancellationToken ct = default)
+    /// <param name="bozza">Testo modificato dall'operatore (corpo sanificato); null = testo salvato.</param>
+    public async Task<EsitoInvio> Invia(string codice, ContestoEmail c, CancellationToken ct = default, TestoEmail? bozza = null)
     {
         var d = Definizione(codice);
         var m = await Modello(codice, ct);
@@ -41,7 +42,7 @@ public class EmailService(AssoAsteDbContext db, IEmailTrasporto trasporto, IAlle
             return new EsitoInvio(false, $"Modello «{d.Nome}» disattivato: email non inviata", []);
         }
 
-        var e = MotoreEmail.Componi(d, TestoDa(m), c);
+        var e = MotoreEmail.Componi(d, await Testo(codice, bozza, ct), c);
         if (m.CcnGenerale) e = e with { Ccn = [.. e.Ccn, .. MotoreEmail.Indirizzi(_o.CcnGenerale)] };
         var allegati = await Allegati(d, m, c, ct);
         var invii = (m.UnaPerDestinatario ? e.A.Select(a => e with { A = [a] }) : [e]).Select(Dirotta).ToList();
@@ -69,6 +70,16 @@ public class EmailService(AssoAsteDbContext db, IEmailTrasporto trasporto, IAlle
             Corpo = e.Html + "<hr><p>Destinatari: " + System.Net.WebUtility.HtmlEncode(string.Join(", ", destinatari)) + "</p>",
         }, allegati, ct);
         return new EsitoInvio(true, null, destinatari);
+    }
+
+    public async Task<TestoEmail> TestoSalvato(string codice, CancellationToken ct) => TestoDa(await Modello(codice, ct));
+
+    /// <summary>Oggetto e corpo (senza impaginazione) col testo salvato, per l'editor dell'operatore.</summary>
+    public async Task<(string Oggetto, string Corpo, bool Attivo)> Precompila(string codice, ContestoEmail c, CancellationToken ct)
+    {
+        var d = Definizione(codice);
+        var m = await Modello(codice, ct);
+        return (MotoreEmail.Componi(d, TestoDa(m), c).Oggetto, MotoreEmail.CompilaCorpo(d.Campi, m.Corpo, c), m.Attivo);
     }
 
     /// <summary>Solo composizione (es. email della busta DocuSign, spedita da DocuSign): niente invio, dirottamento, timeline.</summary>
