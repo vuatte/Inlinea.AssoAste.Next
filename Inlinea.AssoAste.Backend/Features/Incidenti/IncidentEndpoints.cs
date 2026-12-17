@@ -46,13 +46,15 @@ public static class IncidentEndpoints
             if (i is null) return Results.NotFound();
             var azioni = await db.Transizioni.Where(t => t.DaStatoId == i.StatoId && !t.Automatica).Select(t => t.Evento).ToListAsync(ct);
             var nomi = await IncidentiElenco.NomiAsync(db, i.Assegnatari.Select(a => a.Account), ct);
+            var tribunale = i.TribunaleId is { } tid
+                ? await db.TribunaliLegacy.AsNoTracking().Where(x => x.TribunaleId == tid).Select(x => x.Nome).FirstOrDefaultAsync(ct) : null;
             var t = Contratto.ContrattoService.Calcola(i);
             return Results.Ok(new
             {
                 i.Id, Ticket = Richieste.RichiesteContract.TicketNumber(i), i.Titolo, i.Descrizione, i.StatoId, Stato = i.Stato!.Nome, i.CreatoIl,
                 Pagamento = i.StatoPagamento.ToString(), PreferenzaPagamento = i.PreferenzaPagamento?.ToString(), MetodoPagamento = i.MetodoPagamento?.ToString(),
                 Contratto = i.Contratto?.ToString(), NotificaPostFirma = i.NotificaPostFirma?.ToString(),
-                i.NumeroProcedura, i.AnnoProcedura, i.Lotto, i.IdAsta, i.TerminePresentazioneOfferte,
+                Tribunale = tribunale, i.NumeroProcedura, i.AnnoProcedura, i.Lotto, i.IdAsta, i.TerminePresentazioneOfferte,
                 Contatto = new { i.Contatto!.Id, i.Contatto.Nome, i.Contatto.Cognome, i.Contatto.RagioneSociale, i.Contatto.Email, i.Contatto.Cellulare, i.Contatto.Pec },
                 Righe = i.Righe.OrderByDescending(r => r.Prezzo).Select(r => new { r.Id, r.Nome, r.Prezzo, r.AliquotaIva, r.Sconto, r.Quantita, Importo = Contratto.ContrattoService.Netto(r) }),
                 // Totali calcolati qui, come per contratto e Stripe: il Client non ripete il calcolo.

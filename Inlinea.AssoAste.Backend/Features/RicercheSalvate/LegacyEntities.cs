@@ -41,3 +41,12 @@ public class RicercaSalvataLegacy
     public string? JsonParameters { get; set; }
     public bool? NotificheMail { get; set; }
 }
+
+// dbo.Tribunali (NON VERIFICATO, da DAL/TribunaleRepository del vecchio sito): ID int PK, Nome, TribunaleID = id CRM var_court
+// (lo stesso Guid di Incident.TribunaleId). SOLA LETTURA: serve solo il nome.
+public class TribunaleLegacy
+{
+    public int Id { get; set; }
+    public string? Nome { get; set; }
+    public Guid? TribunaleId { get; set; }
+}

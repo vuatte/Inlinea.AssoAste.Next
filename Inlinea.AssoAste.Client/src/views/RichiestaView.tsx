@@ -304,6 +304,7 @@ export function RichiestaView() {
                 <Card>
                   <TitoloCard icona={<Gavel />}>Procedura</TitoloCard>
                   <CardContent className="grid grid-cols-2 gap-x-4 gap-y-3">
+                    <Info label="Tribunale">{val(d.tribunale)}</Info>
                     <Info label="Numero / anno">{val(d.numeroProcedura)} / {val(d.annoProcedura)}</Info>
                     <Info label="Lotto">{val(d.lotto)}</Info>
                     <Info label="Id asta">{val(d.idAsta)}</Info>

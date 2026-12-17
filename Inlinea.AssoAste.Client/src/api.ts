@@ -112,7 +112,7 @@ export interface Dettaglio {
   id: string; ticket: string; titolo: string | null; descrizione: string | null; statoId: number; stato: string; creatoIl: string
   pagamento: string | null; preferenzaPagamento: string | null; metodoPagamento: string | null
   contratto: string | null; notificaPostFirma: string | null
-  numeroProcedura: string | null; annoProcedura: string | null; lotto: string | null; idAsta: string | null
+  tribunale: string | null; numeroProcedura: string | null; annoProcedura: string | null; lotto: string | null; idAsta: string | null
   contatto: { id: string; nome: string | null; cognome: string | null; ragioneSociale: string | null; email: string | null; cellulare: string | null; pec: string | null }
   /** sconto = percentuale; importo = prezzo × quantità meno lo sconto (IVA esclusa). */
   righe: { id: string; nome: string; prezzo: number; aliquotaIva: number; sconto: number; quantita: number; importo: number }[]

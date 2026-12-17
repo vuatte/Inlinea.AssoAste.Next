@@ -1560,6 +1560,30 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Inlinea.AssoAste.Backend.Features.RicercheSalvate.TribunaleLegacy", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Nome")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("TribunaleId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("TribunaleID");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Tribunali", "dbo", t =>
+                        {
+                            t.ExcludeFromMigrations();
+                        });
+                });
+
             modelBuilder.Entity("Inlinea.AssoAste.Backend.Data.Attivita", b =>
                 {
                     b.HasOne("Inlinea.AssoAste.Backend.Data.Incident", null)

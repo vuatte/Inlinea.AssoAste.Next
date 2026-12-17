@@ -37,6 +37,7 @@ public class AssoAsteDbContext(DbContextOptions<AssoAsteDbContext> options) : Db
     public DbSet<AnagraficaPwdLegacy> PasswordLegacy => Set<AnagraficaPwdLegacy>();
     public DbSet<UserPrivacyLegacy> ConsensiUtente => Set<UserPrivacyLegacy>();
     public DbSet<TipoConsensoLegacy> TipiConsenso => Set<TipoConsensoLegacy>();
+    public DbSet<TribunaleLegacy> TribunaliLegacy => Set<TribunaleLegacy>();
     public DbSet<CredenzialeSito> CredenzialiSito => Set<CredenzialeSito>();
     public DbSet<TokenAccesso> TokenAccesso => Set<TokenAccesso>();
     public DbSet<RicercaSalvataLegacy> RicercheLegacy => Set<RicercaSalvataLegacy>();
@@ -266,6 +267,14 @@ public class AssoAsteDbContext(DbContextOptions<AssoAsteDbContext> options) : Db
             e.Property(x => x.CodiceFiscale).HasMaxLength(16).IsUnicode(false);
             e.Property(x => x.Email).HasMaxLength(100).IsUnicode(false);
             e.Property(x => x.Username).HasMaxLength(50).IsUnicode(false);
+        });
+
+        b.Entity<TribunaleLegacy>(e =>
+        {
+            e.ToTable("Tribunali", "dbo", t => t.ExcludeFromMigrations());
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("ID");
+            e.Property(x => x.TribunaleId).HasColumnName("TribunaleID");
         });
 
         b.Entity<AnagraficaPwdLegacy>(e =>
