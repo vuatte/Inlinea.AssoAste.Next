@@ -16,6 +16,10 @@ public class PermessiTests
     }
 
     [Fact]
+    public void Catalogo_ContieneTuttiIPermessi() =>
+        Assert.Empty(Permessi.Tutti.Except(AccessiEndpoints.Catalogo.Select(c => c.Codice)));
+
+    [Fact]
     public void PerUtente_EsclAccessiGestisciEImpersona()
     {
         Assert.DoesNotContain("accessi.gestisci", Permessi.PerUtente);

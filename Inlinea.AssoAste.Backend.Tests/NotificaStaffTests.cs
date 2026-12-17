@@ -104,6 +104,7 @@ public sealed class NotificaStaffTests : IDisposable
         Assert.IsType<BadRequest<NotificaStaffErrore>>(await NotificaStaffEndpoints.Invia(id, new([], "O", "c"), Utente, db, email, Cfg, default));
         Assert.IsType<BadRequest<NotificaStaffErrore>>(await NotificaStaffEndpoints.Invia(id, new(null, "O", "c"), Utente, db, email, Cfg, default));
         Assert.IsType<BadRequest<NotificaStaffErrore>>(await NotificaStaffEndpoints.Invia(id, new([comm], " ", "c"), Utente, db, email, Cfg, default));
+        Assert.IsType<BadRequest<NotificaStaffErrore>>(await NotificaStaffEndpoints.Invia(id, new([comm], new string('x', 501), "c"), Utente, db, email, Cfg, default));
         Assert.Empty(_t.Inviati);
     }
 

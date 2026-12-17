@@ -68,10 +68,11 @@ public class SmistamentoStaffTests
         var (db, id) = await Setup([]);
         await SmistamentoStaff.SegnalaScoperte(db, id, [], default);
         Assert.Empty(db.Attivita);
-        await SmistamentoStaff.SegnalaScoperte(db, id, ["C", "Manuale"], default);
+        await SmistamentoStaff.SegnalaScoperte(db, id, ["C", "Manuale", "C"], default);
         var a = Assert.Single(db.Attivita);
         Assert.Equal("Notifica allo staff non inviata", a.Oggetto);
         Assert.Contains("C, Manuale", a.Corpo);
+        Assert.DoesNotContain("Manuale, C", a.Corpo);
     }
 
     [Fact]

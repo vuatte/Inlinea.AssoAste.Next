@@ -44,7 +44,7 @@ public static class SmistamentoStaff
     public static async Task SegnalaScoperte(AssoAsteDbContext db, Guid incidentId, IReadOnlyList<string> scoperte, CancellationToken ct, string? avviso = null)
     {
         if (scoperte.Count == 0 && avviso is null) return;
-        var mancanti = scoperte.Count > 0 ? "Nessun destinatario configurato per: " + string.Join(", ", scoperte) : "Nessun destinatario configurato per i pacchetti della richiesta";
+        var mancanti = scoperte.Count > 0 ? "Nessun destinatario configurato per: " + string.Join(", ", scoperte.Distinct()) : "Nessun destinatario configurato per i pacchetti della richiesta";
         Log.Warning("Richiesta {Id}: notifica allo staff non inviata. {Mancanti} {Avviso}", incidentId, mancanti, avviso);
         db.Attivita.Add(new Attivita
         {

@@ -79,7 +79,7 @@ function Form({ id, p, onChiudi }: { id: string; p: Proposta; onChiudi: () => vo
           </label>
         ))}
       </div>
-      <Input value={oggetto} onChange={e => setOggetto(e.target.value)} aria-label="Oggetto" placeholder="Oggetto" />
+      <Input maxLength={500} value={oggetto} onChange={e => setOggetto(e.target.value)} aria-label="Oggetto" placeholder="Oggetto" />
       <Suspense fallback={<LoaderCircle className="mx-auto size-5 animate-spin text-muted-foreground" aria-label="Caricamento" />}>
         <div className="max-h-[50vh] min-w-0 overflow-y-auto"><EditorEmail value={corpo} onChange={setCorpo} campi={[]} /></div>
       </Suspense>

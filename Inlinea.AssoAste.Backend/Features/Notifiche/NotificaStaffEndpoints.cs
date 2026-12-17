@@ -51,6 +51,7 @@ public static class NotificaStaffEndpoints
         var ids = r.DestinatariIds?.Distinct().ToList() ?? [];
         if (ids.Count == 0) return Errore("Scegliere almeno un destinatario.");
         if (string.IsNullOrWhiteSpace(r.Oggetto)) return Errore("L'oggetto è obbligatorio.");
+        if (r.Oggetto.Trim().Length > 500) return Errore("L'oggetto può avere al massimo 500 caratteri.");
         // Solo destinatari staff esistenti e attivi: mai indirizzi liberi dal client.
         var scelti = await db.DestinatariStaff.AsNoTracking().Where(d => d.Attivo && ids.Contains(d.Id)).ToListAsync(ct);
         if (scelti.Count != ids.Count) return Errore("Destinatario non più disponibile: ricarica la finestra.");

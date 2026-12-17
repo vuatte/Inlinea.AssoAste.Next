@@ -11,7 +11,7 @@ public record AttivoRequest(bool Attivo);
 public static class AccessiEndpoints
 {
     // Gruppo ed etichetta italiana di ogni permesso, per la UI di gestione ruoli.
-    static readonly (string Codice, string Gruppo, string Etichetta)[] Catalogo =
+    public static readonly (string Codice, string Gruppo, string Etichetta)[] Catalogo =
     [
         (Permessi.RicercheVisualizza, "Ricerche", "Visualizzare le ricerche salvate"),
         (Permessi.RicercheSimula, "Ricerche", "Simulare le ricerche salvate (esegue la ricerca su OpenCluster)"),
@@ -22,6 +22,7 @@ public static class AccessiEndpoints
         (Permessi.ModelliEmailGestisci, "Configurazione", "Gestire i modelli email"),
         (Permessi.ProdottiGestisci, "Configurazione", "Gestire il catalogo prodotti"),
         (Permessi.ImpostazioniGestisci, "Configurazione", "Gestire le impostazioni"),
+        (Permessi.NotificheDestinatariGestisci, "Configurazione", "Gestire i destinatari delle notifiche allo staff"),
         (Permessi.ClientiVisualizza, "Clienti", "Vedere la scheda cliente"),
         (Permessi.ClientiModifica, "Clienti", "Modificare i dati del cliente"),
     ];
