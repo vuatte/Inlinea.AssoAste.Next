@@ -20,8 +20,12 @@ public static class ContrattoEndpoints
 
         g.MapGet("/contratto/anteprima", (Guid id, ContrattoService s, CancellationToken ct) => Pdf(s, id, null, ct));
         g.MapPost("/contratto/anteprima", (Guid id, TestoContrattoRequest r, ContrattoService s, CancellationToken ct) => Pdf(s, id, r.Corpo, ct));
-        // Testo del modello da cui partire per modificarlo solo per questa richiesta.
-        g.MapGet("/contratto/testo", (ContrattoService s, CancellationToken ct) => s.Testo(ct));
+        // Testo del modello da cui partire per modificarlo solo per questa richiesta (campi con i valori reali).
+        g.MapGet("/contratto/testo", async (Guid id, ContrattoService s, CancellationToken ct) =>
+        {
+            try { return Results.Ok(await s.TestoRichiesta(id, ct)); }
+            catch (KeyNotFoundException) { return Results.NotFound(); }
+        });
 
         g.MapPost("/contratto/invia", (Guid id, InvioContrattoRequest r, ClaimsPrincipal u, ContrattoService s, CancellationToken ct) =>
             Esegui(async () =>

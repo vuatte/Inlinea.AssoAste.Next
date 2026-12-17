@@ -264,6 +264,17 @@ public sealed class ContrattoTests : IDisposable
     }
 
     [Fact]
+    public async Task TestoRichiesta_SegnapostoConIValoriReali()
+    {
+        await Setup();
+        var t = await _svc.TestoRichiesta(_id, default);
+        Assert.Contains("{{Cliente.Nominativo}}", t.Corpo); // il testo resta quello del modello
+        Assert.Equal("tadej@example.com", t.Campi.Single(c => c.Chiave == "Cliente.Email").Esempio);
+        Assert.Equal("Tadej Pogacar", t.Campi.Single(c => c.Chiave == "Cliente.Nominativo").Esempio);
+        Assert.Equal("", t.Campi.Single(c => c.Chiave == "Blocco.Servizi").Esempio);
+    }
+
+    [Fact]
     public async Task Invia_ConTestoModificato_SoloPerQuestaRichiesta()
     {
         await Setup();

@@ -543,9 +543,9 @@ function InviaContratto({ id, ticket, preferenza, firmato, aperto, onChiudi, scr
           </Button>
         ) : (
           <div className="min-w-0 space-y-2">
-            <p className="text-sm text-muted-foreground">Le modifiche valgono solo per questo invio: il modello in Configurazione non cambia.</p>
+            <p className="text-sm text-muted-foreground">I campi mostrano i dati di questa richiesta (passa il mouse per vedere quale campo è). Le modifiche valgono solo per questo invio: il modello in Configurazione non cambia.</p>
             <Suspense fallback={<LoaderCircle className="mx-auto size-5 animate-spin text-muted-foreground" aria-label="Caricamento" />}>
-              <div className="max-h-[50vh] overflow-y-auto"><EditorEmail value={corpo} onChange={setCorpo} campi={campi} /></div>
+              <div className="max-h-[50vh] overflow-y-auto"><EditorEmail value={corpo} onChange={setCorpo} campi={campi} conValori /></div>
             </Suspense>
             <div className="flex gap-2">
               <Button size="sm" variant="outline" disabled={attesa} onClick={() => conAttesa(() => mostraContratto(id, ticket, corpo))}>

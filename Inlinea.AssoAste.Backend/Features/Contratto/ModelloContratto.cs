@@ -65,19 +65,23 @@ public static class ModelloContratto
         const string cella = "border:1px solid #999999;padding:4px 6px;";
         const string num = cella + "text-align:right;";
         var sb = new StringBuilder("<table style=\"width:100%;border-collapse:collapse\">");
-        sb.Append($"<tr><th style=\"{cella}text-align:left\">Servizio</th><th style=\"{num}\">Prezzo</th><th style=\"{num}\">IVA</th></tr>");
+        sb.Append($"<tr><th style=\"{cella}text-align:left\">Servizio</th><th style=\"{num}\">Quantità</th><th style=\"{num}\">Importo</th>" +
+                  $"<th style=\"{num}\">IVA</th><th style=\"{num}\">Totale IVA inclusa</th></tr>");
         foreach (var r in righe.OrderByDescending(r => r.Prezzo))
         {
             var sconto = r.Sconto > 0 ? $" (sconto {r.Sconto.ToString("0.##", It)}%)" : "";
-            sb.Append($"<tr><td style=\"{cella}\">{WebUtility.HtmlEncode(r.Nome)}{sconto}</td><td style=\"{num}\">{Euro(ContrattoService.Netto(r))}</td>" +
-                      $"<td style=\"{num}\">{r.AliquotaIva.ToString("0.##", It)}%</td></tr>");
+            var netto = ContrattoService.Netto(r);
+            // Stesso arrotondamento per riga di Calcola, prima dello sconto sulla richiesta (che resta nella riga Sconto).
+            var ivato = netto + Math.Round(netto * r.AliquotaIva / 100m, 2, MidpointRounding.AwayFromZero);
+            sb.Append($"<tr><td style=\"{cella}\">{WebUtility.HtmlEncode(r.Nome)}{sconto}</td><td style=\"{num}\">{r.Quantita}</td>" +
+                      $"<td style=\"{num}\">{Euro(netto)}</td><td style=\"{num}\">{r.AliquotaIva.ToString("0.##", It)}%</td><td style=\"{num}\">{Euro(ivato)}</td></tr>");
         }
         var totali = new List<(string, decimal, bool)> { ("Totale imponibile", t.Imponibile, false), ("IVA", t.Iva, false), ("Totale", t.Totale, true) };
         if (t.Sconto > 0) totali.Insert(0, ("Sconto", -t.Sconto, false));
         foreach (var (etichetta, valore, grassetto) in totali)
         {
             var (a, b) = grassetto ? ("<strong>", "</strong>") : ("", "");
-            sb.Append($"<tr><td style=\"{cella}\">{a}{etichetta}{b}</td><td style=\"{num}\">{a}{Euro(valore)}{b}</td><td style=\"{cella}\"></td></tr>");
+            sb.Append($"<tr><td style=\"{cella}\" colspan=\"4\">{a}{etichetta}{b}</td><td style=\"{num}\">{a}{Euro(valore)}{b}</td></tr>");
         }
         return sb.Append("</table>").ToString();
     }

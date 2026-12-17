@@ -34,7 +34,10 @@ export interface EditorEmailApi {
   inserisciLink: (chiave: string, testo: string) => void
 }
 
-export function EditorEmail({ value, onChange, campi, ref }: { value: string; onChange: (v: string) => void; campi: CampoEmail[]; ref?: Ref<EditorEmailApi> }) {
+/** `conValori`: testo di una sola richiesta, le etichette mostrano il valore reale (arriva in `esempio`). */
+export function EditorEmail({ value, onChange, campi, conValori, ref }: {
+  value: string; onChange: (v: string) => void; campi: CampoEmail[]; conValori?: boolean; ref?: Ref<EditorEmailApi>
+}) {
   const ultimo = useRef(value)
   const notifica = useRef(onChange)
   useEffect(() => { notifica.current = onChange })
@@ -45,7 +48,10 @@ export function EditorEmail({ value, onChange, campi, ref }: { value: string; on
     extensions: [
       StarterKit.configure({ link: false, heading: { levels: [2, 3] }, code: false, codeBlock: false, blockquote: false, strike: false }),
       LinkConStile,
-      CampoEtichetta.configure({ etichette: Object.fromEntries(campi.map(c => [c.chiave, c.etichetta])) }),
+      CampoEtichetta.configure({
+        etichette: Object.fromEntries(campi.map(c => [c.chiave, c.etichetta])),
+        valori: conValori ? Object.fromEntries(campi.map(c => [c.chiave, c.esempio])) : {},
+      }),
     ],
     editorProps: {
       attributes: {

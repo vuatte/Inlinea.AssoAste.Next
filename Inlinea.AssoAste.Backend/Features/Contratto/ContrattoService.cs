@@ -93,6 +93,14 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
             campi, m is not null, m?.ModificatoIl, m?.ModificatoDa);
     }
 
+    /// <summary>Testo del modello per modificarlo solo per una richiesta: i segnaposto restano, ma come esempio di ogni campo c'è il valore reale.</summary>
+    public async Task<TestoContratto> TestoRichiesta(Guid id, CancellationToken ct)
+    {
+        var valori = ModelloContratto.Contesto(await Carica(id, ct)).Valori;
+        var t = await Testo(ct);
+        return t with { Campi = t.Campi.Select(c => c with { Esempio = valori.GetValueOrDefault(c.Chiave) ?? "" }).ToList() };
+    }
+
     /// <summary>Ripulisce il testo dell'editor e controlla i segnaposto; lancia con i messaggi per lo staff.</summary>
     static string Valida(string? corpo)
     {
