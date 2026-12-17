@@ -185,6 +185,33 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                     b.ToTable("Contatti", "crm");
                 });
 
+            modelBuilder.Entity("Inlinea.AssoAste.Backend.Data.DestinatarioStaff", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("Attivo")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("DestinatariStaff", "crm");
+                });
+
             modelBuilder.Entity("Inlinea.AssoAste.Backend.Data.Impostazione", b =>
                 {
                     b.Property<string>("Chiave")
@@ -917,6 +944,21 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                     b.ToTable("ProdottiComponenti", "crm");
                 });
 
+            modelBuilder.Entity("Inlinea.AssoAste.Backend.Data.ProdottoDestinatarioStaff", b =>
+                {
+                    b.Property<Guid>("ProdottoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("DestinatarioStaffId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("ProdottoId", "DestinatarioStaffId");
+
+                    b.HasIndex("DestinatarioStaffId");
+
+                    b.ToTable("ProdottiDestinatariStaff", "crm");
+                });
+
             modelBuilder.Entity("Inlinea.AssoAste.Backend.Data.StatoIncident", b =>
                 {
                     b.Property<int>("Id")
@@ -1217,6 +1259,11 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                         {
                             RuoloId = new Guid("a0000000-0000-0000-0000-000000000001"),
                             Permesso = "impostazioni.gestisci"
+                        },
+                        new
+                        {
+                            RuoloId = new Guid("a0000000-0000-0000-0000-000000000001"),
+                            Permesso = "notifiche.destinatari.gestisci"
                         },
                         new
                         {
@@ -1731,6 +1778,21 @@ namespace Inlinea.AssoAste.Backend.Data.Migrations
                         .WithMany()
                         .HasForeignKey("ComponenteId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Inlinea.AssoAste.Backend.Data.ProdottoDestinatarioStaff", b =>
+                {
+                    b.HasOne("Inlinea.AssoAste.Backend.Data.DestinatarioStaff", null)
+                        .WithMany()
+                        .HasForeignKey("DestinatarioStaffId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Inlinea.AssoAste.Backend.Data.Prodotto", null)
+                        .WithMany()
+                        .HasForeignKey("ProdottoId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 

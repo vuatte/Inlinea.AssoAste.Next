@@ -48,7 +48,7 @@ public static partial class MotoreEmail
     static IEnumerable<(string Nome, string? Valore)> Indirizzabili(TestoEmail t) =>
         [("Mittente", t.MittenteIndirizzo), ("Rispondi a", t.RispondiA), ("A", t.A), ("Cc", t.Cc), ("Ccn", t.Ccn)];
 
-    static bool IndirizzoValido(string s) => MimeKit.MailboxAddress.TryParse(s, out var m) && m.Address.Contains('@');
+    public static bool IndirizzoValido(string s) => MimeKit.MailboxAddress.TryParse(s, out var m) && m.Address.Contains('@');
 
     static readonly HtmlSanitizer Sanitizer = CreaSanitizer();
 

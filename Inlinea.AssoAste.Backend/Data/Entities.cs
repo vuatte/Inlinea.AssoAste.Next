@@ -54,6 +54,21 @@ public class Prodotto
     public bool BolloDigitale { get; set; }
 }
 
+/// <summary>Indirizzo interno (staff) che riceve le notifiche dei pacchetti a cui è collegato.</summary>
+public class DestinatarioStaff
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public required string Nome { get; set; }
+    public required string Email { get; set; }
+    public bool Attivo { get; set; } = true;
+}
+
+public class ProdottoDestinatarioStaff
+{
+    public Guid ProdottoId { get; set; }
+    public Guid DestinatarioStaffId { get; set; }
+}
+
 /// <summary>Dati di fatturazione inseriti all'acquisto: copia sulla richiesta, il contatto esistente non viene sovrascritto.</summary>
 public class DatiFatturazione
 {

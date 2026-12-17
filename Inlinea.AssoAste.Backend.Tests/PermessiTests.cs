@@ -7,11 +7,11 @@ namespace Inlinea.AssoAste.Backend.Tests;
 public class PermessiTests
 {
     [Fact]
-    public void Tutti_ContieneGliUndiciPermessi()
+    public void Tutti_ContieneIDodiciPermessi()
     {
-        Assert.Equal(11, Permessi.Tutti.Count);
+        Assert.Equal(12, Permessi.Tutti.Count);
         Assert.Equal(
-            new[] { "ricerche.visualizza", "ricerche.simula", "richieste.visualizza", "richieste.gestisci", "accessi.gestisci", "accessi.impersona", "email.modelli.gestisci", "prodotti.gestisci", "clienti.visualizza", "clienti.modifica", "impostazioni.gestisci" }.OrderBy(x => x),
+            new[] { "ricerche.visualizza", "ricerche.simula", "richieste.visualizza", "richieste.gestisci", "accessi.gestisci", "accessi.impersona", "email.modelli.gestisci", "prodotti.gestisci", "clienti.visualizza", "clienti.modifica", "impostazioni.gestisci", "notifiche.destinatari.gestisci" }.OrderBy(x => x),
             Permessi.Tutti.OrderBy(x => x));
     }
 

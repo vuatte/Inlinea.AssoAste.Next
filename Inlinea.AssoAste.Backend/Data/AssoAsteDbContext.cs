@@ -13,6 +13,8 @@ public class AssoAsteDbContext(DbContextOptions<AssoAsteDbContext> options) : Db
     public DbSet<Contatto> Contatti => Set<Contatto>();
     public DbSet<Prodotto> Prodotti => Set<Prodotto>();
     public DbSet<ProdottoComponente> ProdottiComponenti => Set<ProdottoComponente>();
+    public DbSet<DestinatarioStaff> DestinatariStaff => Set<DestinatarioStaff>();
+    public DbSet<ProdottoDestinatarioStaff> ProdottiDestinatariStaff => Set<ProdottoDestinatarioStaff>();
     public DbSet<StatoIncident> Stati => Set<StatoIncident>();
     public DbSet<TransizioneStato> Transizioni => Set<TransizioneStato>();
     public DbSet<Incident> Incidenti => Set<Incident>();
@@ -69,6 +71,20 @@ public class AssoAsteDbContext(DbContextOptions<AssoAsteDbContext> options) : Db
             e.HasIndex(x => new { x.BundleId, x.ComponenteId }).IsUnique();
             e.HasOne<Prodotto>().WithMany().HasForeignKey(x => x.BundleId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<Prodotto>().WithMany().HasForeignKey(x => x.ComponenteId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<DestinatarioStaff>(e =>
+        {
+            e.Property(x => x.Nome).HasMaxLength(200);
+            e.Property(x => x.Email).HasMaxLength(256);
+            e.HasIndex(x => x.Email).IsUnique();
+        });
+
+        b.Entity<ProdottoDestinatarioStaff>(e =>
+        {
+            e.HasKey(x => new { x.ProdottoId, x.DestinatarioStaffId });
+            e.HasOne<Prodotto>().WithMany().HasForeignKey(x => x.ProdottoId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<DestinatarioStaff>().WithMany().HasForeignKey(x => x.DestinatarioStaffId).OnDelete(DeleteBehavior.Cascade);
         });
 
         b.Entity<StatoIncident>(e =>
