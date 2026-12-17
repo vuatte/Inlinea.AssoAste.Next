@@ -102,13 +102,14 @@ export function RootLayout() {
               </SidebarMenu>
             </SidebarGroup>
           )}
-          {(puo(profilo, 'email.modelli.gestisci') || puo(profilo, 'prodotti.gestisci') || puo(profilo, 'impostazioni.gestisci')) && (
+          {(puo(profilo, 'email.modelli.gestisci') || puo(profilo, 'prodotti.gestisci') || puo(profilo, 'notifiche.destinatari.gestisci') || puo(profilo, 'impostazioni.gestisci')) && (
             <SidebarGroup>
               <SidebarGroupLabel>Configurazione</SidebarGroupLabel>
               <SidebarMenu>
                 {puo(profilo, 'email.modelli.gestisci') && <VoceMenu to="/configurazione/modelli-email" icona={<Mail />} etichetta="Modelli email" />}
                 {puo(profilo, 'email.modelli.gestisci') && <VoceMenu to="/configurazione/modello-contratto" icona={<FileText />} etichetta="Modello contratto" />}
                 {puo(profilo, 'prodotti.gestisci') && <VoceMenu to="/configurazione/prodotti" icona={<Package />} etichetta="Prodotti" />}
+                {puo(profilo, 'notifiche.destinatari.gestisci') && <VoceMenu to="/configurazione/destinatari-staff" icona={<Mail />} etichetta="Destinatari staff" />}
                 {puo(profilo, 'impostazioni.gestisci') && <VoceMenu to="/configurazione/impostazioni" icona={<Settings />} etichetta="Impostazioni" />}
               </SidebarMenu>
             </SidebarGroup>
@@ -146,7 +147,7 @@ export function RootLayout() {
   )
 }
 
-type Destinazione = '/' | '/clienti/utenti-ricerche' | '/accessi/utenti' | '/accessi/ruoli' | '/configurazione/modelli-email' | '/configurazione/modello-contratto' | '/configurazione/prodotti' | '/configurazione/impostazioni'
+type Destinazione = '/' | '/clienti/utenti-ricerche' | '/accessi/utenti' | '/accessi/ruoli' | '/configurazione/modelli-email' | '/configurazione/modello-contratto' | '/configurazione/prodotti' | '/configurazione/destinatari-staff' | '/configurazione/impostazioni'
 
 /** Voce attiva: per default la pagina e le sue sotto-pagine (es. un modello email dentro "Modelli email"). */
 function VoceMenu({ to, icona, etichetta, attiva = p => p.startsWith(to) }: { to: Destinazione; icona: React.ReactNode; etichetta: string; attiva?: (path: string) => boolean }) {

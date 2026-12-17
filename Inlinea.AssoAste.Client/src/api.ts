@@ -158,8 +158,10 @@ export interface RuoloInput { nome: string; descrizione: string | null; permessi
 // Bundle = prodotto con componenti; il suo prezzo è Prezzo, non la somma dei componenti.
 export interface ComponenteProdotto { prodottoId: string; quantita: number }
 export interface ProdottoInput { nome: string; tipoPacchetto: number | null; prezzo: number; aliquotaIva: number; attivo: boolean; componenti: ComponenteProdotto[]
-  richiedeBollo: boolean; bolloDigitale: boolean }
-export interface Prodotto extends ProdottoInput { id: string; daCrm: boolean }
+  richiedeBollo: boolean; bolloDigitale: boolean
+  /** Destinatari staff notificati; in scrittura null = invariati, [] = nessuno. */
+  destinatariStaffIds?: string[] | null }
+export interface Prodotto extends ProdottoInput { id: string; daCrm: boolean; destinatariStaff: string[] }
 
 // Scheda cliente (Backend: Features/Clienti, permessi clienti.visualizza / clienti.modifica). Si modifica solo il Contatto.
 export interface ClienteInput {

@@ -1,0 +1,1 @@
+import{a as e}from"./DataTable-D3_I8W_d.js";import{r as t}from"./api-DaIqJzw6.js";var n=e({queryKey:[`destinatari-staff`],queryFn:()=>t(`/api/destinatari-staff`)});export{n as t};

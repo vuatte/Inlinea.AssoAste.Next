@@ -4,6 +4,7 @@ import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-tab
 import { useForm } from '@tanstack/react-form'
 import { Plus, Trash2 } from 'lucide-react'
 import { api, type Prodotto, type ProdottoInput } from '@/api'
+import { destinatariStaffQuery } from '@/lib/destinatariStaff'
 import { validaProdotto, valoreComponenti } from '@/lib/prodotti'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -25,9 +26,9 @@ import { euro } from '@/lib/formato'
 const tipi = [{ valore: 806350000, nome: 'Acquirenti' }, { valore: 806350001, nome: 'Venditori' }]
 const nomeTipo = (v: number | null) => tipi.find(t => t.valore === v)?.nome ?? '—'
 const opzioniTipo = [{ value: null as number | null, label: 'Nessuno' }, ...tipi.map(t => ({ value: t.valore as number | null, label: t.nome }))]
-const vuoto = (): ProdottoInput => ({ nome: '', tipoPacchetto: null, prezzo: 0, aliquotaIva: 22, attivo: true, componenti: [], richiedeBollo: false, bolloDigitale: false })
+const vuoto = (): ProdottoInput => ({ nome: '', tipoPacchetto: null, prezzo: 0, aliquotaIva: 22, attivo: true, componenti: [], richiedeBollo: false, bolloDigitale: false, destinatariStaffIds: [] })
 
-type Riga = Prodotto & { descrizione: string; valore: number }
+type Riga = Prodotto & { descrizione: string; valore: number; notifica: string }
 const features = tableFeatures({})
 const col = createColumnHelper<typeof features, Riga>()
 // Valore di confronto per colonna ordinabile (il Tipo si ordina per nome, non per codice).
@@ -57,6 +58,7 @@ const creaColonne = (ordina: (campo: string, etichetta: string) => ReactNode) =>
     ),
   }),
   col.accessor('aliquotaIva', { header: () => <div className="text-right">{ordina('iva', 'IVA')}</div>, cell: c => <div className="text-right">{c.getValue()}%</div> }),
+  col.accessor('notifica', { header: 'Notifica a', cell: c => c.getValue() || '—' }),
   col.accessor('attivo', {
     header: () => ordina('stato', 'Stato'),
     cell: c => <Badge variant={c.getValue() ? 'default' : 'secondary'}>{c.getValue() ? 'Attivo' : 'Disattivo'}</Badge>,
@@ -67,6 +69,7 @@ type Selezione = { prodotto: Prodotto | null } // prodotto null = nuovo
 
 export function ProdottiView() {
   const elenco = useQuery({ queryKey: ['prodotti'], queryFn: () => api<Prodotto[]>('/api/prodotti') })
+  const destinatari = useQuery(destinatariStaffQuery)
   const [cerca, setCerca] = useState('')
   const [soloAttivi, setSoloAttivi] = useState(true)
   const [sel, setSel] = useState<Selezione | null>(null)
@@ -75,11 +78,12 @@ export function ProdottiView() {
 
   const prodotti = elenco.data
   const perId = useMemo(() => new Map((prodotti ?? []).map(p => [p.id, p])), [prodotti])
+  const nomiDestinatari = useMemo(() => new Map((destinatari.data ?? []).map(d => [d.id, d.nome])), [destinatari.data])
   const righe = useMemo<Riga[]>(() => {
     const q = cerca.trim().toLowerCase()
     const r = (prodotti ?? [])
       .filter(p => (!soloAttivi || p.attivo) && (!q || p.nome.toLowerCase().includes(q)))
-      .map(p => ({ ...p, descrizione: descriviComponenti(p, perId), valore: valoreComponenti(p.componenti, perId) }))
+      .map(p => ({ ...p, descrizione: descriviComponenti(p, perId), valore: valoreComponenti(p.componenti, perId), notifica: p.destinatariStaff.map(i => nomiDestinatari.get(i)).filter(Boolean).join(', ') }))
     if (!sort) return r
     const chiave = chiavi[sort.replace(/^-/, '')]
     const verso = sort.startsWith('-') ? -1 : 1
@@ -87,7 +91,7 @@ export function ProdottiView() {
       const x = chiave(a), y = chiave(b)
       return verso * (typeof x === 'string' ? x.localeCompare(String(y), 'it', { sensitivity: 'base' }) : x - (y as number))
     })
-  }, [prodotti, perId, cerca, soloAttivi, sort])
+  }, [prodotti, perId, nomiDestinatari, cerca, soloAttivi, sort])
 
   const colonne = useMemo(
     () => creaColonne((campo, etichetta) => <IntestazioneOrdinabile campo={campo} etichetta={etichetta} sort={sort} predefinito="" onSort={setSort} />),
@@ -135,6 +139,7 @@ function descriviComponenti(p: Prodotto, perId: Map<string, Prodotto>) {
 
 function ModuloProdotto({ prodotto, prodotti, perId, onChiudi }: { prodotto: Prodotto | null; prodotti: Prodotto[]; perId: Map<string, Prodotto>; onChiudi: () => void }) {
   const queryClient = useQueryClient()
+  const destinatari = useQuery(destinatariStaffQuery)
   const id = prodotto?.id ?? null
   const salva = useMutation({
     mutationFn: (v: ProdottoInput) =>
@@ -147,12 +152,13 @@ function ModuloProdotto({ prodotto, prodotti, perId, onChiudi }: { prodotto: Pro
 
   const form = useForm({
     defaultValues: prodotto
-      ? { nome: prodotto.nome, tipoPacchetto: prodotto.tipoPacchetto, prezzo: prodotto.prezzo, aliquotaIva: prodotto.aliquotaIva, attivo: prodotto.attivo, componenti: prodotto.componenti.map(c => ({ ...c })), richiedeBollo: prodotto.richiedeBollo, bolloDigitale: prodotto.bolloDigitale }
+      ? { nome: prodotto.nome, tipoPacchetto: prodotto.tipoPacchetto, prezzo: prodotto.prezzo, aliquotaIva: prodotto.aliquotaIva, attivo: prodotto.attivo, componenti: prodotto.componenti.map(c => ({ ...c })), richiedeBollo: prodotto.richiedeBollo, bolloDigitale: prodotto.bolloDigitale, destinatariStaffIds: prodotto.destinatariStaff }
       : vuoto(),
     validators: {
       onSubmit: ({ value }) => validaProdotto(value),
     },
-    onSubmit: ({ value }) => salva.mutate(value),
+    // destinatari non leggibili (403): null = il Backend lascia i collegamenti invariati
+    onSubmit: ({ value }) => salva.mutate({ ...value, destinatariStaffIds: destinatari.isError ? null : value.destinatariStaffIds }),
   })
 
   // Un solo livello (regola del Backend): un componente non può diventare bundle e un bundle non può essere componente.
@@ -278,6 +284,32 @@ function ModuloProdotto({ prodotto, prodotti, perId, onChiudi }: { prodotto: Pro
             }}
           </form.Subscribe>
         )}
+      </div>
+
+      <div className="grid gap-2">
+        <Label>Notifica a</Label>
+        {destinatari.isError
+          ? <p className="text-xs text-muted-foreground">Destinatari non disponibili</p>
+          : (
+            <form.Field name="destinatariStaffIds">
+              {f => {
+                const scelti = f.state.value ?? []
+                // attivi, più i disattivati ancora collegati a questo pacchetto
+                const visibili = (destinatari.data ?? []).filter(d => d.attivo || scelti.includes(d.id))
+                return (
+                  <>
+                    {!visibili.length && <p className="text-xs text-muted-foreground">{destinatari.isPending ? 'Caricamento…' : 'Nessun destinatario: creali dalla pagina Destinatari staff.'}</p>}
+                    {visibili.map(d => (
+                      <Label key={d.id} className="font-normal">
+                        <Checkbox checked={scelti.includes(d.id)} onCheckedChange={c => f.handleChange(c ? [...scelti, d.id] : scelti.filter(x => x !== d.id))} />
+                        {d.nome} ({d.email}){!d.attivo && ' (disattivato)'}
+                      </Label>
+                    ))}
+                  </>
+                )
+              }}
+            </form.Field>
+          )}
       </div>
 
       <DialogFooter>

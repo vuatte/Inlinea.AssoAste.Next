@@ -1,0 +1,1 @@
+import{Et as e,jt as t,kt as n}from"./useLabelableId-D7hQUAvb.js";function r(r){return r==null?n:r.type.startsWith(`key`)?e:r.type.startsWith(`mouse`)||r.type.startsWith(`pointer`)?t:n}export{r as t};
