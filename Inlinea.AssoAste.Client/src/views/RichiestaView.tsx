@@ -19,6 +19,7 @@ import { dataOra, val } from '@/lib/formato'
 import { classiEsito, classiStato, classiTipoAttivita } from '@/lib/stati'
 import { anteprimaContrattoRichiesta, apriPdf, testoContrattoRichiesta } from '@/lib/contratto'
 import type { CampoEmail } from '@/lib/modelliEmail'
+import { NotificaStaff } from '@/components/NotificaStaff'
 import { ProdottiRichiesta } from './ProdottiRichiesta'
 
 const route = getRouteApi('/richieste/$id')
@@ -122,6 +123,7 @@ export function RichiestaView() {
   const [forzaAperta, setForzaAperta] = useState(false)
   const [assegnatariAperto, setAssegnatariAperto] = useState(false)
   const [invioAperto, setInvioAperto] = useState(false)
+  const [notificaAperta, setNotificaAperta] = useState(false)
   // Link restituito dall'invio: in stato locale, così il refetch ogni 30 s non lo cancella.
   const [linkPagamento, setLinkPagamento] = useState<string | null>(null)
   const [motivoAperto, setMotivoAperto] = useState<'pagato' | 'respingi' | 'annulla' | 'annullaRichiesta' | null>(null)
@@ -174,6 +176,9 @@ export function RichiestaView() {
                 : <Button variant="secondary" disabled={scrivi.isPending} onClick={() => scrivi.mutate({ path: `/incidenti/${id}/presa-in-carico`, body: {} })}>Prendo in carico</Button>}
               {can('richieste.gestisci') && (
                 <Button variant="outline" disabled={scrivi.isPending} onClick={() => setAssegnatariAperto(true)}>Assegnatari…</Button>
+              )}
+              {can('richieste.gestisci') && (
+                <Button variant="outline" onClick={() => setNotificaAperta(true)}>Notifica allo staff</Button>
               )}
               {d.azioni.map(a => (
                 <Button key={a} disabled={scrivi.isPending} onClick={() => a === 'Annullata'
@@ -403,6 +408,7 @@ export function RichiestaView() {
 
           <ForzaStato id={id} statoAttuale={d.statoId} senzaAnnullata={d.azioni.includes('Annullata')} aperto={forzaAperta} onChiudi={() => setForzaAperta(false)} scrivi={scrivi} />
           <GestisciAssegnatari id={id} assegnatari={d.assegnatari} aperto={assegnatariAperto} onChiudi={() => setAssegnatariAperto(false)} scrivi={scrivi} />
+          <NotificaStaff id={id} aperto={notificaAperta} onChiudi={() => setNotificaAperta(false)} />
           <InviaContratto id={id} ticket={d.ticket} preferenza={d.preferenzaPagamento} firmato={d.contratto === 'Firmato'} aperto={invioAperto} onChiudi={() => setInvioAperto(false)} scrivi={scrivi} />
           <DialogMotivo aperto={motivoAperto === 'pagato'} onChiudi={() => setMotivoAperto(null)} scrivi={scrivi}
             path={`/incidenti/${id}/pagamento/segna-pagato`} titolo="Segna come pagato" pulsante="Conferma pagamento"
