@@ -304,7 +304,7 @@ public partial class ContrattoService(AssoAsteDbContext db, EmailService email, 
             var s = await SmistamentoStaff.Calcola(db, i.Id, ct);
             if (s.Tutti.Count == 0)
             {
-                await SmistamentoStaff.SegnalaScoperte(db, i.Id, s.Scoperte, ct);
+                await SmistamentoStaff.SegnalaScoperte(db, i.Id, s.Scoperte, ct, avviso: testo);
                 return;
             }
             var c = await ValoriDaRichiesta.Carica(db, i.Id, CatalogoEmail.Esempio(CatalogoEmail.Trova(ModelloAvvisoStaff)!), ct)

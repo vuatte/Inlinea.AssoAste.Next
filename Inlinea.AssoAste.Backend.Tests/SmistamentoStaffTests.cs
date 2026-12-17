@@ -73,4 +73,14 @@ public class SmistamentoStaffTests
         Assert.Equal("Notifica allo staff non inviata", a.Oggetto);
         Assert.Contains("C, Manuale", a.Corpo);
     }
+
+    [Fact]
+    public async Task SegnalaScoperte_ConAvviso_ScriveAncheSenzaScoperte()
+    {
+        var (db, id) = await Setup([]);
+        await SmistamentoStaff.SegnalaScoperte(db, id, [], default, avviso: "Importo diverso");
+        var a = Assert.Single(db.Attivita);
+        Assert.StartsWith("Importo diverso", a.Corpo);
+        Assert.Contains("pacchetti della richiesta", a.Corpo);
+    }
 }

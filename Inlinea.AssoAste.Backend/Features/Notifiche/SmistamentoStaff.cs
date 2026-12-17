@@ -40,15 +40,16 @@ public static class SmistamentoStaff
         return new Smistamento(gruppi.Select(g => new GruppoStaff(g.Indirizzi, g.Righe)).ToList(), scoperte);
     }
 
-    public static async Task SegnalaScoperte(AssoAsteDbContext db, Guid incidentId, IReadOnlyList<string> scoperte, CancellationToken ct)
+    /// <summary>Con <paramref name="avviso"/> (avviso interno non recapitabile) scrive sempre, così il testo non va perso; senza, è un no-op a lista vuota.</summary>
+    public static async Task SegnalaScoperte(AssoAsteDbContext db, Guid incidentId, IReadOnlyList<string> scoperte, CancellationToken ct, string? avviso = null)
     {
-        if (scoperte.Count == 0) return;
-        var elenco = string.Join(", ", scoperte);
-        Log.Warning("Richiesta {Id}: nessun destinatario staff configurato per {Righe}, notifica non inviata", incidentId, elenco);
+        if (scoperte.Count == 0 && avviso is null) return;
+        var mancanti = scoperte.Count > 0 ? "Nessun destinatario configurato per: " + string.Join(", ", scoperte) : "Nessun destinatario configurato per i pacchetti della richiesta";
+        Log.Warning("Richiesta {Id}: notifica allo staff non inviata. {Mancanti} {Avviso}", incidentId, mancanti, avviso);
         db.Attivita.Add(new Attivita
         {
             IncidentId = incidentId, Tipo = TipoAttivita.Sistema, Origine = OrigineAttivita.Sistema, Autore = "Sistema",
-            Oggetto = "Notifica allo staff non inviata", Corpo = "Nessun destinatario configurato per: " + elenco,
+            Oggetto = "Notifica allo staff non inviata", Corpo = avviso is null ? mancanti : $"{avviso}\n{mancanti}",
         });
         await db.SaveChangesAsync(ct);
     }

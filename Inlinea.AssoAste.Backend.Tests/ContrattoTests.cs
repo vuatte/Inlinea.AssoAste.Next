@@ -644,6 +644,7 @@ public sealed class ContrattoTests : IDisposable
         await Setup(destinatariStaff: null);
         await _svc.AvvisaStaff(await _svc.Carica(_id, default), "x", default);
         Assert.Empty(_trasporto.Inviati);
+        Assert.Contains("x", Assert.Single(_db.Attivita, a => a.Oggetto == "Notifica allo staff non inviata").Corpo);
     }
 
     [Fact]

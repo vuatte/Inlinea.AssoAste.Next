@@ -104,6 +104,7 @@ public sealed class AcquistoEndpointTests : IDisposable
     public async Task Endpoint_ErroreEmail_RichiestaCreataComunque()
     {
         var (db, email) = await Setup();
+        Collega(db, AcquistoTests.B.Id, "staff@assoaste.it");
         _trasporto.Errore = new InvalidOperationException("SMTP giù");
         var res = await AcquistoEndpoints.CreaAsync(AcquistoTests.R([AcquistoTests.B.Id]), new AcquistoService(db), db, email, Cfg(), default);
 

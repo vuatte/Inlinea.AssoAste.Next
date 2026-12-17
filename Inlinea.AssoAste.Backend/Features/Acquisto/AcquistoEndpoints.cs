@@ -31,6 +31,7 @@ public static class AcquistoEndpoints
                     new() { ["Staff.Destinatari"] = string.Join(";", g.Indirizzi), ["Link.SchedaRichiesta"] = link }, ct,
                     g.Righe.Select(r => new RigaElenco(r.Nome)).ToList());
             await SmistamentoStaff.SegnalaScoperte(db, creato.IncidentId, sm.Scoperte, ct);
+            if (sm.Gruppi.Count == 0 && sm.Scoperte.Count == 0) Log.Warning("Acquisto {Ticket}: nessun pacchetto da notificare allo staff", creato.Ticket);
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {
