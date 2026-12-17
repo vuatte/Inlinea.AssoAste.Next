@@ -62,6 +62,52 @@ public class ProdottiTests
         Assert.Empty(db.ProdottiComponenti);
     }
 
+    static readonly Guid X = Guid.NewGuid(), Y = Guid.NewGuid();
+
+    static AssoAsteDbContext CatalogoConDestinatari()
+    {
+        var db = Catalogo();
+        db.DestinatariStaff.AddRange(new DestinatarioStaff { Id = X, Nome = "X", Email = "x@a.it" }, new DestinatarioStaff { Id = Y, Nome = "Y", Email = "y@a.it", Attivo = false });
+        db.SaveChanges();
+        return db;
+    }
+
+    static Task<List<Guid>> Collegati(AssoAsteDbContext db) =>
+        db.ProdottiDestinatariStaff.Where(x => x.ProdottoId == A).Select(x => x.DestinatarioStaffId).OrderBy(x => x).ToListAsync();
+
+    [Fact]
+    public async Task Destinatari_SostituisceLaLista()
+    {
+        using var db = CatalogoConDestinatari();
+        Assert.Null(await ProdottiEndpoints.ApplicaDestinatari(db, A, [X, Y], default));
+        await db.SaveChangesAsync();
+        Assert.Equal(new[] { X, Y }.Order(), await Collegati(db));
+
+        Assert.Null(await ProdottiEndpoints.ApplicaDestinatari(db, A, [Y], default));
+        await db.SaveChangesAsync();
+        Assert.Equal([Y], await Collegati(db));
+
+        Assert.Null(await ProdottiEndpoints.ApplicaDestinatari(db, A, null, default)); // null = invariati
+        await db.SaveChangesAsync();
+        Assert.Equal([Y], await Collegati(db));
+
+        Assert.Null(await ProdottiEndpoints.ApplicaDestinatari(db, A, [], default)); // vuota = nessuno
+        await db.SaveChangesAsync();
+        Assert.Empty(await Collegati(db));
+    }
+
+    [Fact]
+    public async Task Destinatari_IdInesistente_ErroreECollegamentiInvariati()
+    {
+        using var db = CatalogoConDestinatari();
+        Assert.Null(await ProdottiEndpoints.ApplicaDestinatari(db, A, [X], default));
+        await db.SaveChangesAsync();
+
+        Assert.NotNull(await ProdottiEndpoints.ApplicaDestinatari(db, A, [X, Guid.NewGuid()], default));
+        await db.SaveChangesAsync();
+        Assert.Equal([X], await Collegati(db));
+    }
+
     [Fact]
     public async Task Componenti_RegoleRispettate()
     {
